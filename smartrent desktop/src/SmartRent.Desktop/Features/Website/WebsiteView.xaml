@@ -1,0 +1,108 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Website.WebsiteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Website"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:WebsiteViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1400" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="HỆ THỐNG" Subtitle="{Binding Subtitle}" Title="Kết nối Website">
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button Margin="0,0,8,6" c:Ux.Icon="Settings24" Command="{Binding OpenSettingsCommand}" Content="Cấu hình địa chỉ" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="0,0,0,6" c:Ux.Icon="PlugConnected24" Command="{Binding TestConnectionCommand}" Content="Kiểm tra kết nối" IsEnabled="{Binding IsTesting, Converter={StaticResource InverseBool}}"
+                            Style="{StaticResource Button.Primary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+                </WrapPanel>
+            </cc:PageHeader>
+
+            <cc:StateView ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}" Skeleton="Detail" State="{Binding State}">
+                <StackPanel>
+                    <!-- Trạng thái -->
+                    <Border Margin="0,0,0,16" Padding="20,18" Style="{StaticResource Card.Flat}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="52" Height="52" Background="{DynamicResource Brush.Tone.Warning.Soft}" CornerRadius="14">
+                                <ui:SymbolIcon FontSize="26" Foreground="{DynamicResource Brush.Tone.Warning.Text}" Symbol="PlugDisconnected24" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="17" FontWeight="SemiBold" Text="Chưa kết nối — Demo Mode" />
+                                <TextBlock Margin="0,4,0,0" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap"
+                                           Text="Ứng dụng desktop đang chạy độc lập với dữ liệu mô phỏng trong bộ nhớ. Khi có backend, các service mô phỏng được thay bằng service HTTP theo cùng giao diện (xem docs/FUTURE_BACKEND_INTEGRATION.md). Không có giao dịch thanh toán thật nào được xử lý." />
+                                <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Caption}"><Run Text="Backend dự kiến: " /><Run FontWeight="SemiBold" Text="{Binding Status.ExpectedBackendUrl, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="440" RowSpacing="16">
+                        <cc:ChartCard cc:ResponsiveGrid.Span="2" Icon="PlugConnected24" Subtitle="Hợp đồng tích hợp dự kiến — chưa có lời gọi mạng nào" Title="Điểm kết nối">
+                            <Grid>
+                                <DataGrid ItemsSource="{Binding Status.Endpoints}" Style="{StaticResource DataTable.Compact}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Width="1.2*" Binding="{Binding Name}" Header="CHỨC NĂNG" />
+                                        <DataGridTextColumn Width="0.7*" Binding="{Binding Method}" Header="HTTP" />
+                                        <DataGridTextColumn Width="1.6*" Binding="{Binding Path}" Header="ĐƯỜNG DẪN" />
+                                        <DataGridTextColumn Width="1*" Binding="{Binding Direction}" Header="CHIỀU" />
+                                        <DataGridTemplateColumn Width="1*" Header="TRẠNG THÁI">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <cc:StatusBadge HorizontalAlignment="Left" Label="{Binding Status}" Tone="Warning" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="2*" Header="GHI CHÚ">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Description}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </cc:ChartCard>
+
+                        <cc:ChartCard Icon="ArrowSync24" Subtitle="Số bản ghi sẽ đồng bộ khi kết nối — hiện chưa gửi đi" Title="Dữ liệu chờ đồng bộ">
+                            <ItemsControl Focusable="False" ItemsSource="{Binding Status.Pending}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Entity}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Note}" />
+                                            </StackPanel>
+                                            <TextBlock HorizontalAlignment="Right" FontSize="18" FontWeight="SemiBold" Text="{Binding Count}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </cc:ChartCard>
+
+                        <cc:ChartCard Icon="DocumentText24" Subtitle="Các lần kiểm tra trong phiên này" Title="Nhật ký kết nối">
+                            <Grid>
+                                <ItemsControl Focusable="False" ItemsSource="{Binding Status.Log}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,10">
+                                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                                <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Level, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding At, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" /></TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <cc:EmptyState Icon="DocumentText24" IsCompact="True" Title="Chưa kiểm tra kết nối" Tone="Neutral" Visibility="{Binding Status.Log.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                            </Grid>
+                        </cc:ChartCard>
+                    </cc:ResponsiveGrid>
+                </StackPanel>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

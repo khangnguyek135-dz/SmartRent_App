@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <!-- Bo góc -->
+    <CornerRadius x:Key="Radius.Xs">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Sm">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Md">10</CornerRadius>
+    <CornerRadius x:Key="Radius.Lg">14</CornerRadius>
+    <CornerRadius x:Key="Radius.Xl">18</CornerRadius>
+    <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+
+    <!-- Khoảng cách theo lưới 4px -->
+    <Thickness x:Key="Page.Padding">28,22,28,28</Thickness>
+    <Thickness x:Key="Card.Padding">20</Thickness>
+    <Thickness x:Key="Card.PaddingCompact">16</Thickness>
+    <Thickness x:Key="Section.Margin">0,0,0,20</Thickness>
+    <Thickness x:Key="Field.Margin">0,0,0,18</Thickness>
+
+    <system:Double x:Key="Sidebar.Width">264</system:Double>
+    <system:Double x:Key="Sidebar.CollapsedWidth">76</system:Double>
+    <system:Double x:Key="Topbar.Height">64</system:Double>
+    <system:Double x:Key="Control.Height">38</system:Double>
+    <system:Double x:Key="Control.HeightSmall">32</system:Double>
+    <system:Double x:Key="Grid.Gap">16</system:Double>
+</ResourceDictionary>

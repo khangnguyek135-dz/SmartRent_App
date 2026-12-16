@@ -1,0 +1,104 @@
+<UserControl x:Class="SmartRent.Desktop.Components.Media.ImageUploader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:m="clr-namespace:SmartRent.Desktop.Components.Media"
+             x:Name="Root"
+             AllowDrop="True"
+             Drop="OnDrop"
+             DragOver="OnDragOver"
+             Focusable="False">
+    <UserControl.Resources>
+        <m:ImagePathConverter x:Key="ImagePath" />
+        <m:ImagePlaceholderBrushConverter x:Key="Placeholder" />
+    </UserControl.Resources>
+    <StackPanel>
+        <!-- Vùng thả/chọn ảnh -->
+        <Border x:Name="DropZone" Padding="16" Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.BorderStrong}"
+                BorderThickness="1.5" CornerRadius="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="40" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="12">
+                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="{DynamicResource Brush.Primary}" Symbol="ImageAdd24" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                    <TextBlock FontWeight="SemiBold" Text="Kéo thả ảnh vào đây hoặc bấm “Chọn ảnh”" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap">
+                        <Run Text="JPG, PNG, WEBP · tối đa 10 MB/ảnh · tối thiểu 240×140 px · tối đa" />
+                        <Run Text="{Binding MaxCount, ElementName=Root, Mode=OneWay}" />
+                        <Run Text="ảnh. Ảnh chỉ được giữ trong phiên demo (chưa tải lên máy chủ)." />
+                    </TextBlock>
+                </StackPanel>
+                <Button Grid.Column="2" c:Ux.Icon="FolderOpen24" Click="OnPickFiles" Content="Chọn ảnh" Style="{StaticResource Button.Secondary}"
+                        IsEnabled="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource InverseBool}}" />
+            </Grid>
+        </Border>
+
+        <!-- Lỗi từng tệp -->
+        <ItemsControl Margin="0,8,0,0" Focusable="False" ItemsSource="{Binding Errors, ElementName=Root}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,2" Orientation="Horizontal">
+                        <ui:SymbolIcon FontSize="14" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Symbol="ErrorCircle24" />
+                        <TextBlock Margin="6,0,0,0" FontSize="12" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="{Binding}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Ảnh đã chọn -->
+        <ItemsControl Margin="0,10,0,0" Focusable="False" ItemsSource="{Binding Items, ElementName=Root}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type m:ImageItem}">
+                    <Border x:Name="Frame" Width="156" Margin="0,0,10,10" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="1" CornerRadius="10" ToolTip="{Binding DisplayName}">
+                        <StackPanel>
+                            <Grid Height="100">
+                                <Border Background="{Binding Source, Converter={StaticResource Placeholder}}" CornerRadius="9,9,0,0">
+                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="28" Foreground="#80334155" Symbol="Image24" />
+                                </Border>
+                                <Border CornerRadius="9,9,0,0">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Source, Converter={StaticResource ImagePath}, ConverterParameter=320}" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                                <Border x:Name="CoverTag" Margin="6" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Brush.Primary}"
+                                        CornerRadius="6" Visibility="{Binding IsCover, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="White" Text="Ảnh bìa" />
+                                </Border>
+                            </Grid>
+                            <Grid Margin="8,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center" FontSize="11.5" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="1" Width="26" Height="26" c:Ux.Icon="Star24" Click="OnSetCover" Style="{StaticResource Button.Icon}" ToolTip="Đặt làm ảnh bìa"
+                                        Visibility="{Binding AllowCover, ElementName=Root, Converter={StaticResource BoolToVis}}"
+                                        IsEnabled="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource InverseBool}}" />
+                                <Button Grid.Column="2" Width="26" Height="26" c:Ux.Icon="Delete24" Click="OnRemove" Style="{StaticResource Button.Icon}" ToolTip="Bỏ ảnh"
+                                        IsEnabled="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource InverseBool}}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsCover}" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

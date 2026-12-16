@@ -1,0 +1,339 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Stays.CheckInWizardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:f="clr-namespace:SmartRent.Desktop.Components.Forms"
+             xmlns:core="clr-namespace:SmartRent.Core.Interfaces;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Stays"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:CheckInWizardViewModel}"
+             mc:Ignorable="d">
+    <cc:WizardLayout Eyebrow="NHẬN / TRẢ PHÒNG" Subtitle="Gán khách vào phòng kèm hợp đồng, tiền cọc, chỉ số công tơ và biên bản bàn giao — ghi nhận một lần ở bước cuối." Title="Nhận phòng">
+        <cc:WizardLayout.Aside>
+            <Border Style="{StaticResource Card.Flat}">
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,12" Style="{StaticResource Text.CardTitle}" Text="Tóm tắt" />
+                    <cc:InfoRow Content="{Binding SelectedTenant.FullName, TargetNullValue='—', FallbackValue='—'}" Label="Khách thuê" LabelWidth="110" />
+                    <cc:InfoRow Content="{Binding SelectedRoom.Display, TargetNullValue='—', FallbackValue='—'}" Label="Phòng" LabelWidth="110" />
+                    <cc:InfoRow Content="{Binding CheckInDate, Converter={StaticResource Date}}" Label="Nhận phòng" LabelWidth="110" />
+                    <cc:InfoRow Label="Hợp đồng" LabelWidth="110">
+                        <TextBlock FontWeight="Normal" Text="{Binding ContractSummary}" TextWrapping="Wrap" />
+                    </cc:InfoRow>
+                    <cc:InfoRow Content="{Binding DepositRequired, Converter={StaticResource Money}}" Label="Cọc phải nộp" LabelWidth="110" />
+                    <cc:InfoRow Content="{Binding DepositReceived, Converter={StaticResource Money}}" Label="Cọc thực nhận" LabelWidth="110" />
+                    <cc:InfoRow Content="{Binding DepositShortfall, Converter={StaticResource Money}}" Label="Cọc còn thiếu" LabelWidth="110"
+                                Visibility="{Binding DepositShortfall, Converter={StaticResource CountToVis}}" />
+                    <cc:InfoRow Label="Chỉ số" LabelWidth="110">
+                        <TextBlock><Run Text="Điện " /><Run Text="{Binding ElectricityReading, Mode=OneWay, TargetNullValue='—'}" /><Run Text=" · Nước " /><Run Text="{Binding WaterReading, Mode=OneWay, TargetNullValue='—'}" /></TextBlock>
+                    </cc:InfoRow>
+                    <cc:InfoRow Label="Số người ở" LabelWidth="110">
+                        <TextBlock><Run Text="{Binding OccupantCount, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Capacity, Mode=OneWay}" /></TextBlock>
+                    </cc:InfoRow>
+                    <Border Margin="0,8,0,0" Style="{StaticResource Callout.Warning}" Visibility="{Binding IsNoContract, Converter={StaticResource BoolToVis}}">
+                        <TextBlock FontSize="12" Text="Gán phòng không đồng nghĩa đã ký hợp đồng — khách sẽ nằm trong nhóm “thiếu hợp đồng” cho tới khi lập hợp đồng." TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+        </cc:WizardLayout.Aside>
+
+        <Grid>
+            <!-- 1. Khách thuê -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=0}">
+                <cc:FormField IsRequired="True" Label="Khách thuê">
+                    <ComboBox DisplayMemberPath="Display" IsEditable="False" ItemsSource="{Binding Tenants}" SelectedItem="{Binding SelectedTenant}" />
+                </cc:FormField>
+                <Border Margin="0,0,0,12" Style="{StaticResource Card.Muted}" Visibility="{Binding SelectedTenant, Converter={StaticResource NullToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <cc:Avatar DisplayName="{Binding SelectedTenant.FullName}" Size="40" />
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding SelectedTenant.FullName}" />
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding SelectedTenant.Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedTenant.Phone, Mode=OneWay}" /></TextBlock>
+                        </StackPanel>
+                        <cc:StatusBadge Grid.Column="2" VerticalAlignment="Center" Status="{Binding SelectedTenant.Verification}" />
+                    </Grid>
+                </Border>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Chỉ liệt kê khách chưa có lưu trú hiện tại. Khách đang ở phòng khác: dùng Chuyển phòng." TextWrapping="Wrap" />
+                <Button Margin="0,10,0,0" HorizontalAlignment="Left" c:Ux.Icon="PersonAdd24" Command="{Binding CreateTenantCommand}" Content="Tạo hồ sơ khách mới" Style="{StaticResource Button.Ghost.Small}" />
+            </StackPanel>
+
+            <!-- 2. Phòng -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=1}">
+                <cc:FormField IsRequired="True" Label="Phòng">
+                    <ComboBox IsEditable="False" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type core:RoomOption}">
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold"><Run Text="{Binding Code, Mode=OneWay}" /><Run FontWeight="Normal" Text="{Binding PropertyName, Mode=OneWay, StringFormat=' · {0}'}" /></TextBlock>
+                                    <TextBlock FontSize="11.5" Opacity="0.75">
+                                        <Run Text="{Binding MonthlyRent, Mode=OneWay, Converter={StaticResource Money}}" /><Run Text=" · tối đa " /><Run Text="{Binding Capacity, Mode=OneWay}" /><Run Text=" người" /><Run Text="{Binding ReservationText, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </cc:FormField>
+                <Border Margin="0,0,0,12" Style="{StaticResource Callout.Info}" Visibility="{Binding ReservationText, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding ReservationText, StringFormat='{}{0} — giữ chỗ sẽ được đánh dấu “đã nhận phòng”.'}" TextWrapping="Wrap" />
+                </Border>
+                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap">
+                    <Run Text="{Binding UnavailableRooms, Mode=OneWay}" /><Run Text=" phòng không thể nhận khách (đang có người, bảo trì, tạm ẩn hoặc cơ sở ngừng hoạt động) không được liệt kê." />
+                </TextBlock>
+            </StackPanel>
+
+            <!-- 3. Hợp đồng -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=2}">
+                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="240" RowSpacing="0">
+                    <cc:FormField HelpText="Tối đa 30 ngày tới; có thể ghi nhận lùi tối đa 60 ngày." IsRequired="True" Label="Ngày nhận phòng">
+                        <DatePicker SelectedDate="{Binding CheckInDate}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.FieldLabel}" Text="Hợp đồng" />
+                <WrapPanel Margin="0,0,0,14">
+                    <RadioButton Margin="0,0,8,6" Content="Lập hợp đồng mới" GroupName="ContractMode" IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=CreateNew}" Style="{StaticResource Chip.Radio}" />
+                    <RadioButton Margin="0,0,8,6" Content="Dùng hợp đồng có sẵn" GroupName="ContractMode" IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=UseExisting}" Style="{StaticResource Chip.Radio}"
+                                 IsEnabled="{Binding HasExistingContracts}" />
+                    <RadioButton Margin="0,0,8,6" Content="Chưa ký hợp đồng" GroupName="ContractMode" IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=None}" Style="{StaticResource Chip.Radio}" />
+                </WrapPanel>
+
+                <StackPanel Visibility="{Binding IsUseExisting, Converter={StaticResource BoolToVis}}">
+                    <cc:FormField IsRequired="True" Label="Hợp đồng có sẵn của khách cho phòng này">
+                        <ComboBox DisplayMemberPath="Display" ItemsSource="{Binding ExistingContracts}" SelectedItem="{Binding SelectedContract}" />
+                    </cc:FormField>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Hợp đồng nháp sẽ được kích hoạt; hợp đồng đã ký trước sẽ được gắn vào đợt lưu trú này." TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Style="{StaticResource Callout.Warning}" Visibility="{Binding IsNoContract, Converter={StaticResource BoolToVis}}">
+                    <TextBlock FontSize="12.5" TextWrapping="Wrap"
+                               Text="Ghi nhận khách vào ở khi chưa ký hợp đồng. Khách sẽ hiển thị trong nhóm “Khách đang ở chưa có hợp đồng” để lập hợp đồng sau. Hóa đơn vẫn tính theo giá niêm yết của phòng." />
+                </Border>
+
+                <StackPanel Visibility="{Binding IsCreateNew, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.FieldLabel}" Text="Thời hạn nhanh" />
+                    <ItemsControl Margin="0,0,0,12" Focusable="False" ItemsSource="{Binding Durations}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="0,0,8,6" Command="{Binding DataContext.SetDurationCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{Binding}" ContentStringFormat="{}{0} tháng"
+                                        Style="{StaticResource Button.Secondary.Small}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="3" MinColumnWidth="200" RowSpacing="0">
+                        <cc:FormField IsRequired="True" Label="Bắt đầu">
+                            <DatePicker SelectedDate="{Binding StartDate}" />
+                        </cc:FormField>
+                        <cc:FormField IsRequired="True" Label="Số tháng">
+                            <ui:NumberBox MaxDecimalPlaces="0" Maximum="60" Minimum="1" Value="{Binding DurationMonths}" />
+                        </cc:FormField>
+                        <cc:FormField HelpText="= bắt đầu + số tháng − 1 ngày; có thể sửa tay." IsRequired="True" Label="Kết thúc">
+                            <DatePicker SelectedDate="{Binding EndDate}" />
+                        </cc:FormField>
+                        <cc:FormField IsRequired="True" Label="Giá thuê / tháng">
+                            <f:CurrencyInput Value="{Binding MonthlyRent}" />
+                        </cc:FormField>
+                        <cc:FormField IsRequired="True" Label="Tiền cọc theo hợp đồng">
+                            <f:CurrencyInput Value="{Binding Deposit}" />
+                        </cc:FormField>
+                        <cc:FormField Label="Phí dịch vụ / tháng">
+                            <f:CurrencyInput Value="{Binding ServiceFee}" />
+                        </cc:FormField>
+                        <cc:FormField IsRequired="True" Label="Ngày thanh toán hằng tháng">
+                            <ui:NumberBox MaxDecimalPlaces="0" Maximum="28" Minimum="1" Value="{Binding PaymentDay}" />
+                        </cc:FormField>
+                        <cc:FormField Label="Ngày ký">
+                            <DatePicker SelectedDate="{Binding SignedOn}" />
+                        </cc:FormField>
+                    </cc:ResponsiveGrid>
+                    <ui:ToggleSwitch Margin="0,0,0,12" Content="Cố định đơn giá điện nước theo hợp đồng (không theo bảng giá cơ sở)" IsChecked="{Binding FixUtilityPrices}" />
+                    <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="200" RowSpacing="0" Visibility="{Binding FixUtilityPrices, Converter={StaticResource BoolToVis}}">
+                        <cc:FormField IsRequired="True" Label="Giá điện (₫/kWh)">
+                            <f:CurrencyInput Value="{Binding ElectricityPrice}" />
+                        </cc:FormField>
+                        <cc:FormField IsRequired="True" Label="Giá nước (₫/m³)">
+                            <f:CurrencyInput Value="{Binding WaterPrice}" />
+                        </cc:FormField>
+                    </cc:ResponsiveGrid>
+                    <cc:FormField Label="Ghi chú hợp đồng">
+                        <ui:TextBox MaxLength="300" Text="{Binding ContractNote, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PriceNote}" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 4. Tiền cọc -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=3}">
+                <UniformGrid Margin="0,0,0,16" Columns="3">
+                    <Border Margin="0,0,6,0" Style="{StaticResource MiniStat}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Cọc phải nộp" />
+                            <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding DepositRequired, Converter={StaticResource Money}}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="3,0" Style="{StaticResource MiniStat}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Thực nhận" />
+                            <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding DepositReceived, Converter={StaticResource Money}}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Margin="6,0,0,0" Style="{StaticResource MiniStat}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Còn thiếu" />
+                            <TextBlock FontSize="17" FontWeight="SemiBold" Foreground="{Binding DepositShortfall, Converter={StaticResource TrendBrush}, ConverterParameter=invert}" Text="{Binding DepositShortfall, Converter={StaticResource Money}}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="220" RowSpacing="0">
+                    <cc:FormField HelpText="Nhập 0 nếu khách chưa nộp cọc (sẽ hiển thị cọc còn thiếu)." IsRequired="True" Label="Số tiền cọc thực nhận">
+                        <f:CurrencyInput Value="{Binding DepositReceived}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Hình thức nhận">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Methods}" SelectedItem="{Binding DepositMethod}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <Border Style="{StaticResource Callout.Info}">
+                    <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="Tiền cọc được ghi vào Sổ tiền cọc, tách khỏi doanh thu và dòng tiền thu tiền phòng. Khi trả phòng, cọc có thể cấn trừ công nợ hoặc hoàn lại." />
+                </Border>
+            </StackPanel>
+
+            <!-- 5. Chỉ số công tơ -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=4}">
+                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="240" RowSpacing="0">
+                    <cc:FormField HelpText="{Binding LastElectricity, StringFormat='Chỉ số gần nhất: {0:N0} kWh'}" IsRequired="True" Label="Chỉ số điện khi bàn giao">
+                        <ui:NumberBox MaxDecimalPlaces="1" Minimum="0" Value="{Binding ElectricityReading}" />
+                    </cc:FormField>
+                    <cc:FormField HelpText="{Binding LastWater, StringFormat='Chỉ số gần nhất: {0:N0} m³'}" IsRequired="True" Label="Chỉ số nước khi bàn giao">
+                        <ui:NumberBox MaxDecimalPlaces="1" Minimum="0" Value="{Binding WaterReading}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <Border Style="{StaticResource Callout.Info}">
+                    <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="Chỉ số bàn giao là chỉ số đầu kỳ của khách: hóa đơn đầu tiên tính điện nước từ chỉ số này, không tính phần tiêu thụ trước khi khách vào ở." />
+                </Border>
+            </StackPanel>
+
+            <!-- 6. Tài sản -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=5}">
+                <ItemsControl Focusable="False" ItemsSource="{Binding Assets}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:AssetCheckRow}">
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="160" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="1.2*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <CheckBox Grid.Column="1" Margin="10,0" VerticalAlignment="Center" Content="Có mặt" IsChecked="{Binding Present}" />
+                                <ComboBox Grid.Column="2" DisplayMemberPath="Label" ItemsSource="{Binding DataContext.Conditions, ElementName=Root}" SelectedValue="{Binding Condition}" SelectedValuePath="Value" />
+                                <ui:TextBox Grid.Column="3" Margin="10,0,0,0" PlaceholderText="Ghi chú" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <cc:EmptyState Description="Phòng chưa khai báo tài sản — có thể bỏ qua bước này." Icon="BoxMultiple24" IsCompact="True" Title="Không có tài sản trong phòng" Tone="Neutral"
+                               Visibility="{Binding Assets.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                <cc:FormField Margin="0,8,0,0" Label="Ghi chú biên bản bàn giao">
+                    <ui:TextBox MinHeight="60" AcceptsReturn="True" MaxLength="500" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                </cc:FormField>
+            </StackPanel>
+
+            <!-- 7. Người ở cùng & phí -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=6}">
+                <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.FieldLabel}">
+                    <Run Text="Người ở cùng (" /><Run Text="{Binding OccupantCount, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Capacity, Mode=OneWay}" /><Run Text=" người kể cả khách chính)" />
+                </TextBlock>
+                <ItemsControl Focusable="False" ItemsSource="{Binding CoResidents}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:CoResidentRow}">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.4*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox PlaceholderText="Họ và tên *" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" />
+                                <ComboBox Grid.Column="1" Margin="8,0,0,0" IsEditable="True" ItemsSource="{Binding DataContext.Relationships, ElementName=Root}" Text="{Binding Relationship, UpdateSourceTrigger=PropertyChanged}" ToolTip="Quan hệ *" />
+                                <ui:TextBox Grid.Column="2" Margin="8,0,0,0" PlaceholderText="Điện thoại" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                                <ui:TextBox Grid.Column="3" Margin="8,0,0,0" PlaceholderText="Số giấy tờ" Text="{Binding IdNumber, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="4" Margin="6,0,0,0" c:Ux.Icon="Delete24" Command="{Binding DataContext.RemoveCoResidentCommand, ElementName=Root}" CommandParameter="{Binding}" Style="{StaticResource Button.Icon}" ToolTip="Bỏ" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Margin="0,0,0,18" HorizontalAlignment="Left" c:Ux.Icon="Add24" Command="{Binding AddCoResidentCommand}" Content="Thêm người ở cùng" Style="{StaticResource Button.Ghost.Small}" />
+
+                <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.FieldLabel}" Text="Phí tính theo số lượng" Visibility="{Binding QuantityFees.Count, Converter={StaticResource CountToVis}}" />
+                <ItemsControl Focusable="False" ItemsSource="{Binding QuantityFees}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:FeeQuantityRow}">
+                            <Grid Margin="0,0,0,8" MaxWidth="560" HorizontalAlignment="Left">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Amount, Mode=OneWay, Converter={StaticResource Money}}" /><Run Text=" / " /><Run Text="{Binding Unit, Mode=OneWay}" /></TextBlock>
+                                </StackPanel>
+                                <ui:NumberBox Grid.Column="1" MaxDecimalPlaces="0" Minimum="0" Value="{Binding Quantity}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- 8. Xác nhận -->
+            <StackPanel Visibility="{Binding CurrentStep, Converter={StaticResource EqualsToVis}, ConverterParameter=7}">
+                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="260" RowSpacing="12">
+                    <Border Style="{StaticResource Card.Muted}">
+                        <StackPanel>
+                            <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.Overline}" Text="KHÁCH &amp; PHÒNG" />
+                            <cc:InfoRow Content="{Binding SelectedTenant.Display}" Label="Khách" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding SelectedRoom.Display}" Label="Phòng" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding CheckInDate, Converter={StaticResource Date}}" Label="Nhận phòng" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding OccupantCount}" Label="Số người" LabelWidth="100" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card.Muted}">
+                        <StackPanel>
+                            <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.Overline}" Text="HỢP ĐỒNG &amp; CỌC" />
+                            <TextBlock Margin="0,0,0,8" Text="{Binding ContractSummary}" TextWrapping="Wrap" />
+                            <cc:InfoRow Content="{Binding DepositReceived, Converter={StaticResource Money}}" Label="Cọc nhận" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding DepositShortfall, Converter={StaticResource Money}}" Label="Cọc thiếu" LabelWidth="100" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card.Muted}">
+                        <StackPanel>
+                            <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.Overline}" Text="BÀN GIAO" />
+                            <cc:InfoRow Content="{Binding ElectricityReading}" Label="Điện" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding WaterReading}" Label="Nước" LabelWidth="100" />
+                            <cc:InfoRow Content="{Binding Assets.Count}" ContentStringFormat="{}{0} tài sản đã kiểm kê" Label="Tài sản" LabelWidth="100" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card.Muted}">
+                        <StackPanel>
+                            <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.Overline}" Text="SAU KHI XÁC NHẬN" />
+                            <TextBlock Style="{StaticResource Text.Wrap}" FontSize="12.5"
+                                       Text="Phòng chuyển sang “Đang thuê”; lưu trú bắt đầu; hợp đồng được kích hoạt/gắn (nếu có); tiền cọc ghi vào Sổ tiền cọc; biên bản bàn giao lưu chỉ số và tài sản; thao tác ghi nhật ký. Hóa đơn được lập ở kỳ tính tiền." />
+                        </StackPanel>
+                    </Border>
+                </cc:ResponsiveGrid>
+            </StackPanel>
+        </Grid>
+    </cc:WizardLayout>
+</UserControl>

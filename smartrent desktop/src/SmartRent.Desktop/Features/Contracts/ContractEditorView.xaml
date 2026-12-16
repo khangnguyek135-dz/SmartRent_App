@@ -1,0 +1,153 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Contracts.ContractEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:f="clr-namespace:SmartRent.Desktop.Components.Forms"
+             xmlns:m="clr-namespace:SmartRent.Desktop.Components.Media"
+             xmlns:core="clr-namespace:SmartRent.Core.Interfaces;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Contracts"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:ContractEditorViewModel}"
+             mc:Ignorable="d">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="1040" Margin="{StaticResource Page.Padding}">
+                <cc:PageHeader Eyebrow="HỢP ĐỒNG" Subtitle="Hợp đồng nháp chưa tạo công nợ và chưa gán phòng. Ký/kích hoạt ở trang chi tiết; gán phòng qua Nhận phòng." Title="{Binding Title}" />
+                <cc:StateView ErrorMessage="{Binding ErrorMessage}" Skeleton="Detail" State="{Binding State}">
+                    <StackPanel>
+                        <!-- 1. Các bên -->
+                        <Border Style="{StaticResource Form.Section}">
+                            <StackPanel>
+                                <cc:SectionHeader Icon="People24" Subtitle="Bên thuê và phòng áp dụng" Title="1. Bên thuê &amp; phòng" />
+                                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="260" RowSpacing="0">
+                                    <cc:FormField IsRequired="True" Label="Khách thuê">
+                                        <ComboBox DisplayMemberPath="Display" ItemsSource="{Binding Tenants}" SelectedItem="{Binding SelectedTenant}" />
+                                    </cc:FormField>
+                                    <cc:FormField IsRequired="True" Label="Phòng">
+                                        <ComboBox ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type core:RoomOption}">
+                                                    <StackPanel>
+                                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Code, Mode=OneWay}" /><Run FontWeight="Normal" Text="{Binding PropertyName, Mode=OneWay, StringFormat=' · {0}'}" /></TextBlock>
+                                                        <TextBlock FontSize="11.5" Opacity="0.75"><Run Text="{Binding MonthlyRent, Mode=OneWay, Converter={StaticResource Money}}" /><Run Text="{Binding BlockReason, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=' · còn trống'}" /></TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </cc:FormField>
+                                </cc:ResponsiveGrid>
+                                <Border Margin="0,0,0,14" Style="{StaticResource Callout.Warning}" Visibility="{Binding RoomWarning, Converter={StaticResource NullToVis}}">
+                                    <TextBlock FontSize="12.5" Text="{Binding RoomWarning}" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. Thời hạn -->
+                        <Border Style="{StaticResource Form.Section}">
+                            <StackPanel>
+                                <cc:SectionHeader Icon="CalendarClock24" Subtitle="Kết thúc = bắt đầu + số tháng − 1 ngày (bắt đầu 29–31 thì kết thúc vào cuối tháng tương ứng)" Title="2. Thời hạn" />
+                                <ItemsControl Margin="0,0,0,12" Focusable="False" ItemsSource="{Binding Durations}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Margin="0,0,8,6" Command="{Binding DataContext.SetDurationCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{Binding}" ContentStringFormat="{}{0} tháng" Style="{StaticResource Button.Secondary.Small}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="3" MinColumnWidth="200" RowSpacing="0">
+                                    <cc:FormField IsRequired="True" Label="Ngày bắt đầu">
+                                        <DatePicker SelectedDate="{Binding StartDate}" />
+                                    </cc:FormField>
+                                    <cc:FormField IsRequired="True" Label="Số tháng">
+                                        <ui:NumberBox MaxDecimalPlaces="0" Maximum="60" Minimum="1" Value="{Binding DurationMonths}" />
+                                    </cc:FormField>
+                                    <cc:FormField HelpText="Có thể chỉnh tay" IsRequired="True" Label="Ngày kết thúc">
+                                        <DatePicker SelectedDate="{Binding EndDate}" />
+                                    </cc:FormField>
+                                </cc:ResponsiveGrid>
+                                <TextBlock Margin="0,0,0,14" Style="{StaticResource Text.Secondary}" Text="{Binding DurationText}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Giá & phí -->
+                        <Border Style="{StaticResource Form.Section}">
+                            <StackPanel>
+                                <cc:SectionHeader Icon="Money24" Subtitle="Giá ghi trong hợp đồng giữ nguyên khi giá niêm yết phòng thay đổi" Title="3. Giá thuê, cọc &amp; phí" />
+                                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="3" MinColumnWidth="200" RowSpacing="0">
+                                    <cc:FormField IsRequired="True" Label="Giá thuê / tháng">
+                                        <f:CurrencyInput Value="{Binding MonthlyRent}" />
+                                    </cc:FormField>
+                                    <cc:FormField IsRequired="True" Label="Tiền cọc">
+                                        <f:CurrencyInput Value="{Binding Deposit}" />
+                                    </cc:FormField>
+                                    <cc:FormField Label="Phí dịch vụ / tháng">
+                                        <f:CurrencyInput Value="{Binding ServiceFee}" />
+                                    </cc:FormField>
+                                    <cc:FormField IsRequired="True" Label="Ngày thanh toán hằng tháng">
+                                        <ui:NumberBox MaxDecimalPlaces="0" Maximum="28" Minimum="1" Value="{Binding PaymentDay}" />
+                                    </cc:FormField>
+                                </cc:ResponsiveGrid>
+                                <ui:ToggleSwitch Margin="0,0,0,12" Content="Cố định đơn giá điện nước theo hợp đồng" IsChecked="{Binding FixUtilityPrices}" />
+                                <cc:ResponsiveGrid ColumnSpacing="16" MaxColumns="2" MinColumnWidth="200" RowSpacing="0" Visibility="{Binding FixUtilityPrices, Converter={StaticResource BoolToVis}}">
+                                    <cc:FormField IsRequired="True" Label="Giá điện (₫/kWh)">
+                                        <f:CurrencyInput Value="{Binding ElectricityPrice}" />
+                                    </cc:FormField>
+                                    <cc:FormField IsRequired="True" Label="Giá nước (₫/m³)">
+                                        <f:CurrencyInput Value="{Binding WaterPrice}" />
+                                    </cc:FormField>
+                                </cc:ResponsiveGrid>
+                                <TextBlock Margin="0,0,0,14" Style="{StaticResource Text.Caption}" Text="{Binding PriceNote}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4. Điều khoản & tệp -->
+                        <Border Style="{StaticResource Form.Section}">
+                            <StackPanel>
+                                <cc:SectionHeader Icon="DocumentText24" Subtitle="Điều khoản chung và ảnh bản hợp đồng đã ký (chỉ lưu trong phiên demo)" Title="4. Điều khoản &amp; ảnh hợp đồng">
+                                    <Button Command="{Binding ResetTermsCommand}" Content="Dùng mẫu mặc định" Style="{StaticResource Button.Link}" />
+                                </cc:SectionHeader>
+                                <cc:FormField Label="Điều khoản">
+                                    <ui:TextBox MinHeight="120" AcceptsReturn="True" MaxLength="4000" Text="{Binding TermsText, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" VerticalContentAlignment="Top" />
+                                </cc:FormField>
+                                <cc:FormField Label="Ghi chú">
+                                    <ui:TextBox MaxLength="300" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                                </cc:FormField>
+                                <m:ImageUploader Margin="0,0,0,16" AllowCover="False" Items="{Binding Files}" MaxCount="20" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </cc:StateView>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="1" Style="{StaticResource Form.Footer}">
+            <Grid MaxWidth="1040">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="{Binding StatusText}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Style="{StaticResource Button.Primary}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing Width="16" Height="16" Margin="0,0,8,0" Foreground="White" IsIndeterminate="True" Visibility="{Binding IsSaving, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding SaveText}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,152 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Contracts.ContractsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:t="clr-namespace:SmartRent.Desktop.Components.Tables"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Contracts"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:ContractsViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="QUẢN LÝ VẬN HÀNH" Subtitle="Hợp đồng có phiên bản: gia hạn, phụ lục, điều chỉnh giá tạo phiên bản mới; thanh lý không phải trả phòng." Title="Hợp đồng">
+                <Button c:Ux.Icon="DocumentAdd24" Command="{Binding CreateCommand}" Content="Lập hợp đồng" Style="{StaticResource Button.Primary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+            </cc:PageHeader>
+
+            <WrapPanel Margin="0,0,0,12">
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=all}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Tất cả" /> <Run FontWeight="SemiBold" Text="{Binding Counts.All, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Active}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đang hiệu lực" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Active, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=ExpiringSoon}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Sắp hết hạn" /> <Run FontWeight="SemiBold" Text="{Binding Counts.ExpiringSoon, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Expired}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã hết hạn" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Expired, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Draft}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Nháp" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Draft, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Terminated}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã thanh lý" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Terminated, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="ContractFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=missing}" Style="{StaticResource Chip.Radio}"
+                             ToolTip="Khách đang ở nhưng chưa có hợp đồng hiệu lực — không tính vào số hợp đồng">
+                    <TextBlock><Run Text="Khách chưa có hợp đồng" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="{Binding Counts.Missing, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+            </WrapPanel>
+
+            <Border Margin="0,0,0,16" Padding="12,10" Style="{StaticResource Card.Flat}">
+                <WrapPanel VerticalAlignment="Center">
+                    <ui:TextBox Width="300" Margin="0,4,12,4" PlaceholderText="Tìm mã hợp đồng, khách, phòng…" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <ComboBox Width="220" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                    <Button Margin="0,4,0,4" c:Ux.Icon="FilterDismiss24" Command="{Binding ClearFiltersCommand}" Content="Xóa bộ lọc" Style="{StaticResource Button.Ghost.Small}" />
+                </WrapPanel>
+            </Border>
+
+            <Border Margin="0,0,0,12" Style="{StaticResource Callout.Warning}" Visibility="{Binding IsMissingFilter, Converter={StaticResource BoolToVis}}">
+                <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="Các khách dưới đây đang ở nhưng chưa có hợp đồng hiệu lực (chưa ký, đã thanh lý hoặc hết hạn chưa gia hạn). Bấm một dòng để lập hợp đồng cho đúng khách và phòng." />
+            </Border>
+
+            <ProgressBar Margin="0,0,0,4" IsIndeterminate="True" Style="{StaticResource ProgressBar.Thin}" Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVis}}" />
+
+            <cc:StateView ClearFiltersCommand="{Binding ClearFiltersCommand}" EmptyActionCommand="{Binding CreateCommand}" EmptyActionText="Lập hợp đồng" EmptyDescription="Chưa có hợp đồng trong phạm vi."
+                          EmptyIcon="DocumentText24" EmptyTitle="Chưa có hợp đồng" ErrorMessage="{Binding ErrorMessage}" NoResultsTitle="Không có hợp đồng phù hợp"
+                          RetryCommand="{Binding ReloadCommand}" Skeleton="Table" State="{Binding State}">
+                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                    <StackPanel>
+                        <DataGrid b:DataGridBehaviors.CurrentSort="{Binding CurrentSort}" b:DataGridBehaviors.OpenCommand="{Binding OpenCommand}" b:DataGridBehaviors.SortCommand="{Binding SortCommand}"
+                                  CanUserSortColumns="True" ItemsSource="{Binding Items}" RowHeight="58" SelectedItem="{Binding SelectedItem}" Style="{StaticResource DataTable}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="1.3*" MinWidth="120" Header="HỢP ĐỒNG" SortMemberPath="Code">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid VerticalAlignment="Center">
+                                                <StackPanel Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Code}" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding VersionCount, StringFormat='{}{0} phiên bản'}" />
+                                                </StackPanel>
+                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="Chưa có hợp đồng" Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.7*" MinWidth="140" Header="BÊN THUÊ" SortMemberPath="Tenant">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TenantName}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding TenantPhone}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.4*" MinWidth="120" CanUserSort="False" Header="PHÒNG">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding RoomCode}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PropertyName}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.5*" MinWidth="188" Header="THỜI HẠN" SortMemberPath="End">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock><Run Text="{Binding StartDate, Mode=OneWay, Converter={StaticResource Date}}" /><Run Text=" → " /><Run Text="{Binding EndDate, Mode=OneWay, Converter={StaticResource Date}}" /></TextBlock>
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding RemainingText}" Visibility="{Binding RemainingText, Converter={StaticResource NullToVis}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="110" Header="GIÁ THUÊ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}" SortMemberPath="Rent">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.MoneyStrong}" Text="{Binding MonthlyRent, Converter={StaticResource Money}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.3*" MinWidth="130" CanUserSort="False" Header="TRẠNG THÁI">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <cc:StatusBadge HorizontalAlignment="Left" Status="{Binding Status, TargetNullValue='Chưa có hợp đồng'}" />
+                                                <TextBlock Margin="0,2,0,0" Style="{StaticResource Text.Caption}" Text="{Binding StayNote}" Visibility="{Binding StayNote, Converter={StaticResource NullToVis}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="120" CanUserSort="False" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Lập hợp đồng" Style="{StaticResource Button.Soft.Small}"
+                                                        Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}}" />
+                                                <Button c:Ux.Icon="ChevronRight24" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" Style="{StaticResource Button.Icon}" ToolTip="Mở hợp đồng"
+                                                        Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <t:Pagination Margin="16,0,16,12" Paging="{Binding Paging}" />
+                    </StackPanel>
+                </Border>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

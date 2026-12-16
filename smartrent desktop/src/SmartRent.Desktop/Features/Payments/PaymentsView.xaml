@@ -1,0 +1,120 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Payments.PaymentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:t="clr-namespace:SmartRent.Desktop.Components.Tables"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Payments"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:PaymentsViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="QUẢN LÝ TÀI CHÍNH" Subtitle="Mỗi lần nhận tiền là một giao dịch độc lập, phân bổ vào hóa đơn. Không sửa giao dịch — sai thì hủy có lý do rồi ghi lại." Title="Giao dịch thu">
+                <Button c:Ux.Icon="Wallet24" Command="{Binding RecordPaymentCommand}" Content="Ghi nhận thu tiền" Style="{StaticResource Button.Primary}" Visibility="{Binding CanRecord, Converter={StaticResource BoolToVis}}" />
+            </cc:PageHeader>
+
+            <cc:ResponsiveGrid Margin="0,0,0,16" BalanceColumns="True" ColumnSpacing="12" MaxColumns="4" MinColumnWidth="200" RowSpacing="12">
+                <cc:StatCard Caption="{Binding RangeText}" Command="{Binding SetFilterCommand}" CommandParameter="cash" Hint="Tiền mặt + chuyển khoản hợp lệ trong khoảng ngày nhận. Không gồm cấn trừ cọc và giao dịch đã hủy."
+                             Icon="Wallet24" IsCompact="True" Title="Thực thu" Tone="Success" Value="{Binding Totals.CashIn, Converter={StaticResource Money}, FallbackValue='—'}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="Completed" Icon="ReceiptMoney24" IsCompact="True" Title="Giao dịch hợp lệ" Tone="Primary" Value="{Binding Totals.Count, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="offset" Hint="Tiền cọc dùng trừ công nợ — không phải dòng tiền mới." Icon="Savings24" IsCompact="True" Title="Cấn trừ cọc"
+                             Tone="Info" Value="{Binding Totals.DepositOffset, Converter={StaticResource Money}, FallbackValue='—'}" />
+                <cc:StatCard Caption="{Binding Totals.VoidedAmount, Converter={StaticResource Money}}" Command="{Binding SetFilterCommand}" CommandParameter="Voided" Icon="DismissCircle24" IsCompact="True"
+                             Title="Đã hủy" Tone="Neutral" Value="{Binding Totals.Voided, FallbackValue=0}" />
+            </cc:ResponsiveGrid>
+
+            <WrapPanel Margin="0,0,0,10">
+                <RadioButton Margin="0,0,8,8" Content="Tất cả" GroupName="PaymentFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=all}" Style="{StaticResource Chip.Radio}" />
+                <RadioButton Margin="0,0,8,8" Content="Hợp lệ" GroupName="PaymentFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Completed}" Style="{StaticResource Chip.Radio}" />
+                <RadioButton Margin="0,0,8,8" Content="Tiền thực thu" GroupName="PaymentFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=cash}" Style="{StaticResource Chip.Radio}" />
+                <RadioButton Margin="0,0,8,8" Content="Cấn trừ cọc" GroupName="PaymentFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=offset}" Style="{StaticResource Chip.Radio}" />
+                <RadioButton Margin="0,0,8,8" Content="Đã hủy" GroupName="PaymentFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Voided}" Style="{StaticResource Chip.Radio}" />
+            </WrapPanel>
+            <Border Margin="0,0,0,16" Padding="12,10" Style="{StaticResource Card.Flat}">
+                <WrapPanel VerticalAlignment="Center">
+                    <ui:TextBox Width="280" Margin="0,4,12,4" PlaceholderText="Tìm mã, khách, tham chiếu, hóa đơn…" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <ComboBox Width="220" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                    <ComboBox Width="170" Margin="0,4,12,4" DisplayMemberPath="Label" ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" ToolTip="Khoảng ngày nhận tiền" />
+                    <Button Margin="0,4,0,4" c:Ux.Icon="FilterDismiss24" Command="{Binding ClearFiltersCommand}" Content="Xóa bộ lọc" Style="{StaticResource Button.Ghost.Small}" />
+                </WrapPanel>
+            </Border>
+            <ProgressBar Margin="0,0,0,4" IsIndeterminate="True" Style="{StaticResource ProgressBar.Thin}" Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVis}}" />
+            <cc:StateView ClearFiltersCommand="{Binding ClearFiltersCommand}" EmptyDescription="Giao dịch được tạo khi ghi nhận thu tiền cho hóa đơn." EmptyIcon="Wallet24" EmptyTitle="Chưa có giao dịch"
+                          ErrorMessage="{Binding ErrorMessage}" NoResultsTitle="Không có giao dịch phù hợp" RetryCommand="{Binding ReloadCommand}" Skeleton="Table" State="{Binding State}">
+                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                    <StackPanel>
+                        <DataGrid b:DataGridBehaviors.CurrentSort="{Binding CurrentSort}" b:DataGridBehaviors.OpenCommand="{Binding OpenCommand}" b:DataGridBehaviors.SortCommand="{Binding SortCommand}"
+                                  CanUserSortColumns="True" ItemsSource="{Binding Items}" RowHeight="56" SelectedItem="{Binding SelectedItem}" Style="{StaticResource DataTable}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="120" Header="GIAO DỊCH" SortMemberPath="Code">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Code}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ReceivedAt, Converter={StaticResource Date}, ConverterParameter=time}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.6*" MinWidth="150" Header="KHÁCH · PHÒNG" SortMemberPath="Tenant">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TenantName}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"><Run Text="{Binding RoomCode, Mode=OneWay}" /><Run Text="{Binding PropertyName, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" /></TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.3*" MinWidth="130" CanUserSort="False" Header="HÓA ĐƠN">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock VerticalAlignment="Center" Text="{Binding InvoiceCodes}" TextTrimming="CharacterEllipsis" ToolTip="{Binding InvoiceCodes}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.2*" MinWidth="120" CanUserSort="False" Header="HÌNH THỨC">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Method, Converter={StaticResource StatusLabel}}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Reference}" TextTrimming="CharacterEllipsis" Visibility="{Binding Reference, Converter={StaticResource NullToVis}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="110" Header="SỐ TIỀN" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}" SortMemberPath="Amount">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock VerticalAlignment="Center" Style="{StaticResource Text.MoneyStrong}" Text="{Binding Amount, Converter={StaticResource Money}}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" MinWidth="110" CanUserSort="False" Header="TRẠNG THÁI">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><cc:StatusBadge HorizontalAlignment="Left" VerticalAlignment="Center" Status="{Binding Status}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Width="1*" MinWidth="100" Binding="{Binding RecordedBy}" CanUserSort="False" Header="NGƯỜI GHI" />
+                                <DataGridTemplateColumn Width="52" CanUserSort="False" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" c:Ux.Icon="ChevronRight24" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                    Style="{StaticResource Button.Icon}" ToolTip="Mở chi tiết" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <t:Pagination Margin="16,0,16,12" Paging="{Binding Paging}" />
+                    </StackPanel>
+                </Border>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

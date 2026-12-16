@@ -1,0 +1,104 @@
+namespace SmartRent.WinForms;
+
+partial class FrmTienCoc
+{
+    private Label lblLoai;
+    private ComboBox cboLoai;
+    private Label lblSoTien;
+    private NumericUpDown numSoTien;
+    private Label lblHinhThuc;
+    private ComboBox cboHinhThuc;
+    private Label lblGhiChu;
+    private AntdUI.Input txtGhiChu;
+    private AntdUI.Button btnHuy;
+    private AntdUI.Button btnLuu;
+
+    private void InitializeComponent()
+    {
+        lblLoai = new Label();
+        cboLoai = new ComboBox();
+        lblSoTien = new Label();
+        numSoTien = new NumericUpDown();
+        lblHinhThuc = new Label();
+        cboHinhThuc = new ComboBox();
+        lblGhiChu = new Label();
+        txtGhiChu = new AntdUI.Input();
+        btnHuy = new AntdUI.Button();
+        btnLuu = new AntdUI.Button();
+        SuspendLayout();
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.White;
+        ForeColor = Color.FromArgb(30, 50, 78);
+        Font = new Font("Segoe UI", 10F);
+        ClientSize = new Size(466, 388);
+        lblLoai.Name = "lblLoai";
+        lblLoai.Location = new Point(24, 12);
+        lblLoai.Size = new Size(421, 23);
+        lblLoai.Text = "Loại giao dịch";
+        lblLoai.TextAlign = ContentAlignment.MiddleLeft;
+        Controls.Add(lblLoai);
+        cboLoai.Name = "cboLoai";
+        cboLoai.Location = new Point(25, 42);
+        cboLoai.Size = new Size(416, 29);
+        cboLoai.DropDownStyle = ComboBoxStyle.DropDownList;
+        Controls.Add(cboLoai);
+        lblSoTien.Name = "lblSoTien";
+        lblSoTien.Location = new Point(24, 84);
+        lblSoTien.Size = new Size(421, 23);
+        lblSoTien.Text = "Số tiền (₫)";
+        lblSoTien.TextAlign = ContentAlignment.MiddleLeft;
+        Controls.Add(lblSoTien);
+        numSoTien.Name = "numSoTien";
+        numSoTien.Location = new Point(25, 114);
+        numSoTien.Size = new Size(416, 29);
+        numSoTien.Maximum = 1000000000000M;
+        numSoTien.ThousandsSeparator = true;
+        Controls.Add(numSoTien);
+        lblHinhThuc.Name = "lblHinhThuc";
+        lblHinhThuc.Location = new Point(24, 156);
+        lblHinhThuc.Size = new Size(421, 23);
+        lblHinhThuc.Text = "Hình thức";
+        lblHinhThuc.TextAlign = ContentAlignment.MiddleLeft;
+        Controls.Add(lblHinhThuc);
+        cboHinhThuc.Name = "cboHinhThuc";
+        cboHinhThuc.Location = new Point(25, 186);
+        cboHinhThuc.Size = new Size(416, 29);
+        cboHinhThuc.DropDownStyle = ComboBoxStyle.DropDownList;
+        Controls.Add(cboHinhThuc);
+        lblGhiChu.Name = "lblGhiChu";
+        lblGhiChu.Location = new Point(24, 228);
+        lblGhiChu.Size = new Size(421, 23);
+        lblGhiChu.Text = "Ghi chú";
+        lblGhiChu.TextAlign = ContentAlignment.MiddleLeft;
+        Controls.Add(lblGhiChu);
+        txtGhiChu.Name = "txtGhiChu";
+        txtGhiChu.Location = new Point(20, 250);
+        txtGhiChu.Size = new Size(426, 44);
+        txtGhiChu.Radius = 5;
+        Controls.Add(txtGhiChu);
+        btnHuy.Name = "btnHuy";
+        btnHuy.Location = new Point(216, 323);
+        btnHuy.Size = new Size(110, 44);
+        btnHuy.Text = "Hủy";
+        btnHuy.Radius = 5;
+        btnHuy.Click += btnHuy_Click;
+        Controls.Add(btnHuy);
+        btnLuu.Name = "btnLuu";
+        btnLuu.Location = new Point(329, 323);
+        btnLuu.Size = new Size(117, 44);
+        btnLuu.Text = "Lưu";
+        btnLuu.Radius = 5;
+        btnLuu.Type = AntdUI.TTypeMini.Primary;
+        btnLuu.IconSvg = "SaveOutlined";
+        btnLuu.Click += btnLuu_Click;
+        Controls.Add(btnLuu);
+        Name = "FrmTienCoc";
+        Text = "Giao dịch tiền cọc";
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        ResumeLayout(false);
+    }
+}
+

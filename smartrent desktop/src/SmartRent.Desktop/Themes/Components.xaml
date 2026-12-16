@@ -1,0 +1,483 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+                    xmlns:conv="clr-namespace:SmartRent.Desktop.Converters"
+                    xmlns:core="clr-namespace:SmartRent.Core.Interfaces;assembly=SmartRent.Core"
+                    xmlns:vm="clr-namespace:SmartRent.Desktop.ViewModels"
+                    xmlns:c="clr-namespace:SmartRent.Desktop.Components">
+
+    <conv:InitialsConverter x:Key="Conv.Initials" />
+    <conv:HexToBrushConverter x:Key="Conv.HexBrush" />
+    <conv:DateConverter x:Key="Conv.Date" />
+    <conv:NullToVisibilityConverter x:Key="Conv.NullVis" />
+
+    <!-- ───────────── PageHeader ───────────── -->
+    <Style TargetType="cc:PageHeader">
+        <Setter Property="Margin" Value="0,0,0,20" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:PageHeader">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="220" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="Eyebrow" Margin="0,0,0,4" Style="{StaticResource Text.Overline}" Text="{TemplateBinding Eyebrow}" />
+                            <TextBlock Style="{StaticResource Text.PageTitle}" Text="{TemplateBinding Title}" />
+                            <TextBlock x:Name="Subtitle" Margin="0,4,0,0" Style="{StaticResource Text.Secondary}" Text="{TemplateBinding Subtitle}" TextWrapping="Wrap" TextTrimming="None" />
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Eyebrow" Value="{x:Null}">
+                            <Setter TargetName="Eyebrow" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Subtitle" Value="{x:Null}">
+                            <Setter TargetName="Subtitle" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── SectionHeader ───────────── -->
+    <Style TargetType="cc:SectionHeader">
+        <Setter Property="Margin" Value="0,0,0,14" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:SectionHeader">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="IconTile" Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="10">
+                            <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Foreground="{DynamicResource Brush.Primary}" Symbol="{TemplateBinding Icon}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.SectionTitle}" Text="{TemplateBinding Title}" />
+                            <TextBlock x:Name="Subtitle" Margin="0,2,0,0" Style="{StaticResource Text.Secondary}" Text="{TemplateBinding Subtitle}" />
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="Empty">
+                            <Setter TargetName="IconTile" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Subtitle" Value="{x:Null}">
+                            <Setter TargetName="Subtitle" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── ChartCard ───────────── -->
+    <Style TargetType="cc:ChartCard">
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:ChartCard">
+                    <Border Padding="{TemplateBinding Padding}" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid x:Name="Header" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IconTile" Width="32" Height="32" Margin="0,0,10,0" VerticalAlignment="Center" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="9">
+                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{DynamicResource Brush.Primary}" Symbol="{TemplateBinding Icon}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{TemplateBinding Title}" />
+                                    <TextBlock x:Name="Subtitle" Margin="0,2,0,0" Style="{StaticResource Text.Caption}" Text="{TemplateBinding Subtitle}" />
+                                </StackPanel>
+                                <ContentPresenter Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding Actions}" />
+                            </Grid>
+                            <ContentPresenter Grid.Row="1" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="Empty">
+                            <Setter TargetName="IconTile" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Subtitle" Value="{x:Null}">
+                            <Setter TargetName="Subtitle" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── StatCard ───────────── -->
+    <Style TargetType="cc:StatCard">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual.Ring}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:StatCard">
+                    <Border x:Name="Card" Style="{StaticResource Card}" Padding="18" ToolTip="{TemplateBinding Hint}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TitleText" Style="{StaticResource Text.Secondary}" FontWeight="SemiBold" Text="{TemplateBinding Title}" />
+                                    <ui:SymbolIcon x:Name="HintIcon" Margin="6,0,0,0" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}" Symbol="Info24" />
+                                </StackPanel>
+                                <Border x:Name="IconTile" Grid.Column="1" Width="40" Height="40" Background="{DynamicResource Brush.Tone.Primary.Soft}" CornerRadius="12">
+                                    <ui:SymbolIcon x:Name="IconGlyph" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="{DynamicResource Brush.Tone.Primary.Text}" Symbol="{TemplateBinding Icon}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock x:Name="ValueText" Grid.Row="1" Margin="0,6,0,0" Style="{StaticResource Text.Kpi}" Text="{TemplateBinding Value}" />
+                            <StackPanel x:Name="CaptionRow" Grid.Row="2" Margin="0,6,0,0" Orientation="Horizontal">
+                                <Border x:Name="TrendPill" Margin="0,0,8,0" Padding="7,2" Background="{DynamicResource Brush.Tone.Neutral.Soft}" CornerRadius="999">
+                                    <TextBlock x:Name="TrendText" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Neutral.Text}" Text="{TemplateBinding Trend}" />
+                                </Border>
+                                <TextBlock x:Name="CaptionText" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" Text="{TemplateBinding Caption}" />
+                            </StackPanel>
+                            <ProgressBar x:Name="Bar" Grid.Row="3" Margin="0,12,0,0" Maximum="100" Style="{StaticResource ProgressBar.Thin}" Value="{TemplateBinding Progress}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Trend" Value="{x:Null}">
+                            <Setter TargetName="TrendPill" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Trend" Value="{x:Null}" />
+                                <Condition Property="Caption" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="CaptionRow" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                        <Trigger Property="Progress" Value="-1">
+                            <Setter TargetName="Bar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Hint" Value="{x:Null}">
+                            <Setter TargetName="Card" Property="ToolTip" Value="{x:Null}" />
+                            <Setter TargetName="HintIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="TrendTone" Value="Success">
+                            <Setter TargetName="TrendPill" Property="Background" Value="{DynamicResource Brush.Tone.Success.Soft}" />
+                            <Setter TargetName="TrendText" Property="Foreground" Value="{DynamicResource Brush.Tone.Success.Text}" />
+                        </Trigger>
+                        <Trigger Property="TrendTone" Value="Danger">
+                            <Setter TargetName="TrendPill" Property="Background" Value="{DynamicResource Brush.Tone.Danger.Soft}" />
+                            <Setter TargetName="TrendText" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Text}" />
+                        </Trigger>
+                        <Trigger Property="TrendTone" Value="Warning">
+                            <Setter TargetName="TrendPill" Property="Background" Value="{DynamicResource Brush.Tone.Warning.Soft}" />
+                            <Setter TargetName="TrendText" Property="Foreground" Value="{DynamicResource Brush.Tone.Warning.Text}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Success">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Success.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Success.Text}" />
+                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Tone.Success.Solid}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Warning">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Warning.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Warning.Text}" />
+                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Tone.Warning.Solid}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Danger">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Danger.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Text}" />
+                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Solid}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Purple">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Purple.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Purple.Text}" />
+                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Tone.Purple.Solid}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Info">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Info.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Info.Text}" />
+                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource Brush.Tone.Info.Solid}" />
+                        </Trigger>
+                        <Trigger Property="Tone" Value="Neutral">
+                            <Setter TargetName="IconTile" Property="Background" Value="{DynamicResource Brush.Tone.Neutral.Soft}" />
+                            <Setter TargetName="IconGlyph" Property="Foreground" Value="{DynamicResource Brush.Tone.Neutral.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsCompact" Value="True">
+                            <Setter TargetName="Card" Property="Padding" Value="14" />
+                            <Setter TargetName="Card" Property="Effect" Value="{x:Null}" />
+                            <Setter TargetName="IconTile" Property="Width" Value="32" />
+                            <Setter TargetName="IconTile" Property="Height" Value="32" />
+                            <Setter TargetName="IconTile" Property="CornerRadius" Value="10" />
+                            <Setter TargetName="IconGlyph" Property="FontSize" Value="16" />
+                            <Setter TargetName="ValueText" Property="FontSize" Value="19" />
+                            <Setter TargetName="ValueText" Property="Margin" Value="0,2,0,0" />
+                            <Setter TargetName="TitleText" Property="FontSize" Value="12" />
+                        </Trigger>
+                        <Trigger Property="Command" Value="{x:Null}">
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Cursor" Value="Hand" />
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="-1" />
+                    </Setter.Value>
+                </Setter>
+            </MultiTrigger>
+            <Trigger Property="Command" Value="{x:Null}">
+                <Setter Property="RenderTransform" Value="{x:Null}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ───────────── InfoRow ───────────── -->
+    <Style TargetType="cc:InfoRow">
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:InfoRow">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{Binding LabelWidth, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Margin="0,0,12,0" VerticalAlignment="Top" Style="{StaticResource Text.Secondary}" Text="{TemplateBinding Label}" />
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Top" TextElement.FontWeight="SemiBold" TextElement.FontSize="13.5" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── Avatar ───────────── -->
+    <Style TargetType="cc:Avatar">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:Avatar">
+                    <Border x:Name="Circle" Width="{TemplateBinding Size}" Height="{TemplateBinding Size}" Background="{TemplateBinding Fill}" CornerRadius="999">
+                        <Viewbox Margin="7">
+                            <TextBlock FontWeight="SemiBold" Foreground="White" Text="{Binding DisplayName, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Conv.Initials}}" />
+                        </Viewbox>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Fill" Value="{x:Null}">
+                            <Setter TargetName="Circle" Property="Background" Value="{DynamicResource Brush.Brand}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── FormField ───────────── -->
+    <Style TargetType="cc:FormField">
+        <Setter Property="Margin" Value="0,0,0,18" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:FormField">
+                    <StackPanel>
+                        <StackPanel x:Name="LabelRow" Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{TemplateBinding Label}" />
+                            <TextBlock x:Name="Required" Margin="3,0,0,6" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Danger}" Text="*" Visibility="Collapsed" />
+                        </StackPanel>
+                        <ContentPresenter />
+                        <TextBlock x:Name="Help" Style="{StaticResource FieldHelp}" Text="{TemplateBinding HelpText}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsRequired" Value="True">
+                            <Setter TargetName="Required" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HelpText" Value="{x:Null}">
+                            <Setter TargetName="Help" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Label" Value="{x:Null}">
+                            <Setter TargetName="LabelRow" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ───────────── ActivityTimeline: ItemsControl + TimelineItem ───────────── -->
+    <DataTemplate x:Key="Template.TimelineItem" DataType="{x:Type core:ActivityItem}">
+        <Grid Margin="0,0,0,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="22" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Border Width="2" Margin="0,18,0,-4" HorizontalAlignment="Center" Background="{DynamicResource Brush.Border}" />
+                <Ellipse Width="10" Height="10" Margin="0,5,0,0" VerticalAlignment="Top" Fill="{DynamicResource Brush.Surface}" Stroke="{DynamicResource Brush.Primary}" StrokeThickness="2.5" />
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="8,0,0,14">
+                <TextBlock TextWrapping="Wrap" TextTrimming="None">
+                    <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Action, Mode=OneWay}" />
+                    <Run Foreground="{DynamicResource Brush.TextSecondary}" Text="·" />
+                    <Run Foreground="{DynamicResource Brush.Primary}" Text="{Binding EntityLabel, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Margin="0,2,0,0" Style="{StaticResource Text.Wrap}" FontSize="12.5" Text="{Binding Description}" />
+                <TextBlock Margin="0,3,0,0" Style="{StaticResource Text.Muted}">
+                    <Run Text="{Binding Actor, Mode=OneWay}" />
+                    <Run Text="·" />
+                    <Run Text="{Binding At, Mode=OneWay, Converter={StaticResource Conv.Date}, ConverterParameter=relative}" />
+                </TextBlock>
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ───────────── WizardLayout (quy trình nhiều bước) ───────────── -->
+    <DataTemplate x:Key="WizardStepTemplate" DataType="{x:Type vm:WizardStep}">
+        <Button x:Name="StepButton" Height="Auto" Margin="0,0,4,0" Padding="4,6" HorizontalContentAlignment="Stretch" FontWeight="Normal"
+                Command="{Binding DataContext.GoToStepCommand, RelativeSource={RelativeSource AncestorType=cc:WizardLayout}}" CommandParameter="{Binding}"
+                Style="{StaticResource Button.Ghost}" ToolTip="{Binding Description}" AutomationProperties.Name="{Binding Title}">
+            <StackPanel>
+                <Grid Height="30">
+                    <Border x:Name="Line" Height="2" VerticalAlignment="Center" Background="{DynamicResource Brush.Border}" />
+                    <Border x:Name="Circle" Width="30" Height="30" HorizontalAlignment="Center" Background="{DynamicResource Brush.SurfaceMuted}"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="15">
+                        <Grid>
+                            <TextBlock x:Name="Number" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding Number}" />
+                            <ui:SymbolIcon x:Name="Check" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15"
+                                           Foreground="{DynamicResource Brush.Tone.Success.Text}" Symbol="Checkmark24" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                </Grid>
+                <TextBlock x:Name="Title" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding Title}"
+                           TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </Button>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Current">
+                <Setter TargetName="Circle" Property="Background" Value="{DynamicResource Brush.Primary}" />
+                <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+                <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                <Setter TargetName="Title" Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Done">
+                <Setter TargetName="Circle" Property="Background" Value="{DynamicResource Brush.Tone.Success.Soft}" />
+                <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource Brush.Tone.Success.Solid}" />
+                <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Line" Property="Background" Value="{DynamicResource Brush.Tone.Success.Solid}" />
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Error">
+                <Setter TargetName="Circle" Property="Background" Value="{DynamicResource Brush.Tone.Danger.Soft}" />
+                <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource Brush.Tone.Danger.Solid}" />
+                <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Text}" />
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Text}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="cc:WizardLayout">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cc:WizardLayout">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel MaxWidth="1320" Margin="{StaticResource Page.Padding}">
+                                <cc:PageHeader Eyebrow="{TemplateBinding Eyebrow}" Subtitle="{TemplateBinding Subtitle}" Title="{TemplateBinding Title}" />
+                                <ItemsControl Margin="0,0,0,18" Focusable="False" ItemTemplate="{StaticResource WizardStepTemplate}" ItemsSource="{Binding Steps}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <cc:StateView ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}" Skeleton="Detail" State="{Binding State}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Margin="0" Style="{StaticResource Form.Section}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Text.Overline}">
+                                                    <Run Text="BƯỚC" /> <Run Text="{Binding CurrentStepInfo.Number, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Steps.Count, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="0,4,0,2" Style="{StaticResource Text.SectionTitle}" Text="{Binding CurrentStepInfo.Title}" />
+                                                <TextBlock Margin="0,0,0,16" Style="{StaticResource Text.Secondary}" Text="{Binding CurrentStepInfo.Description}" TextWrapping="Wrap" />
+                                                <ContentPresenter />
+                                            </StackPanel>
+                                        </Border>
+                                        <ContentPresenter x:Name="AsideHost" Grid.Column="1" Width="330" Margin="16,0,0,0" Content="{TemplateBinding Aside}" />
+                                    </Grid>
+                                </cc:StateView>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border Grid.Row="1" Style="{StaticResource Form.Footer}">
+                            <Grid MaxWidth="1320">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button c:Ux.Icon="ArrowLeft24" Command="{Binding BackCommand}" Content="Quay lại" Style="{StaticResource Button.Secondary}"
+                                            Visibility="{Binding IsFirstStep, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                    <Button Margin="8,0,0,0" Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Ghost}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="2" Command="{Binding NextCommand}" Style="{StaticResource Button.Primary}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:ProgressRing Width="16" Height="16" Margin="0,0,8,0" Foreground="White" IsIndeterminate="True" Visibility="{Binding IsSaving, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Text="{Binding NextText}" />
+                                        <ui:SymbolIcon Margin="8,0,0,0" FontSize="16" Foreground="White" Symbol="ArrowRight24"
+                                                       Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Aside" Value="{x:Null}">
+                            <Setter TargetName="AsideHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

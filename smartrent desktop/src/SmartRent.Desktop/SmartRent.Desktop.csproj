@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows 10 2004+ TFM: SkiaSharp.Views.WPF / LiveCharts2 ship modern assets only for windows10.0.19041 -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SmartRent</AssemblyName>
+    <RootNamespace>SmartRent.Desktop</RootNamespace>
+    <ApplicationIcon>Assets\Icons\smartrent.ico</ApplicationIcon>
+    <Product>SmartRent Desktop</Product>
+    <Company>SmartRent</Company>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1.0-demo</InformationalVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartRent.Core\SmartRent.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Icons\smartrent.ico" />
+    <Resource Include="Assets\Icons\smartrent.png" />
+    <Resource Include="Assets\Images\*.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,284 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Utilities.UtilitiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:forms="clr-namespace:SmartRent.Desktop.Components.Forms"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Utilities"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:UtilitiesViewModel}"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="ReadingBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="b:SelectAllOnFocusBehavior.Enabled" Value="True" />
+            <Setter Property="b:EnterMovesFocus.Enabled" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                    <Setter Property="IsTabStop" Value="False" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+                <cc:PageHeader Eyebrow="QUẢN LÝ TÀI CHÍNH" Subtitle="{Binding Subtitle}" Title="Điện nước">
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button Margin="0,0,8,6" c:Ux.Icon="Calculator24" Command="{Binding OpenBillingCommand}" Content="Tính tiền kỳ này" Style="{StaticResource Button.Secondary}" />
+                        <Button Margin="0,0,0,6" c:Ux.Icon="CheckmarkCircle24" Command="{Binding ConfirmAllCommand}" Content="Xác nhận chỉ số nháp" Style="{StaticResource Button.Primary}"
+                                Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}" />
+                    </WrapPanel>
+                </cc:PageHeader>
+
+                <!-- Kỳ & cơ sở -->
+                <Border Margin="0,0,0,12" Padding="12,10" Style="{StaticResource Card.Flat}">
+                    <WrapPanel VerticalAlignment="Center">
+                        <Button Margin="0,4,4,4" VerticalAlignment="Center" c:Ux.Icon="ChevronLeft24" Command="{Binding PreviousPeriodCommand}" Style="{StaticResource Button.IconBordered}" ToolTip="Kỳ trước" />
+                        <forms:MonthYearPicker Margin="0,4,4,4" VerticalAlignment="Center" MaxYear="{Binding MaxYear}" Value="{Binding Period}" />
+                        <Button Margin="0,4,16,4" VerticalAlignment="Center" c:Ux.Icon="ChevronRight24" Command="{Binding NextPeriodCommand}" Style="{StaticResource Button.IconBordered}" ToolTip="Kỳ sau" />
+                        <ComboBox Width="220" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                        <ui:TextBox Width="240" Margin="0,4,12,4" PlaceholderText="Tìm phòng, khách…" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                            <ui:TextBox.Icon>
+                                <ui:SymbolIcon Symbol="Search24" />
+                            </ui:TextBox.Icon>
+                        </ui:TextBox>
+                    </WrapPanel>
+                </Border>
+
+                <!-- Trạng thái chốt kỳ -->
+                <Border Margin="0,0,0,12" Style="{StaticResource Callout.Info}" Visibility="{Binding SelectedLock, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                    <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="Chọn một cơ sở để chốt/mở kỳ. Chốt kỳ khóa sửa chỉ số và phát hành hóa đơn của kỳ cho cơ sở đó." />
+                </Border>
+                <Border Margin="0,0,0,12" Style="{StaticResource Card.Muted}" Visibility="{Binding SelectedLock, Converter={StaticResource NullToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon VerticalAlignment="Center" FontSize="22" Symbol="LockClosed24" />
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <Grid>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding SelectedLock.PropertyName, StringFormat='{}{0}: kỳ đã chốt'}" Visibility="{Binding SelectedLock.Locked, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock FontWeight="SemiBold" Text="{Binding SelectedLock.PropertyName, StringFormat='{}{0}: kỳ đang mở'}" Visibility="{Binding SelectedLock.Locked, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource Text.Caption}" Visibility="{Binding SelectedLock.Locked, Converter={StaticResource BoolToVis}}">
+                                <Run Text="Chốt bởi " /><Run Text="{Binding SelectedLock.LockedBy, Mode=OneWay}" /><Run Text=" lúc " /><Run Text="{Binding SelectedLock.LockedAt, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Visibility="{Binding CanLock, Converter={StaticResource BoolToVis}}">
+                            <Button Command="{Binding LockPeriodCommand}" Content="Chốt kỳ" Style="{StaticResource Button.Secondary.Small}" Visibility="{Binding SelectedLock.Locked, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                            <Button Command="{Binding UnlockPeriodCommand}" Content="Mở lại kỳ" Style="{StaticResource Button.Ghost.Small}" Visibility="{Binding SelectedLock.Locked, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TabControl SelectedIndex="{Binding SelectedTab}" Style="{StaticResource Tabs.Underline}">
+                    <TabItem Header="Chỉ số kỳ">
+                        <StackPanel Margin="0,16,0,0">
+                            <WrapPanel Margin="0,0,0,10">
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=all}" Style="{StaticResource Chip.Radio}">
+                                    <TextBlock><Run Text="Tất cả" /> <Run FontWeight="SemiBold" Text="{Binding Summary.Rooms, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=missing}" Style="{StaticResource Chip.Radio}">
+                                    <TextBlock><Run Text="Chưa nhập" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="{Binding Summary.Missing, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=entered}" Style="{StaticResource Chip.Radio}">
+                                    <TextBlock><Run Text="Nháp" /> <Run FontWeight="SemiBold" Text="{Binding Summary.Draft, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=confirmed}" Style="{StaticResource Chip.Radio}">
+                                    <TextBlock><Run Text="Đã xác nhận" /> <Run FontWeight="SemiBold" Text="{Binding Summary.Confirmed, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=invoiced}" Style="{StaticResource Chip.Radio}">
+                                    <TextBlock><Run Text="Đã lập hóa đơn" /> <Run FontWeight="SemiBold" Text="{Binding Summary.Invoiced, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                                <RadioButton Margin="0,0,8,8" GroupName="UtilityFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=anomaly}" Style="{StaticResource Chip.Radio}"
+                                             ToolTip="Tiêu thụ cao hơn 1,5 lần trung bình 3 kỳ trước">
+                                    <TextBlock><Run Text="Bất thường" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Warning.Text}" Text="{Binding Summary.Anomalies, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                                </RadioButton>
+                            </WrapPanel>
+
+                            <Border Margin="0,0,0,12" Style="{StaticResource Callout.Warning}" Visibility="{Binding IsFuturePeriod, Converter={StaticResource BoolToVis}}">
+                                <TextBlock FontSize="12.5" Text="Kỳ tương lai — chưa nhập được chỉ số." />
+                            </Border>
+
+                            <cc:StateView ClearFiltersCommand="{Binding ClearFiltersCommand}" EmptyDescription="Kỳ này không có phòng nào có người ở cần chỉ số." EmptyIcon="Flash24"
+                                          EmptyTitle="Không có phòng cần chỉ số" ErrorMessage="{Binding ErrorMessage}" NoResultsTitle="Không có phòng phù hợp" RetryCommand="{Binding ReloadCommand}"
+                                          Skeleton="Table" State="{Binding State}">
+                                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                                    <DataGrid ItemsSource="{Binding Rows}" RowHeight="58" Style="{StaticResource DataTable}" KeyboardNavigation.TabNavigation="Cycle">
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Width="1.5*" MinWidth="140" Header="PHÒNG">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock FontWeight="SemiBold"><Run Text="{Binding Row.RoomCode, Mode=OneWay}" /><Run FontWeight="Normal" Foreground="{DynamicResource Brush.TextMuted}" Text="{Binding Row.PropertyName, Mode=OneWay, StringFormat=' · {0}'}" /></TextBlock>
+                                                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Row.TenantName, TargetNullValue='Phòng trống'}" TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="0.8*" MinWidth="80" Header="ĐIỆN CŨ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding Row.Electricity.Previous, StringFormat='{}{0:N0}', FallbackValue='—'}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" MinWidth="104" Header="ĐIỆN MỚI">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <TextBox x:Name="Box" VerticalAlignment="Center" IsEnabled="{Binding HasElectricity}" IsReadOnly="{Binding IsLocked}" Style="{StaticResource ReadingBox}"
+                                                                 Text="{Binding ElecCurrent, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" ToolTip="{Binding LockReason}" AutomationProperties.Name="Chỉ số điện mới" />
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding ElecInvalid}" Value="True">
+                                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ElecChanged}" Value="True">
+                                                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Tone.Warning.Soft}" />
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" MinWidth="96" Header="KWH" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Text="{Binding ElecConsumption, StringFormat='{}{0:N0}', TargetNullValue='—'}" />
+                                                            <Border Padding="5,1" HorizontalAlignment="Right" Background="{DynamicResource Brush.Tone.Warning.Soft}" CornerRadius="5"
+                                                                    ToolTip="{Binding Row.Electricity.Average, StringFormat='Trung bình 3 kỳ trước: {0:N0} kWh'}" Visibility="{Binding Row.Electricity.IsAnomaly, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                                                <TextBlock FontSize="10" Foreground="{DynamicResource Brush.Tone.Warning.Text}" Text="Bất thường" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="0.8*" MinWidth="80" Header="NƯỚC CŨ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding Row.Water.Previous, StringFormat='{}{0:N0}', FallbackValue='—'}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" MinWidth="104" Header="NƯỚC MỚI">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <TextBox x:Name="Box" VerticalAlignment="Center" IsEnabled="{Binding HasWater}" IsReadOnly="{Binding IsLocked}" Style="{StaticResource ReadingBox}"
+                                                                 Text="{Binding WaterCurrent, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" ToolTip="{Binding LockReason}" AutomationProperties.Name="Chỉ số nước mới" />
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding WaterInvalid}" Value="True">
+                                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding WaterChanged}" Value="True">
+                                                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Tone.Warning.Soft}" />
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" MinWidth="90" Header="M³" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Text="{Binding WaterConsumption, StringFormat='{}{0:N0}', TargetNullValue='—'}" />
+                                                            <Border Padding="5,1" HorizontalAlignment="Right" Background="{DynamicResource Brush.Tone.Warning.Soft}" CornerRadius="5"
+                                                                    Visibility="{Binding Row.Water.IsAnomaly, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                                                <TextBlock FontSize="10" Foreground="{DynamicResource Brush.Tone.Warning.Text}" Text="Bất thường" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.2*" MinWidth="130" Header="TRẠNG THÁI">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate DataType="{x:Type local:UtilityRowViewModel}">
+                                                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                                                            <cc:StatusBadge Label="{Binding StatusLabel}" Tone="{Binding StatusTone}" />
+                                                            <ui:SymbolIcon Margin="6,0,0,0" FontSize="14" Foreground="{DynamicResource Brush.TextMuted}" Symbol="LockClosed24" ToolTip="{Binding LockReason}"
+                                                                           Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="52" Header="">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button HorizontalAlignment="Right" VerticalAlignment="Center" c:Ux.Icon="ChevronRight24" Command="{Binding DataContext.OpenRoomCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                                IsTabStop="False" Style="{StaticResource Button.Icon}" ToolTip="Mở phòng" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </cc:StateView>
+                            <TextBlock Margin="2,10,0,0" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                       Text="Nhập chỉ số mới rồi Tab/Enter sang ô kế tiếp; ô có thay đổi được tô vàng. Chỉ số cũ = chỉ số gần nhất (kỳ trước hoặc biên bản bàn giao). Chỉ số đọc trong kỳ được tính vào hóa đơn của kỳ đó." />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="Công tơ">
+                        <Border Margin="0,16,0,0" Padding="0" Style="{StaticResource Card.Flat}">
+                            <Grid>
+                                <DataGrid ItemsSource="{Binding Meters}" Style="{StaticResource DataTable.Compact}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Width="1*" Binding="{Binding RoomCode}" Header="PHÒNG" />
+                                        <DataGridTextColumn Width="1.4*" Binding="{Binding PropertyName}" Header="CƠ SỞ" />
+                                        <DataGridTextColumn Width="0.7*" Binding="{Binding Kind, Converter={StaticResource StatusLabel}}" Header="LOẠI" />
+                                        <DataGridTextColumn Width="1.2*" Binding="{Binding SerialNumber}" Header="SỐ CÔNG TƠ" />
+                                        <DataGridTextColumn Width="1*" Binding="{Binding InstalledOn, Converter={StaticResource Date}}" Header="LẮP ĐẶT" />
+                                        <DataGridTextColumn Width="1*" Binding="{Binding LastValue, StringFormat='{}{0:N0}'}" Header="CHỈ SỐ GẦN NHẤT" />
+                                        <DataGridTemplateColumn Width="1*" Header="TRẠNG THÁI">
+                                            <DataGridTemplateColumn.CellTemplate><DataTemplate><cc:StatusBadge Status="{Binding Status}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="130" Header="">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button HorizontalAlignment="Right" Command="{Binding DataContext.ReplaceMeterCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Thay công tơ"
+                                                            Style="{StaticResource Button.Ghost.Small}" Visibility="{Binding Status, Converter={StaticResource EqualsToVis}, ConverterParameter=Active}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <cc:EmptyState Icon="Flash24" IsCompact="True" Title="Chưa có công tơ" Tone="Neutral" Visibility="{Binding Meters.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                            </Grid>
+                        </Border>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Thanh lưu thay đổi -->
+        <Border Grid.Row="1" Style="{StaticResource Form.Footer}" Visibility="{Binding HasDirty, Converter={StaticResource BoolToVis}}">
+            <Grid MaxWidth="1680">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="{Binding DirtyCount, StringFormat='{}{0} phòng có chỉ số chưa lưu'}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Command="{Binding DiscardChangesCommand}" Content="Hủy thay đổi" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" c:Ux.Icon="Save24" Command="{Binding SaveCommand}" Content="Lưu chỉ số" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

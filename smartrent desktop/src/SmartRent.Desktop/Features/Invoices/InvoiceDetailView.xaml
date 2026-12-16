@@ -1,0 +1,178 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Invoices.InvoiceDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:models="clr-namespace:SmartRent.Core.Models;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Invoices"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:InvoiceDetailViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:StateView ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}" Skeleton="Detail" State="{Binding State}">
+                <StackPanel>
+                    <cc:PageHeader Eyebrow="HÓA ĐƠN" Subtitle="{Binding Subtitle}" Title="{Binding Detail.Invoice.Code}">
+                        <WrapPanel MaxWidth="980" HorizontalAlignment="Right">
+                            <cc:StatusBadge Margin="0,0,10,6" VerticalAlignment="Center" Status="{Binding Detail.Row.Status}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="Wallet24" Command="{Binding RecordPaymentCommand}" Content="Ghi nhận thu tiền" Style="{StaticResource Button.Primary}"
+                                    Visibility="{Binding Detail.CanRecordPayment, Converter={StaticResource BoolToVis}}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="AlertOn24" Command="{Binding RemindCommand}" Content="Nhắc nợ" Style="{StaticResource Button.Secondary}"
+                                    ToolTip="Mô phỏng — chỉ ghi nhận nhật ký, không gửi tin thật" Visibility="{Binding Detail.CanRecordPayment, Converter={StaticResource BoolToVis}}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="Print24" Command="{Binding PrintPreviewCommand}" Content="Bản in" Style="{StaticResource Button.Secondary}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="Edit24" Command="{Binding AdjustCommand}" Content="Điều chỉnh" Style="{StaticResource Button.Secondary}"
+                                    Visibility="{Binding Detail.CanAdjust, Converter={StaticResource BoolToVis}}" />
+                            <Button Margin="0,0,8,6" Command="{Binding CancelInvoiceCommand}" Content="Hủy" Style="{StaticResource Button.DangerGhost}" ToolTip="Hủy hóa đơn (có lý do)"
+                                    Visibility="{Binding IsCancelled, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                        </WrapPanel>
+                    </cc:PageHeader>
+
+                    <Border Margin="0,0,0,14" Style="{StaticResource Callout.Danger}" Visibility="{Binding IsCancelled, Converter={StaticResource BoolToVis}}">
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap">
+                            <Run FontWeight="SemiBold" Text="Hóa đơn đã hủy" /><Run Text="{Binding Detail.Invoice.CancelledAt, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time, StringFormat=' lúc {0}'}" /><Run Text="{Binding Detail.Invoice.CancelledBy, Mode=OneWay, StringFormat=' bởi {0}'}" /><Run Text="{Binding Detail.Invoice.CancelReason, Mode=OneWay, StringFormat=' — {0}'}" />
+                        </TextBlock>
+                    </Border>
+
+                    <cc:ResponsiveGrid Margin="0,0,0,20" BalanceColumns="True" ColumnSpacing="12" MaxColumns="4" MinColumnWidth="190" RowSpacing="12">
+                        <cc:StatCard Caption="{Binding Detail.Invoice.Subtotal, Converter={StaticResource Money}, StringFormat='Các khoản {0}'}" Icon="ReceiptMoney24" IsCompact="True" Title="Tổng hóa đơn" Tone="Primary"
+                                     Value="{Binding Detail.Row.Total, Converter={StaticResource Money}}" />
+                        <cc:StatCard Caption="{Binding Detail.Payments.Count, StringFormat='{}{0} giao dịch'}" Icon="Wallet24" IsCompact="True" Title="Đã thu" Tone="Success" Value="{Binding Detail.Row.Paid, Converter={StaticResource Money}}" />
+                        <cc:StatCard Hint="Còn nợ = tổng hợp lệ − phân bổ hợp lệ." Icon="MoneyDismiss24" IsCompact="True" Title="Còn nợ" Tone="Warning" Value="{Binding Detail.Row.Outstanding, Converter={StaticResource Money}}" />
+                        <cc:StatCard Caption="{Binding DueCaption}" Icon="CalendarClock24" IsCompact="True" Title="Hạn thanh toán" Tone="Danger" Value="{Binding Detail.Invoice.DueDate, Converter={StaticResource Date}}" />
+                    </cc:ResponsiveGrid>
+
+                    <cc:ResponsiveGrid MaxColumns="2" MinColumnWidth="440">
+                        <StackPanel>
+                            <cc:ChartCard Margin="0,0,0,16" Icon="TextBulletListLtr24" Subtitle="Bản chụp tại thời điểm phát hành — không sửa trực tiếp" Title="Các khoản">
+                                <StackPanel>
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding Detail.Invoice.Items}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type models:InvoiceItem}">
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock FontWeight="SemiBold" Text="{Binding Description}" TextWrapping="Wrap" />
+                                                        <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap">
+                                                            <Run Text="{Binding Quantity, Mode=OneWay, StringFormat='{}{0:0.####}'}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" /><Run Text=" × " /><Run Text="{Binding UnitPrice, Mode=OneWay, Converter={StaticResource Money}}" /><Run Text="{Binding Detail, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" />
+                                                        </TextBlock>
+                                                        <TextBlock Foreground="{DynamicResource Brush.TextMuted}" Style="{StaticResource Text.Caption}" Text="{Binding PriceSource}" Visibility="{Binding PriceSource, Converter={StaticResource NullToVis}}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource Text.MoneyStrong}" Text="{Binding Amount, Converter={StaticResource Money}}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <StackPanel Visibility="{Binding Detail.Invoice.Adjustments.Count, Converter={StaticResource CountToVis}}">
+                                        <Border Height="1" Margin="0,2,0,10" Style="{StaticResource Divider}" />
+                                        <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Text="Điều chỉnh sau phát hành" />
+                                        <ItemsControl Focusable="False" ItemsSource="{Binding Detail.Invoice.Adjustments}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type models:InvoiceAdjustment}">
+                                                    <Grid Margin="0,0,0,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                                            <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap"><Run Text="Lý do: " /><Run Text="{Binding Reason, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CreatedBy, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CreatedAt, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" /></TextBlock>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="1" Margin="12,0,0,0" Foreground="{Binding Amount, Converter={StaticResource TrendBrush}}" Style="{StaticResource Text.MoneyStrong}"
+                                                                   Text="{Binding Amount, Converter={StaticResource Money}, ConverterParameter=signed}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <Border Height="1" Margin="0,4,0,10" Style="{StaticResource Divider}" />
+                                    <Grid>
+                                        <TextBlock FontSize="15" FontWeight="SemiBold" Text="Tổng cộng" />
+                                        <TextBlock HorizontalAlignment="Right" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.Primary}" Text="{Binding Detail.Row.Total, Converter={StaticResource Money}}" />
+                                    </Grid>
+                                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Caption}" Text="{Binding Detail.Invoice.Note, StringFormat='Ghi chú: {0}'}" TextWrapping="Wrap"
+                                               Visibility="{Binding Detail.Invoice.Note, Converter={StaticResource NullToVis}}" />
+                                </StackPanel>
+                            </cc:ChartCard>
+
+                            <cc:ChartCard Icon="Wallet24" Subtitle="Trạng thái hóa đơn tự cập nhật theo giao dịch hợp lệ" Title="Giao dịch đã phân bổ">
+                                <Grid>
+                                    <DataGrid b:DataGridBehaviors.OpenCommand="{Binding OpenPaymentCommand}" ItemsSource="{Binding Detail.Payments}" Style="{StaticResource DataTable.Compact}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="1*" Binding="{Binding Code}" Header="MÃ" />
+                                            <DataGridTextColumn Width="1.1*" Binding="{Binding ReceivedAt, Converter={StaticResource Date}, ConverterParameter=time}" Header="NGÀY NHẬN" />
+                                            <DataGridTextColumn Width="1*" Binding="{Binding Method, Converter={StaticResource StatusLabel}}" Header="HÌNH THỨC" />
+                                            <DataGridTemplateColumn Width="1*" Header="SỐ TIỀN" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Amount, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="TRẠNG THÁI">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><cc:StatusBadge HorizontalAlignment="Left" Status="{Binding Status}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <cc:EmptyState Icon="Wallet24" IsCompact="True" Title="Chưa có giao dịch" Tone="Neutral" Visibility="{Binding Detail.Payments.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </cc:ChartCard>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <cc:ChartCard Margin="0,0,0,16" Icon="Person24" Title="Khách thuê &amp; phòng">
+                                <StackPanel>
+                                    <cc:InfoRow Label="Khách thuê">
+                                        <Button HorizontalAlignment="Left" Command="{Binding OpenTenantCommand}" Content="{Binding Detail.Row.TenantName}" Style="{StaticResource Button.Link}" />
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Content="{Binding Detail.TenantPhone}" Label="Điện thoại" />
+                                    <cc:InfoRow Content="{Binding Detail.TenantEmail}" Label="Email" Visibility="{Binding Detail.TenantEmail, Converter={StaticResource NullToVis}}" />
+                                    <cc:InfoRow Label="Phòng">
+                                        <Button HorizontalAlignment="Left" Command="{Binding OpenRoomCommand}" Content="{Binding Detail.RoomName}" Style="{StaticResource Button.Link}" />
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Label="Địa chỉ">
+                                        <TextBlock FontWeight="Normal" Text="{Binding Detail.PropertyAddress}" TextWrapping="Wrap" />
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Label="Hợp đồng">
+                                        <Grid>
+                                            <Button HorizontalAlignment="Left" Command="{Binding OpenContractCommand}" Content="{Binding Detail.ContractCode}" Style="{StaticResource Button.Link}"
+                                                    Visibility="{Binding Detail.ContractCode, Converter={StaticResource NullToVis}}" />
+                                            <TextBlock FontWeight="Normal" Text="Chưa có hợp đồng — tính theo giá niêm yết" Visibility="{Binding Detail.ContractCode, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+                                        </Grid>
+                                    </cc:InfoRow>
+                                </StackPanel>
+                            </cc:ChartCard>
+                            <cc:ChartCard Margin="0,0,0,16" Icon="Info24" Title="Thông tin phát hành">
+                                <StackPanel>
+                                    <cc:InfoRow Content="{Binding Detail.Row.Period, Converter={StaticResource Date}, ConverterParameter=label}" Label="Kỳ" />
+                                    <cc:InfoRow Content="{Binding Detail.Invoice.IssueDate, Converter={StaticResource Date}}" Label="Ngày phát hành" />
+                                    <cc:InfoRow Content="{Binding Detail.Invoice.DueDate, Converter={StaticResource Date}}" Label="Hạn thanh toán" />
+                                    <cc:InfoRow Content="{Binding Detail.Invoice.CreatedBy}" Label="Người lập" />
+                                    <cc:InfoRow Label="Loại">
+                                        <Grid>
+                                            <TextBlock Text="Hóa đơn quyết toán (trả/chuyển phòng)" Visibility="{Binding Detail.Invoice.IsSettlement, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="Hóa đơn định kỳ" Visibility="{Binding Detail.Invoice.IsSettlement, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                        </Grid>
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Label="Nhắc thanh toán" Visibility="{Binding Detail.Invoice.ReminderCount, Converter={StaticResource CountToVis}}">
+                                        <TextBlock><Run Text="{Binding Detail.Invoice.ReminderCount, Mode=OneWay}" /><Run Text=" lần · gần nhất " /><Run Text="{Binding Detail.Invoice.LastReminderAt, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=relative}" /></TextBlock>
+                                    </cc:InfoRow>
+                                </StackPanel>
+                            </cc:ChartCard>
+                            <cc:ChartCard Icon="History24" Title="Nhật ký">
+                                <Grid>
+                                    <ItemsControl Focusable="False" ItemTemplate="{StaticResource Template.TimelineItem}" ItemsSource="{Binding Detail.Activities}" />
+                                    <cc:EmptyState Icon="History24" IsCompact="True" Title="Chưa có nhật ký" Tone="Neutral" Visibility="{Binding Detail.Activities.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </cc:ChartCard>
+                        </StackPanel>
+                    </cc:ResponsiveGrid>
+                </StackPanel>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

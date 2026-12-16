@@ -1,0 +1,178 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:auth="clr-namespace:SmartRent.Desktop.Features.Authentication"
+                    xmlns:common="clr-namespace:SmartRent.Desktop.Features.Common"
+                    xmlns:dash="clr-namespace:SmartRent.Desktop.Features.Dashboard"
+                    xmlns:shell="clr-namespace:SmartRent.Desktop.Features.Shell"
+                    xmlns:prop="clr-namespace:SmartRent.Desktop.Features.Properties"
+                    xmlns:rooms="clr-namespace:SmartRent.Desktop.Features.Rooms"
+                    xmlns:tenants="clr-namespace:SmartRent.Desktop.Features.Tenants"
+                    xmlns:contracts="clr-namespace:SmartRent.Desktop.Features.Contracts"
+                    xmlns:stays="clr-namespace:SmartRent.Desktop.Features.Stays"
+                    xmlns:util="clr-namespace:SmartRent.Desktop.Features.Utilities"
+                    xmlns:billing="clr-namespace:SmartRent.Desktop.Features.Billing"
+                    xmlns:inv="clr-namespace:SmartRent.Desktop.Features.Invoices"
+                    xmlns:pay="clr-namespace:SmartRent.Desktop.Features.Payments"
+                    xmlns:dep="clr-namespace:SmartRent.Desktop.Features.Deposits"
+                    xmlns:fin="clr-namespace:SmartRent.Desktop.Features.Finance"
+                    xmlns:rep="clr-namespace:SmartRent.Desktop.Features.Reports"
+                    xmlns:tk="clr-namespace:SmartRent.Desktop.Features.Tickets"
+                    xmlns:ast="clr-namespace:SmartRent.Desktop.Features.Assets"
+                    xmlns:noti="clr-namespace:SmartRent.Desktop.Features.Notifications"
+                    xmlns:usr="clr-namespace:SmartRent.Desktop.Features.Users"
+                    xmlns:set="clr-namespace:SmartRent.Desktop.Features.Settings"
+                    xmlns:web="clr-namespace:SmartRent.Desktop.Features.Website"
+                    xmlns:ai="clr-namespace:SmartRent.Desktop.Features.Ai">
+    <!--
+        Ánh xạ ViewModel → View (điều hướng ViewModel-first).
+        Mỗi module bổ sung DataTemplate của mình khi được triển khai.
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SmartRent;component/Features/Common/DialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Properties/PropertyDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Rooms/RoomDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Tenants/TenantDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Contracts/ContractDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Invoices/FinanceDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Finance/CashDialogViews.xaml" />
+        <ResourceDictionary Source="/SmartRent;component/Features/Tickets/OperationsDialogViews.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate DataType="{x:Type auth:LoginViewModel}">
+        <auth:LoginView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type shell:ShellViewModel}">
+        <shell:ShellView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type dash:DashboardViewModel}">
+        <dash:DashboardView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type common:ComingSoonViewModel}">
+        <common:ComingSoonView />
+    </DataTemplate>
+
+    <!-- Phase 2 — Cơ sở -->
+    <DataTemplate DataType="{x:Type prop:PropertiesViewModel}">
+        <prop:PropertiesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type prop:PropertyEditorViewModel}">
+        <prop:PropertyEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type prop:PropertyDetailViewModel}">
+        <prop:PropertyDetailView />
+    </DataTemplate>
+    <!-- Phase 2 — Phòng -->
+    <DataTemplate DataType="{x:Type rooms:RoomsViewModel}">
+        <rooms:RoomsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type rooms:RoomMapViewModel}">
+        <rooms:RoomMapView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type rooms:RoomDetailViewModel}">
+        <rooms:RoomDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type rooms:RoomEditorViewModel}">
+        <rooms:RoomEditorView />
+    </DataTemplate>
+    <!-- Phase 2 — Khách thuê -->
+    <DataTemplate DataType="{x:Type tenants:TenantsViewModel}">
+        <tenants:TenantsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type tenants:TenantDetailViewModel}">
+        <tenants:TenantDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type tenants:TenantEditorViewModel}">
+        <tenants:TenantEditorView />
+    </DataTemplate>
+    <!-- Phase 3 — Hợp đồng &amp; lưu trú -->
+    <DataTemplate DataType="{x:Type contracts:ContractsViewModel}">
+        <contracts:ContractsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type contracts:ContractDetailViewModel}">
+        <contracts:ContractDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type contracts:ContractEditorViewModel}">
+        <contracts:ContractEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type stays:StaysViewModel}">
+        <stays:StaysView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type stays:CheckInWizardViewModel}">
+        <stays:CheckInWizardView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type stays:CheckOutWizardViewModel}">
+        <stays:CheckOutWizardView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type stays:TransferWizardViewModel}">
+        <stays:TransferWizardView />
+    </DataTemplate>
+
+    <!-- Phase 4 -->
+    <DataTemplate DataType="{x:Type util:UtilitiesViewModel}">
+        <util:UtilitiesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type billing:BillingViewModel}">
+        <billing:BillingView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type billing:BillingRoomViewModel}">
+        <billing:BillingRoomView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type inv:InvoicesViewModel}">
+        <inv:InvoicesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type inv:InvoiceDetailViewModel}">
+        <inv:InvoiceDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pay:PaymentsViewModel}">
+        <pay:PaymentsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type pay:PaymentDetailViewModel}">
+        <pay:PaymentDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type dep:DepositsViewModel}">
+        <dep:DepositsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type fin:FinanceViewModel}">
+        <fin:FinanceView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type rep:ReportsViewModel}">
+        <rep:ReportsView />
+    </DataTemplate>
+
+    <!-- Phase 5 -->
+    <DataTemplate DataType="{x:Type tk:TicketsViewModel}">
+        <tk:TicketsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type tk:TicketDetailViewModel}">
+        <tk:TicketDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type ast:AssetsViewModel}">
+        <ast:AssetsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type ast:AssetDetailViewModel}">
+        <ast:AssetDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type noti:NotificationsViewModel}">
+        <noti:NotificationsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type usr:UsersViewModel}">
+        <usr:UsersView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type set:SettingsViewModel}">
+        <set:SettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type web:WebsiteViewModel}">
+        <web:WebsiteView />
+    </DataTemplate>
+
+    <!-- Phase 6 -->
+    <DataTemplate DataType="{x:Type ai:AiChatViewModel}">
+        <ai:AiChatView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type ai:AiPageViewModel}">
+        <ai:AiPageView />
+    </DataTemplate>
+</ResourceDictionary>

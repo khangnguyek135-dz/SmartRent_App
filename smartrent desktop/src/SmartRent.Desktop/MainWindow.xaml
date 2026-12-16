@@ -1,0 +1,155 @@
+﻿<ui:FluentWindow x:Class="SmartRent.Desktop.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+                 xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+                 xmlns:svc="clr-namespace:SmartRent.Desktop.Services"
+                 xmlns:vm="clr-namespace:SmartRent.Desktop.ViewModels"
+                 Title="SmartRent Desktop"
+                 Width="1440" Height="900"
+                 MinWidth="1024" MinHeight="640"
+                 d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 mc:Ignorable="d"
+                 Background="{DynamicResource Brush.Background}"
+                 ExtendsContentIntoTitleBar="True"
+                 FontFamily="{StaticResource Font.Body}"
+                 FontSize="14"
+                 Foreground="{DynamicResource Brush.TextPrimary}"
+                 Icon="Assets/Icons/smartrent.ico"
+                 TextOptions.TextFormattingMode="Ideal"
+                 UseLayoutRounding="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 WindowStartupLocation="CenterScreen">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Thanh tiêu đề Windows (kéo, snap layout, thu nhỏ/phóng to/đóng) -->
+        <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Height="34" Padding="14,0,0,0"
+                     Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}">
+            <ui:TitleBar.Header>
+                <StackPanel Margin="0,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Border Width="18" Height="18" Background="{DynamicResource Brush.Brand}" CornerRadius="5">
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="White" Text="S" />
+                    </Border>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="SmartRent Desktop" />
+                    <Border Margin="10,0,0,0" Padding="6,1" VerticalAlignment="Center" Style="{StaticResource DemoTag}">
+                        <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Warning.Text}" Text="DEMO MODE · dữ liệu giả lập" />
+                    </Border>
+                </StackPanel>
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
+
+        <!-- Nội dung chính: Đăng nhập hoặc Shell (chọn view qua DataTemplate) -->
+        <b:TransitionContentControl Grid.Row="1" Content="{Binding CurrentContent}" />
+
+        <!-- Host hộp thoại (overlay trong cửa sổ, không mở Window rời) -->
+        <ItemsControl x:Name="DialogHost" Grid.Row="0" Grid.RowSpan="2" Focusable="False" ItemsSource="{Binding Dialogs.OpenDialogs}"
+                      KeyboardNavigation.TabNavigation="Cycle">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type svc:DialogViewModel}">
+                    <Grid KeyboardNavigation.TabNavigation="Cycle">
+                        <Border Background="{DynamicResource Brush.Overlay}" />
+                        <Border x:Name="DialogCard"
+                                Width="{Binding DialogWidth}"
+                                MaxWidth="{Binding ActualWidth, ElementName=RootGrid, Converter={x:Static c:LayoutMath.MinusFortyEight}}"
+                                MaxHeight="{Binding ActualHeight, ElementName=RootGrid, Converter={x:Static c:LayoutMath.MinusEighty}}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                CornerRadius="16" Effect="{DynamicResource Shadow.Lg}" RenderTransformOrigin="0.5,0.5"
+                                b:FocusBehavior.FocusOnLoad="True">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="DialogScale" ScaleX="1" ScaleY="1" />
+                            </Border.RenderTransform>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="24,20,16,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.SectionTitle}" Text="{Binding Title}" TextWrapping="Wrap" TextTrimming="None" />
+                                        <TextBlock Margin="0,4,0,0" Style="{StaticResource Text.Secondary}" Text="{Binding Subtitle}" TextWrapping="Wrap"
+                                                   Visibility="{Binding Subtitle, Converter={StaticResource NullToVis}}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" VerticalAlignment="Top" c:Ux.Icon="Dismiss24" Command="{Binding CancelCommand}" Style="{StaticResource Button.Icon}"
+                                            ToolTip="Đóng (Esc)" Visibility="{Binding ShowCloseButton, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                                <ContentPresenter Grid.Row="1" Content="{Binding}" />
+                            </Grid>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.16" />
+                                            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleX" From="0.96" To="1" Duration="0:0:0.16">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="DialogScale" Storyboard.TargetProperty="ScaleY" From="0.96" To="1" Duration="0:0:0.16">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Host toast (góc phải dưới) -->
+        <ItemsControl Grid.Row="1" Width="380" Margin="0,0,24,24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Focusable="False"
+                      ItemsSource="{Binding Toasts.Toasts}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type svc:ToastItem}">
+                    <Border Margin="0,8,0,0" Padding="14,12" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                            BorderThickness="1" CornerRadius="12" Effect="{DynamicResource Shadow.Md}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="32" Height="32" VerticalAlignment="Top" Background="{Binding Tone, Converter={StaticResource ToneBrush}, ConverterParameter=bg}" CornerRadius="10">
+                                <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Foreground="{Binding Tone, Converter={StaticResource ToneBrush}}" Symbol="{Binding Icon}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" TextTrimming="None" />
+                                <TextBlock Margin="0,2,0,0" Style="{StaticResource Text.Wrap}" Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource NullToVis}}" />
+                                <Button Margin="0,6,0,0" HorizontalAlignment="Left" Command="{Binding RunActionCommand}" Content="{Binding ActionText}" Style="{StaticResource Button.Link}"
+                                        Visibility="{Binding ActionText, Converter={StaticResource NullToVis}}" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Width="28" Height="28" VerticalAlignment="Top" c:Ux.Icon="Dismiss24" Command="{Binding CloseCommand}" Style="{StaticResource Button.Icon}" ToolTip="Đóng" />
+                        </Grid>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</ui:FluentWindow>

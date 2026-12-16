@@ -1,0 +1,404 @@
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.csproj.AssemblyReference.cache
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\DateRangePicker.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Cards.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.Dark.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.Light.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Inputs.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Spacing.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Tables.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Typography.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\DateRangePicker.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\MonthYearPicker.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Tables\Pagination.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\ComingSoonView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Dashboard\DashboardView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Shell\ShellView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\MainWindow.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\App.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\GeneratedInternalTypeHelper.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent_MarkupCompile.cache
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent_MarkupCompile.lref
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Authentication\LoginView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.exe
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.deps.json
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.runtimeconfig.json
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.pdb
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\CommunityToolkit.Mvvm.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\HarfBuzzSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.SkiaSharpView.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.SkiaSharpView.WPF.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Binder.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.CommandLine.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.FileExtensions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Json.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.UserSecrets.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.DependencyInjection.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Diagnostics.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileProviders.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileProviders.Physical.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileSystemGlobbing.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Hosting.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Hosting.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Configuration.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Console.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Debug.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.EventLog.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.EventSource.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Options.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Primitives.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Xaml.Behaviors.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Compute.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Core.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\GLWpfControl.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Graphics.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Input.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Mathematics.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.OpenAL.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.Common.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.Desktop.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.GraphicsLibraryFramework.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.HarfBuzz.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.Views.Desktop.Common.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.Views.WPF.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Wpf.Ui.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Wpf.Ui.Abstractions.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-arm64\native\libHarfBuzzSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\libHarfBuzzSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\libHarfBuzzSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\linux-x64\native\libglfw.so.3.3
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\osx-x64\native\libglfw.3.dylib
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\glfw3.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\glfw3.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-arm64\native\libSkiaSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\libSkiaSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\libSkiaSharp.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Windows.SDK.NET.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\WinRT.Runtime.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.Core.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.Core.pdb
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\App.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\MonthYearPicker.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Tables\Pagination.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Authentication\LoginView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\ComingSoonView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\DialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Dashboard\DashboardView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Shell\ShellView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\MainWindow.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Resources\ViewTemplates.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Buttons.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Components.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Controls.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.g.resources
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.GeneratedMSBuildEditorConfig.editorconfig
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.AssemblyInfoInputs.cache
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.AssemblyInfo.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.csproj.CoreCompileInputs.cache
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRen.B4E1B535.Up2Date
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\refint\SmartRent.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.pdb
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.genruntimeconfig.cache
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\ref\SmartRent.dll
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Converters.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\FeeListEditor.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageGallery.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageUploader.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\FeeListEditor.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageGallery.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageUploader.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertiesView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyEditorView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertiesView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyEditorView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomEditorView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomMapView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomEditorView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomMapView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantEditorView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantEditorView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractEditorView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckInWizardView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckOutWizardView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\StaysView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\TransferWizardView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractEditorView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckInWizardView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckOutWizardView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\StaysView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\TransferWizardView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingRoomView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoiceDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoicesView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Utilities\UtilitiesView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingRoomView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\FinanceDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoiceDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoicesView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Utilities\UtilitiesView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Deposits\DepositsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\FinanceView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Reports\ReportsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Deposits\DepositsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\CashDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\FinanceView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Reports\ReportsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\OperationsDialogViews.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetDetailView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetDetailView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Notifications\NotificationsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Notifications\NotificationsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Users\UsersView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Users\UsersView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Settings\SettingsView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Settings\SettingsView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Website\WebsiteView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Website\WebsiteView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiChatView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiPageView.g.cs
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiChatView.baml
+D:\Downloads\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiPageView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.exe
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.deps.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.runtimeconfig.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.runtimeconfig.dev.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\CommunityToolkit.Mvvm.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\HarfBuzzSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.SkiaSharpView.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\LiveChartsCore.SkiaSharpView.WPF.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Binder.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.CommandLine.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.EnvironmentVariables.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.FileExtensions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.Json.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Configuration.UserSecrets.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.DependencyInjection.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Diagnostics.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileProviders.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileProviders.Physical.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.FileSystemGlobbing.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Hosting.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Hosting.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Configuration.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Console.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.Debug.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.EventLog.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Logging.EventSource.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Options.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Extensions.Primitives.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Xaml.Behaviors.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Compute.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Core.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\GLWpfControl.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Graphics.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Input.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Mathematics.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.OpenAL.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.Common.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.Desktop.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\OpenTK.Windowing.GraphicsLibraryFramework.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.HarfBuzz.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.Views.Desktop.Common.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SkiaSharp.Views.WPF.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Wpf.Ui.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Wpf.Ui.Abstractions.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-arm64\native\libHarfBuzzSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\libHarfBuzzSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\libHarfBuzzSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\linux-x64\native\libglfw.so.3.3
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\osx-x64\native\libglfw.3.dylib
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\glfw3.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\glfw3.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-arm64\native\libSkiaSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x64\native\libSkiaSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\runtimes\win-x86\native\libSkiaSharp.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\Microsoft.Windows.SDK.NET.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\WinRT.Runtime.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.Core.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.Core.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\DateRangePicker.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Cards.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.Dark.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Colors.Light.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Inputs.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Spacing.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Tables.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Typography.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\DateRangePicker.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\FeeListEditor.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\MonthYearPicker.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageGallery.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageUploader.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Tables\Pagination.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiChatView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiPageView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Authentication\LoginView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingRoomView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\ComingSoonView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractEditorView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Dashboard\DashboardView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Deposits\DepositsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\FinanceView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoiceDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoicesView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Notifications\NotificationsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertiesView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyEditorView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Reports\ReportsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomEditorView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomMapView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Settings\SettingsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Shell\ShellView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckInWizardView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckOutWizardView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\StaysView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\TransferWizardView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantEditorView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketDetailView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketsView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Users\UsersView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Utilities\UtilitiesView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Website\WebsiteView.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\MainWindow.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\App.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\GeneratedInternalTypeHelper.g.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent_MarkupCompile.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent_MarkupCompile.lref
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\App.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\FeeListEditor.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Forms\MonthYearPicker.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageGallery.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Media\ImageUploader.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Components\Tables\Pagination.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiChatView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Ai\AiPageView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Assets\AssetsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Authentication\LoginView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingRoomView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Billing\BillingView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\ComingSoonView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Common\DialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractEditorView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Contracts\ContractsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Dashboard\DashboardView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Deposits\DepositsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\CashDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Finance\FinanceView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\FinanceDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoiceDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Invoices\InvoicesView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Notifications\NotificationsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Payments\PaymentsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertiesView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Properties\PropertyEditorView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Reports\ReportsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomEditorView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomMapView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Rooms\RoomsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Settings\SettingsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Shell\ShellView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckInWizardView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\CheckOutWizardView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\StaysView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Stays\TransferWizardView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantEditorView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tenants\TenantsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\OperationsDialogViews.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketDetailView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Tickets\TicketsView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Users\UsersView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Utilities\UtilitiesView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Features\Website\WebsiteView.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\MainWindow.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Resources\ViewTemplates.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Buttons.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Components.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Controls.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\Themes\Converters.baml
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.g.resources
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.AssemblyInfo.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.sourcelink.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRen.B4E1B535.Up2Date
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\refint\SmartRent.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\SmartRent.Desktop.genruntimeconfig.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\ref\SmartRent.dll

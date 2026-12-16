@@ -1,0 +1,184 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Ai.AiChatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:models="clr-namespace:SmartRent.Core.Models;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Ai"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:AiChatViewModel}"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="SuggestionChip" TargetType="Button" BasedOn="{StaticResource Button.Ghost.Small}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Command" Value="{Binding DataContext.AskSuggestionCommand, ElementName=Root}" />
+            <Setter Property="CommandParameter" Value="{Binding}" />
+            <Setter Property="Content" Value="{Binding}" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Hội thoại -->
+        <ScrollViewer x:Name="MessageScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16,16,16,8">
+                <!-- Trạng thái trống -->
+                <StackPanel Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                    <Border Width="52" Height="52" Margin="0,8,0,12" HorizontalAlignment="Left" Background="{DynamicResource Brush.Ai}" CornerRadius="16">
+                        <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="26" Foreground="White" Symbol="BotSparkle24" />
+                    </Border>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="Xin chào! Mình có thể giúp gì?" />
+                    <TextBlock Margin="0,4,0,14" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap"
+                               Text="Hỏi về tình hình vận hành, doanh thu, công nợ, phòng trống, ticket… Mình chỉ đọc dữ liệu demo trong phạm vi quyền của bạn và không tự gửi email, thanh toán hay sửa dữ liệu." />
+                    <ItemsControl Focusable="False" ItemsSource="{Binding Suggestions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource SuggestionChip}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <ItemsControl Focusable="False" ItemsSource="{Binding Messages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:AiMessageViewModel}">
+                            <Grid Margin="0,0,0,14">
+                                <!-- Người dùng -->
+                                <Border MaxWidth="560" Padding="12,9" HorizontalAlignment="Right" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="12,12,2,12"
+                                        Visibility="{Binding IsUser, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                </Border>
+                                <!-- Trợ lý -->
+                                <Grid Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="28" Height="28" Margin="0,2,10,0" VerticalAlignment="Top" Background="{DynamicResource Brush.Ai}" CornerRadius="9">
+                                        <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" Foreground="White" Symbol="BotSparkle24" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1">
+                                        <Border x:Name="Bubble" Padding="12,10" Background="{DynamicResource Brush.SurfaceMuted}" CornerRadius="2,12,12,12">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsThinking, Converter={StaticResource BoolToVis}}">
+                                                    <ui:ProgressRing Width="16" Height="16" Margin="0,0,8,0" IsIndeterminate="True" />
+                                                    <TextBlock Style="{StaticResource Text.Secondary}" Text="Đang kiểm tra dữ liệu…" />
+                                                </StackPanel>
+                                                <TextBox Background="Transparent" BorderThickness="0" IsReadOnly="True" Padding="0" Text="{Binding Text, Mode=OneWay}" TextWrapping="Wrap"
+                                                         Visibility="{Binding IsThinking, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Style="{x:Null}"
+                                                         Foreground="{DynamicResource Brush.TextPrimary}" FontSize="13.5" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Card kết quả -->
+                                        <ItemsControl Margin="0,8,0,0" Focusable="False" ItemsSource="{Binding Cards}" Visibility="{Binding Cards.Count, Converter={StaticResource CountToVis}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type models:AiResultCard}">
+                                                    <Button Width="168" Height="Auto" MinHeight="64" Margin="0,0,8,8" Padding="12,9" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Command="{Binding DataContext.OpenCardCommand, ElementName=Root}"
+                                                            CommandParameter="{Binding}" Style="{StaticResource Button.Secondary}" ToolTip="Mở trong ứng dụng">
+                                                        <StackPanel>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Tone, Converter={StaticResource ToneBrush}, ConverterParameter=solid}" />
+                                                                <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                            <TextBlock Margin="0,3,0,0" FontSize="15" FontWeight="Bold" Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock FontWeight="Normal" Style="{StaticResource Text.Caption}" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- Hành động đề xuất -->
+                                        <Border Margin="0,4,0,0" Padding="12,10" BorderBrush="{DynamicResource Brush.Tone.Purple.Solid}" BorderThickness="1" CornerRadius="10"
+                                                Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold"><Run Text="Đề xuất: " /><Run Text="{Binding Action.Title, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Margin="0,2,0,8" Style="{StaticResource Text.Caption}" Text="{Binding Action.Description}" TextWrapping="Wrap" />
+                                                <StackPanel Orientation="Horizontal" Visibility="{Binding ActionPending, Converter={StaticResource BoolToVis}}">
+                                                    <Button Command="{Binding DataContext.ConfirmActionCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{Binding Action.ConfirmLabel}"
+                                                            Style="{StaticResource Button.Soft.Small}" />
+                                                    <Button Margin="6,0,0,0" Command="{Binding DataContext.DismissActionCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Bỏ qua"
+                                                            Style="{StaticResource Button.Ghost.Small}" />
+                                                </StackPanel>
+                                                <TextBlock Foreground="{DynamicResource Brush.Tone.Success.Text}" Style="{StaticResource Text.Caption}" Text="{Binding ActionResult}" TextWrapping="Wrap"
+                                                           Visibility="{Binding ActionResult, Converter={StaticResource NullToVis}}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Gợi ý tiếp theo -->
+                                        <ItemsControl Margin="0,8,0,0" Focusable="False" ItemsSource="{Binding FollowUps}" Visibility="{Binding FollowUps.Count, Converter={StaticResource CountToVis}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource SuggestionChip}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <Grid Margin="0,2,0,0" Visibility="{Binding IsThinking, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                            <TextBlock Margin="0,0,34,0" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"><Run Text="{Binding At, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" /><Run Text="{Binding Source, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" /></TextBlock>
+                                            <Button HorizontalAlignment="Right" c:Ux.Icon="Copy24" Command="{Binding DataContext.CopyCommand, ElementName=Root}" CommandParameter="{Binding}" Style="{StaticResource Button.Icon}"
+                                                    ToolTip="Sao chép câu trả lời" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsUnsupported}" Value="True">
+                                    <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource Brush.Tone.Warning.Soft}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Ô nhập -->
+        <Border Grid.Row="1" Padding="14,10,14,12" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0">
+            <StackPanel>
+                <Border Margin="0,0,0,8" Style="{StaticResource Callout.Danger}" Visibility="{Binding LastError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding LastError}" TextWrapping="Wrap" />
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:TextBox x:Name="InputBox" MinHeight="44" MaxHeight="140" AcceptsReturn="True" MaxLength="{Binding MaxLength}" PlaceholderText="Hỏi SmartRent AI… (Enter để gửi, Shift+Enter xuống dòng)"
+                                PreviewKeyDown="OnInputKeyDown" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="1" Width="44" Height="44" Margin="8,0,0,0" VerticalAlignment="Bottom" c:Ux.Icon="Send24" Command="{Binding SendCommand}"
+                            IsEnabled="{Binding IsThinking, Converter={StaticResource InverseBool}}" Style="{StaticResource Button.Primary}" ToolTip="Gửi" />
+                </Grid>
+                <Grid Margin="2,6,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="AI Demo · không gửi email, thanh toán hay sửa dữ liệu" />
+                    <TextBlock HorizontalAlignment="Right" Style="{StaticResource Text.Caption}" Text="{Binding CounterText}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

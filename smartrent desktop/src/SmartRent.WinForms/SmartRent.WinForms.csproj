@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>smartrent.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SmartRent.SqlServer/SmartRent.SqlServer.csproj" />
+    <ProjectReference Include="../SmartRent.Core/SmartRent.Core.csproj" />
+    <PackageReference Include="AntdUI" Version="2.4.24" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <Compile Update="FrmBangGia.cs;FrmBaoTri.cs;FrmCaiDat.cs;FrmChinh.cs;FrmChuyenPhong.cs;FrmCoSo.cs;FrmDangNhap.cs;FrmDienNuoc.cs;FrmKhachThue.cs;FrmNhanPhong.cs;FrmNhanVien.cs;FrmPhong.cs;FrmTaiSan.cs;FrmThanhToan.cs;FrmThuChi.cs;FrmTienCoc.cs;FrmTraPhong.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmChinh.*.cs">
+      <DependentUpon>FrmChinh.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+</Project>
+
+

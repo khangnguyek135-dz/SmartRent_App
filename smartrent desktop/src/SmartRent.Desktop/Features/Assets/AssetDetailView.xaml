@@ -1,0 +1,124 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Assets.AssetDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:models="clr-namespace:SmartRent.Core.Models;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Assets"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:AssetDetailViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:StateView ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}" Skeleton="Detail" State="{Binding State}">
+                <StackPanel>
+                    <cc:PageHeader Eyebrow="TÀI SẢN" Subtitle="{Binding Subtitle}" Title="{Binding Detail.Asset.Name}">
+                        <WrapPanel MaxWidth="900" HorizontalAlignment="Right">
+                            <cc:StatusBadge Margin="0,0,12,6" VerticalAlignment="Center" Status="{Binding Detail.Asset.Condition}" />
+                            <WrapPanel Visibility="{Binding CanAct, Converter={StaticResource BoolToVis}}">
+                                <Button Margin="0,0,8,6" c:Ux.Icon="Wrench24" Command="{Binding MaintenanceCommand}" Content="Ghi bảo trì" Style="{StaticResource Button.Primary}" />
+                                <Button Margin="0,0,8,6" c:Ux.Icon="WrenchScrewdriver24" Command="{Binding ReportIssueCommand}" Content="Báo sự cố" Style="{StaticResource Button.Secondary}" />
+                                <Button Margin="0,0,8,6" c:Ux.Icon="ArrowSwap24" Command="{Binding MoveCommand}" Content="Di chuyển" Style="{StaticResource Button.Secondary}" />
+                                <Button Margin="0,0,8,6" c:Ux.Icon="Edit24" Command="{Binding EditCommand}" Content="Sửa" Style="{StaticResource Button.Secondary}" />
+                                <Button Margin="0,0,0,6" Command="{Binding DisposeAssetCommand}" Content="Thanh lý" Style="{StaticResource Button.DangerGhost}" />
+                            </WrapPanel>
+                        </WrapPanel>
+                    </cc:PageHeader>
+
+                    <Border Margin="0,0,0,14" Style="{StaticResource Callout.Warning}" Visibility="{Binding Detail.IsMaintenanceDue, Converter={StaticResource BoolToVis}}">
+                        <TextBlock FontSize="12.5" Text="{Binding MaintenanceText, StringFormat='Đến hạn bảo trì: {0}'}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <cc:ResponsiveGrid Margin="0,0,0,20" BalanceColumns="True" ColumnSpacing="12" MaxColumns="4" MinColumnWidth="190" RowSpacing="12">
+                        <cc:StatCard Caption="{Binding Detail.Asset.PurchaseDate, Converter={StaticResource Date}, StringFormat='Mua {0}'}" Icon="Money24" IsCompact="True" Title="Giá trị mua" Tone="Primary"
+                                     Value="{Binding Detail.Asset.PurchaseValue, Converter={StaticResource Money}}" />
+                        <cc:StatCard Icon="Timer24" IsCompact="True" Title="Đã sử dụng" Tone="Neutral" Value="{Binding AgeText}" />
+                        <cc:StatCard Icon="CalendarClock24" IsCompact="True" Title="Bảo trì kế tiếp" Tone="Warning" Value="{Binding Detail.Asset.NextMaintenanceDate, Converter={StaticResource Date}}"
+                                     Caption="{Binding Detail.Asset.MaintenanceIntervalMonths, StringFormat='Chu kỳ {0} tháng'}" />
+                        <cc:StatCard Icon="ShieldCheckmark24" IsCompact="True" Title="Bảo hành" Tone="Info" Value="{Binding Detail.Asset.WarrantyUntil, Converter={StaticResource Date}}" Caption="{Binding WarrantyText}" />
+                    </cc:ResponsiveGrid>
+
+                    <cc:ResponsiveGrid MaxColumns="2" MinColumnWidth="440">
+                        <StackPanel>
+                            <cc:ChartCard Margin="0,0,0,16" Icon="Info24" Title="Thông tin">
+                                <StackPanel>
+                                    <cc:InfoRow Content="{Binding Detail.Asset.Code}" Label="Mã tài sản" />
+                                    <cc:InfoRow Content="{Binding Detail.Asset.Category, Converter={StaticResource StatusLabel}}" Label="Loại" />
+                                    <cc:InfoRow Content="{Binding Detail.Asset.Brand, TargetNullValue='—'}" Label="Hãng" />
+                                    <cc:InfoRow Content="{Binding Detail.Asset.SerialNumber, TargetNullValue='—'}" Label="Số serial" />
+                                    <cc:InfoRow Label="Cơ sở">
+                                        <Button HorizontalAlignment="Left" Command="{Binding OpenPropertyCommand}" Content="{Binding Detail.Row.PropertyName}" Style="{StaticResource Button.Link}" />
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Label="Vị trí">
+                                        <Grid>
+                                            <Button HorizontalAlignment="Left" Command="{Binding OpenRoomCommand}" Content="{Binding Detail.Row.RoomCode}" ContentStringFormat="Phòng {0}" Style="{StaticResource Button.Link}"
+                                                    Visibility="{Binding Detail.Asset.RoomId, Converter={StaticResource NullToVis}}" />
+                                            <TextBlock Text="Khu vực chung" Visibility="{Binding Detail.Asset.RoomId, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+                                        </Grid>
+                                    </cc:InfoRow>
+                                    <cc:InfoRow Content="{Binding Detail.CurrentTenant}" Label="Khách đang dùng" Visibility="{Binding Detail.CurrentTenant, Converter={StaticResource NullToVis}}" />
+                                    <cc:InfoRow Content="{Binding MaintenanceText}" Label="Lịch bảo trì" />
+                                    <cc:InfoRow Label="Ghi chú" Visibility="{Binding Detail.Asset.Note, Converter={StaticResource NullToVis}}">
+                                        <TextBlock FontWeight="Normal" Text="{Binding Detail.Asset.Note}" TextWrapping="Wrap" />
+                                    </cc:InfoRow>
+                                    <Button Margin="0,6,0,0" HorizontalAlignment="Left" c:Ux.Icon="ArrowSync24" Command="{Binding ConditionCommand}" Content="Cập nhật tình trạng" Style="{StaticResource Button.Ghost.Small}"
+                                            Visibility="{Binding CanAct, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </cc:ChartCard>
+                            <cc:ChartCard Icon="WrenchScrewdriver24" Subtitle="Ticket cùng phòng/khu vực" Title="Ticket liên quan">
+                                <Grid>
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding Detail.RelatedTickets}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Margin="-8,0" Padding="8,7" HorizontalContentAlignment="Stretch" Command="{Binding DataContext.OpenTicketCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                        Style="{StaticResource Button.Ghost}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock FontWeight="Normal" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ReportedAt, Mode=OneWay, Converter={StaticResource Date}}" /></TextBlock>
+                                                        </StackPanel>
+                                                        <cc:StatusBadge Grid.Column="1" VerticalAlignment="Center" Status="{Binding Status}" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <cc:EmptyState Icon="WrenchScrewdriver24" IsCompact="True" Title="Chưa có ticket liên quan" Tone="Neutral"
+                                                   Visibility="{Binding Detail.RelatedTickets.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </cc:ChartCard>
+                        </StackPanel>
+
+                        <cc:ChartCard Icon="History24" Subtitle="Mua, bàn giao, kiểm kê, bảo trì, đổi tình trạng, di chuyển, thanh lý" Title="Lịch sử">
+                            <ItemsControl Focusable="False" ItemsSource="{Binding Detail.History}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:AssetHistoryEntry}">
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse Width="8" Height="8" Margin="0,6,10,0" VerticalAlignment="Top" Fill="{DynamicResource Brush.Primary}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock TextWrapping="Wrap"><Run FontWeight="SemiBold" Text="{Binding Type, Mode=OneWay, Converter={StaticResource StatusLabel}}" /><Run Text=" — " /><Run Text="{Binding Description, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Actor, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding At, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" /><Run Text="{Binding Cost, Mode=OneWay, StringFormat=' · chi phí {0:N0} ₫', TargetNullValue=''}" /></TextBlock>
+                                            </StackPanel>
+                                            <cc:StatusBadge Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top" Status="{Binding Condition}" Visibility="{Binding Condition, Converter={StaticResource NullToVis}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </cc:ChartCard>
+                    </cc:ResponsiveGrid>
+                </StackPanel>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

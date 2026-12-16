@@ -1,0 +1,20 @@
+﻿SmartRent
+
+
+winexe
+C#
+.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\obj\Debug\net10.0-windows10.0.19041.0\
+SmartRent.Desktop
+none
+false
+TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS10_0_19041_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS10_0_19041_0_OR_GREATER;WINDOWS10_0_18362_0_OR_GREATER;WINDOWS10_0_17763_0_OR_GREATER;WINDOWS8_0_OR_GREATER;WINDOWS7_0_OR_GREATER
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.Desktop\App.xaml
+681540244225
+
+128-1397657866
+2581816058750
+Components\Forms\DateRangePicker.xaml;Components\Forms\FeeListEditor.xaml;Components\Forms\MonthYearPicker.xaml;Components\Media\ImageGallery.xaml;Components\Media\ImageUploader.xaml;Components\Tables\Pagination.xaml;Features\Ai\AiChatView.xaml;Features\Ai\AiPageView.xaml;Features\Assets\AssetDetailView.xaml;Features\Assets\AssetsView.xaml;Features\Authentication\LoginView.xaml;Features\Billing\BillingRoomView.xaml;Features\Billing\BillingView.xaml;Features\Common\ComingSoonView.xaml;Features\Common\DialogViews.xaml;Features\Contracts\ContractDetailView.xaml;Features\Contracts\ContractDialogViews.xaml;Features\Contracts\ContractEditorView.xaml;Features\Contracts\ContractsView.xaml;Features\Dashboard\DashboardView.xaml;Features\Deposits\DepositsView.xaml;Features\Finance\CashDialogViews.xaml;Features\Finance\FinanceView.xaml;Features\Invoices\FinanceDialogViews.xaml;Features\Invoices\InvoiceDetailView.xaml;Features\Invoices\InvoicesView.xaml;Features\Notifications\NotificationsView.xaml;Features\Payments\PaymentDetailView.xaml;Features\Payments\PaymentsView.xaml;Features\Properties\PropertiesView.xaml;Features\Properties\PropertyDetailView.xaml;Features\Properties\PropertyDialogViews.xaml;Features\Properties\PropertyEditorView.xaml;Features\Reports\ReportsView.xaml;Features\Rooms\RoomDetailView.xaml;Features\Rooms\RoomDialogViews.xaml;Features\Rooms\RoomEditorView.xaml;Features\Rooms\RoomMapView.xaml;Features\Rooms\RoomsView.xaml;Features\Settings\SettingsView.xaml;Features\Shell\ShellView.xaml;Features\Stays\CheckInWizardView.xaml;Features\Stays\CheckOutWizardView.xaml;Features\Stays\StaysView.xaml;Features\Stays\TransferWizardView.xaml;Features\Tenants\TenantDetailView.xaml;Features\Tenants\TenantDialogViews.xaml;Features\Tenants\TenantEditorView.xaml;Features\Tenants\TenantsView.xaml;Features\Tickets\OperationsDialogViews.xaml;Features\Tickets\TicketDetailView.xaml;Features\Tickets\TicketsView.xaml;Features\Users\UsersView.xaml;Features\Utilities\UtilitiesView.xaml;Features\Website\WebsiteView.xaml;MainWindow.xaml;Resources\ViewTemplates.xaml;Themes\Buttons.xaml;Themes\Cards.xaml;Themes\Colors.Dark.xaml;Themes\Colors.Light.xaml;Themes\Components.xaml;Themes\Controls.xaml;Themes\Converters.xaml;Themes\Inputs.xaml;Themes\Spacing.xaml;Themes\Tables.xaml;Themes\Typography.xaml;
+
+False
+

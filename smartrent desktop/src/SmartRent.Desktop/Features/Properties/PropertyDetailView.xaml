@@ -1,0 +1,354 @@
+﻿<UserControl x:Class="SmartRent.Desktop.Features.Properties.PropertyDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:core="clr-namespace:SmartRent.Core.Interfaces;assembly=SmartRent.Core"
+             xmlns:models="clr-namespace:SmartRent.Core.Models;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Properties"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:PropertyDetailViewModel}"
+             mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- Ô phòng trong sơ đồ tầng -->
+        <DataTemplate x:Key="RoomChipTemplate" DataType="{x:Type core:RoomChip}">
+            <Button Width="132" Height="Auto" Margin="0,0,10,10" Padding="10,8" HorizontalContentAlignment="Stretch"
+                    Command="{Binding DataContext.OpenRoomCommand, ElementName=Root}" CommandParameter="{Binding}" FontWeight="Normal" Style="{StaticResource Button.Secondary}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock FontSize="15" FontWeight="Bold" Text="{Binding Code}" />
+                        <Ellipse Width="8" Height="8" HorizontalAlignment="Right" Fill="{Binding Status, Converter={StaticResource ToneBrush}, ConverterParameter=solid}" />
+                    </Grid>
+                    <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{Binding Status, Converter={StaticResource ToneBrush}}" Text="{Binding Status, Converter={StaticResource StatusLabel}}" />
+                    <TextBlock Margin="0,2,0,0" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding TenantName, TargetNullValue='—'}" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                        <Border Margin="0,0,4,0" Padding="5,1" Background="{DynamicResource Brush.Tone.Purple.Soft}" CornerRadius="5" Visibility="{Binding HasReservation, Converter={StaticResource BoolToVis}}">
+                            <TextBlock FontSize="10" Foreground="{DynamicResource Brush.Tone.Purple.Text}" Text="Giữ chỗ" />
+                        </Border>
+                        <Border Padding="5,1" Background="{DynamicResource Brush.Tone.Danger.Soft}" CornerRadius="5" Visibility="{Binding HasOverdue, Converter={StaticResource BoolToVis}}">
+                            <TextBlock FontSize="10" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="Nợ quá hạn" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:StateView ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}" Skeleton="Detail" State="{Binding State}">
+                <StackPanel>
+                    <!-- Tiêu đề -->
+                    <cc:PageHeader Eyebrow="{Binding Detail.Property.Code}" Subtitle="{Binding Detail.Property.FullAddress}" Title="{Binding Detail.Property.Name}">
+                        <WrapPanel HorizontalAlignment="Right">
+                            <cc:StatusBadge Margin="0,0,10,6" VerticalAlignment="Center" Status="{Binding Detail.Property.Status}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="Edit24" Command="{Binding EditCommand}" Content="Sửa" Style="{StaticResource Button.Secondary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+                            <Button Margin="0,0,8,6" c:Ux.Icon="Add24" Command="{Binding AddRoomCommand}" Content="Thêm phòng" Style="{StaticResource Button.Primary}"
+                                    Visibility="{Binding CanManageRooms, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsArchived, Converter={StaticResource InverseBool}}" />
+                            <Button Margin="0,0,8,6" Command="{Binding ChangeStatusCommand}" CommandParameter="Inactive" Content="Ngừng hoạt động" Style="{StaticResource Button.Ghost}">
+                                <Button.Visibility>
+                                    <MultiBinding Converter="{StaticResource AllTrue}">
+                                        <Binding Path="IsActive" />
+                                        <Binding Path="CanManage" />
+                                    </MultiBinding>
+                                </Button.Visibility>
+                            </Button>
+                        </WrapPanel>
+                    </cc:PageHeader>
+
+                    <!-- KPI -->
+                    <cc:ResponsiveGrid Margin="0,0,0,20" BalanceColumns="True" ColumnSpacing="12" MaxColumns="6" MinColumnWidth="160" RowSpacing="12">
+                        <cc:StatCard Caption="{Binding Detail.Floors.Count, StringFormat='{}{0} tầng'}" Icon="DoorTag24" IsCompact="True" Title="Tổng phòng" Tone="Primary" Value="{Binding Detail.Rooms}" />
+                        <cc:StatCard Caption="{Binding OccupancyText, StringFormat='Lấp đầy {0}'}" Icon="People24" IsCompact="True" Title="Đang thuê" Tone="Purple" Value="{Binding Detail.Occupied}" />
+                        <cc:StatCard Caption="{Binding Detail.Maintenance, StringFormat='{}{0} đang bảo trì'}" Icon="DoorTag24" IsCompact="True" Title="Còn trống" Tone="Success" Value="{Binding Detail.Available}" />
+                        <cc:StatCard Icon="MoneyDismiss24" IsCompact="True" Title="Công nợ" Tone="Danger" Value="{Binding Detail.Outstanding, Converter={StaticResource Money}}" />
+                        <cc:StatCard Hint="Tiền cọc là khoản giữ hộ, không tính vào doanh thu." Icon="Savings24" IsCompact="True" Title="Tiền cọc đang giữ" Tone="Info" Value="{Binding Detail.DepositsHeld, Converter={StaticResource Money}}" />
+                        <cc:StatCard Icon="WrenchScrewdriver24" IsCompact="True" Title="Ticket đang mở" Tone="Warning" Value="{Binding Detail.OpenTickets}" />
+                    </cc:ResponsiveGrid>
+
+                    <TabControl SelectedIndex="{Binding SelectedTab}" Style="{StaticResource Tabs.Underline}">
+                        <!-- ═════ Tổng quan ═════ -->
+                        <TabItem Header="Tổng quan">
+                            <cc:ResponsiveGrid Margin="0,20,0,0" MaxColumns="2" MinColumnWidth="420">
+                                <cc:ChartCard Icon="Info24" Title="Thông tin cơ sở">
+                                    <StackPanel>
+                                        <cc:InfoRow Content="{Binding Detail.Property.Code}" Label="Mã cơ sở" />
+                                        <cc:InfoRow Label="Địa chỉ">
+                                            <TextBlock Text="{Binding Detail.Property.FullAddress}" TextWrapping="Wrap" />
+                                        </cc:InfoRow>
+                                        <cc:InfoRow Content="{Binding Detail.ManagerName, TargetNullValue='Chưa phân công'}" Label="Quản lý phụ trách" />
+                                        <cc:InfoRow Content="{Binding Detail.Property.HotlinePhone, TargetNullValue='—'}" Label="Hotline" />
+                                        <cc:InfoRow Content="{Binding Detail.Property.OpenedOn, Converter={StaticResource Date}}" Label="Khai trương" />
+                                        <cc:InfoRow Label="Trạng thái">
+                                            <cc:StatusBadge Status="{Binding Detail.Property.Status}" />
+                                        </cc:InfoRow>
+                                        <cc:InfoRow Label="Mô tả">
+                                            <TextBlock FontWeight="Normal" Text="{Binding Detail.Property.Description, TargetNullValue='—'}" TextWrapping="Wrap" />
+                                        </cc:InfoRow>
+                                        <Border Height="1" Margin="0,8,0,12" Style="{StaticResource Divider}" />
+                                        <WrapPanel>
+                                            <Button Margin="0,0,8,6" c:Ux.Icon="Grid24" Command="{Binding OpenRoomMapCommand}" Content="Sơ đồ phòng" Style="{StaticResource Button.Soft.Small}" />
+                                            <Button Margin="0,0,8,6" c:Ux.Icon="DoorTag24" Command="{Binding OpenRoomListCommand}" Content="Danh sách phòng" Style="{StaticResource Button.Ghost.Small}" />
+                                            <Button Margin="0,0,8,6" Command="{Binding ChangeStatusCommand}" CommandParameter="Active" Content="Kích hoạt lại" Style="{StaticResource Button.Ghost.Small}"
+                                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                            <Button Margin="0,0,8,6" Command="{Binding ChangeStatusCommand}" CommandParameter="Archived" Content="Lưu trữ" Style="{StaticResource Button.Ghost.Small}"
+                                                    Visibility="{Binding IsInactive, Converter={StaticResource BoolToVis}}" />
+                                            <Button Margin="0,0,8,6" c:Ux.Icon="Delete24" Command="{Binding DeleteCommand}" Content="Xóa cơ sở" Style="{StaticResource Button.DangerGhost}" Height="32" FontSize="13"
+                                                    Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" ToolTip="Chỉ xóa được cơ sở tạo nhầm, chưa có dữ liệu" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </cc:ChartCard>
+                                <StackPanel>
+                                    <cc:ChartCard Margin="0,0,0,16" Icon="ReceiptMoney24" Subtitle="{Binding Detail.CurrentTariff.EffectiveFrom, Converter={StaticResource Date}, StringFormat='Hiệu lực từ {0}'}" Title="Bảng giá đang áp dụng">
+                                        <cc:ChartCard.Actions>
+                                            <Button Command="{Binding AddTariffCommand}" Content="Thêm bảng giá mới" Style="{StaticResource Button.Link}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+                                        </cc:ChartCard.Actions>
+                                        <UniformGrid Columns="2">
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.ElectricityPrice, Converter={StaticResource Money}}" Label="Điện / kWh" LabelWidth="100" />
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.WaterPrice, Converter={StaticResource Money}}" Label="Nước / m³" LabelWidth="100" />
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.ServiceFee, Converter={StaticResource Money}}" Label="Dịch vụ" LabelWidth="100" />
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.InternetFee, Converter={StaticResource Money}}" Label="Internet" LabelWidth="100" />
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.GarbageFee, Converter={StaticResource Money}}" Label="Rác" LabelWidth="100" />
+                                            <cc:InfoRow Content="{Binding Detail.CurrentTariff.Prices.ManagementFee, Converter={StaticResource Money}}" Label="Quản lý" LabelWidth="100" />
+                                        </UniformGrid>
+                                    </cc:ChartCard>
+                                    <cc:ChartCard Icon="History24" Title="Hoạt động gần đây">
+                                        <Grid>
+                                            <ItemsControl Focusable="False" ItemTemplate="{StaticResource Template.TimelineItem}" ItemsSource="{Binding Detail.Activities}" />
+                                            <cc:EmptyState Icon="History24" IsCompact="True" Title="Chưa có hoạt động" Tone="Neutral" Visibility="{Binding Detail.Activities.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                        </Grid>
+                                    </cc:ChartCard>
+                                </StackPanel>
+                            </cc:ResponsiveGrid>
+                        </TabItem>
+
+                        <!-- ═════ Tầng & Phòng ═════ -->
+                        <TabItem Header="Tầng &amp; Phòng">
+                            <StackPanel Margin="0,20,0,0">
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Button Margin="0,0,8,6" c:Ux.Icon="Add24" Command="{Binding AddFloorCommand}" Content="Thêm tầng" Style="{StaticResource Button.Secondary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+                                    <Button Margin="0,0,8,6" c:Ux.Icon="Grid24" Command="{Binding OpenRoomMapCommand}" Content="Mở sơ đồ phòng" Style="{StaticResource Button.Ghost}" />
+                                </WrapPanel>
+                                <ItemsControl Focusable="False" ItemsSource="{Binding Detail.Floors}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type core:FloorItem}">
+                                            <Border Margin="0,0,0,14" Style="{StaticResource Card.Flat}">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{Binding Name}" />
+                                                            <TextBlock Style="{StaticResource Text.Caption}">
+                                                                <Run Text="{Binding RoomCount, Mode=OneWay}" /><Run Text=" phòng · " /><Run Text="{Binding OccupiedCount, Mode=OneWay}" /><Run Text=" đang thuê · thứ tự " /><Run Text="{Binding Level, Mode=OneWay}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding DataContext.CanManage, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                                                            <Button Margin="0,0,4,0" c:Ux.Icon="Add24" Command="{Binding DataContext.AddRoomCommand, ElementName=Root}" CommandParameter="{Binding}" Content="Phòng" Style="{StaticResource Button.Ghost.Small}" ToolTip="Thêm phòng vào tầng này" />
+                                                            <Button c:Ux.Icon="Edit24" Command="{Binding DataContext.EditFloorCommand, ElementName=Root}" CommandParameter="{Binding}" Style="{StaticResource Button.Icon}" ToolTip="Sửa tầng" />
+                                                            <Button c:Ux.Icon="Delete24" Command="{Binding DataContext.DeleteFloorCommand, ElementName=Root}" CommandParameter="{Binding}" Style="{StaticResource Button.Icon}" ToolTip="Xóa tầng (chỉ khi không có phòng)" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <ItemsControl Focusable="False" ItemTemplate="{StaticResource RoomChipTemplate}" ItemsSource="{Binding Rooms}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                    </ItemsControl>
+                                                    <TextBlock Margin="0,0,0,10" Style="{StaticResource Text.Caption}" Text="Tầng chưa có phòng." Visibility="{Binding RoomCount, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- ═════ Bảng giá ═════ -->
+                        <TabItem Header="Bảng giá">
+                            <StackPanel Margin="0,20,0,0">
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Margin="0,0,16,0" Style="{StaticResource Callout.Info}">
+                                        <TextBlock FontSize="12.5" TextWrapping="Wrap"
+                                                   Text="Mỗi bảng giá có ngày hiệu lực. Đổi giá = thêm bảng giá mới (không hồi tố). Hóa đơn đã phát hành lưu bản chụp từng khoản nên không bị thay đổi. Phòng dùng “giá riêng” và hợp đồng cố định đơn giá không chịu ảnh hưởng." />
+                                    </Border>
+                                    <Button Grid.Column="1" VerticalAlignment="Top" c:Ux.Icon="Add24" Command="{Binding AddTariffCommand}" Content="Thêm bảng giá mới" Style="{StaticResource Button.Primary}"
+                                            Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                                <ItemsControl Focusable="False" ItemsSource="{Binding Detail.Tariffs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type core:TariffItem}">
+                                            <Border x:Name="TariffCard" Margin="0,0,0,12" Style="{StaticResource Card.Flat}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <cc:StatusBadge Status="{Binding State}" />
+                                                        <TextBlock Margin="0,8,0,0" FontWeight="SemiBold">
+                                                            <Run Text="Từ" /> <Run Text="{Binding EffectiveFrom, Mode=OneWay, Converter={StaticResource Date}}" />
+                                                        </TextBlock>
+                                                        <TextBlock Style="{StaticResource Text.Caption}">
+                                                            <Run Text="đến" /> <Run Text="{Binding EffectiveTo, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=open}" />
+                                                        </TextBlock>
+                                                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Text.Caption}">
+                                                            <Run Text="{Binding CreatedBy, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CreatedAt, Mode=OneWay, Converter={StaticResource Date}}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1">
+                                                        <WrapPanel>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Điện " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.ElectricityPrice, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Nước " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.WaterPrice, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Dịch vụ " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.ServiceFee, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Internet " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.InternetFee, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Rác " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.GarbageFee, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Quản lý " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding Prices.ManagementFee, Mode=OneWay, Converter={StaticResource Money}}" /></TextBlock>
+                                                            <TextBlock Margin="0,0,18,4" Style="{StaticResource Text.Secondary}"><Run Text="Lập HĐ ngày " /><Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" Text="{Binding InvoiceDay, Mode=OneWay}" /></TextBlock>
+                                                        </WrapPanel>
+                                                        <ItemsControl Focusable="False" ItemsSource="{Binding Prices.ExtraFees}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate DataType="{x:Type models:FeeDefinition}">
+                                                                    <TextBlock Style="{StaticResource Text.Caption}">
+                                                                        <Run Text="• " /><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Amount, Mode=OneWay, Converter={StaticResource Money}}" /><Run Text=" · " />
+                                                                        <Run Text="{Binding Cycle, Mode=OneWay, Converter={StaticResource StatusLabel}}" /><Run Text=" · " /><Run Text="{Binding Basis, Mode=OneWay, Converter={StaticResource StatusLabel}}" />
+                                                                    </TextBlock>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Text.Wrap}" FontSize="12" Text="{Binding Note}" Visibility="{Binding Note, Converter={StaticResource NullToVis}}" />
+                                                    </StackPanel>
+                                                    <Button x:Name="CancelButton" Grid.Column="2" VerticalAlignment="Top" Command="{Binding DataContext.CancelTariffCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                            Content="Hủy lịch" Style="{StaticResource Button.DangerGhost}" Visibility="Collapsed" />
+                                                </Grid>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="Scheduled">
+                                                    <Setter TargetName="CancelButton" Property="Visibility" Value="Visible" />
+                                                    <Setter TargetName="TariffCard" Property="BorderBrush" Value="{DynamicResource Brush.Tone.Purple.Solid}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="Active">
+                                                    <Setter TargetName="TariffCard" Property="BorderBrush" Value="{DynamicResource Brush.Tone.Success.Solid}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="Cancelled">
+                                                    <Setter TargetName="TariffCard" Property="Opacity" Value="0.6" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- ═════ Khách thuê ═════ -->
+                        <TabItem Header="Khách thuê">
+                            <Border Margin="0,20,0,0" Padding="0" Style="{StaticResource Card.Flat}">
+                                <Grid>
+                                    <DataGrid MaxHeight="560" b:DataGridBehaviors.OpenCommand="{Binding OpenTenantCommand}" ItemsSource="{Binding Detail.Tenants}" Style="{StaticResource DataTable.Compact}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="2*" Binding="{Binding FullName}" Header="KHÁCH THUÊ" />
+                                            <DataGridTextColumn Width="1.2*" Binding="{Binding Phone}" Header="ĐIỆN THOẠI" />
+                                            <DataGridTextColumn Width="0.8*" Binding="{Binding RoomCode}" Header="PHÒNG" />
+                                            <DataGridTextColumn Width="1*" Binding="{Binding CheckInDate, Converter={StaticResource Date}}" Header="NGÀY VÀO" />
+                                            <DataGridTemplateColumn Width="1.3*" Header="HỢP ĐỒNG">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <cc:StatusBadge Status="{Binding ContractStatus, TargetNullValue='Chưa có hợp đồng'}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.2*" Header="CÔNG NỢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Style="{StaticResource Text.MoneyStrong}" Foreground="{Binding Outstanding, Converter={StaticResource TrendBrush}, ConverterParameter=invert}" Text="{Binding Outstanding, Converter={StaticResource Money}}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <cc:EmptyState Icon="People24" IsCompact="True" Title="Chưa có khách đang ở" Tone="Neutral" Visibility="{Binding Detail.Tenants.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </Border>
+                        </TabItem>
+
+                        <!-- ═════ Tài chính ═════ -->
+                        <TabItem Header="Tài chính">
+                            <StackPanel Margin="0,20,0,0">
+                                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                                    <DataGrid ItemsSource="{Binding Detail.Finance}" Style="{StaticResource DataTable.Compact}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="*" Binding="{Binding Period, Converter={StaticResource Date}, ConverterParameter=label}" Header="KỲ" />
+                                            <DataGridTemplateColumn Width="*" Header="PHẢI THU THEO KỲ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Revenue, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="*" Header="ĐÃ THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Collected, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="*" Header="CÒN NỢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Foreground="{Binding Outstanding, Converter={StaticResource TrendBrush}, ConverterParameter=invert}" Text="{Binding Outstanding, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="*" Header="CHI PHÍ VẬN HÀNH" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Expenses, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="*" Header="KẾT QUẢ TẠM TÍNH" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Foreground="{Binding OperatingResult, Converter={StaticResource TrendBrush}}" Text="{Binding OperatingResult, Converter={StaticResource Money}, ConverterParameter=signed}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                                <TextBlock Margin="0,10,0,0" Style="{StaticResource Text.Wrap}" FontSize="12"
+                                           Text="Phải thu theo kỳ hóa đơn; chi phí theo ngày chi của cơ sở (không gồm chi phí cấp công ty như lương). Kết quả tạm tính không phải lợi nhuận kế toán; không gồm tiền cọc." />
+                            </StackPanel>
+                        </TabItem>
+
+                        <!-- ═════ Bảo trì ═════ -->
+                        <TabItem Header="Bảo trì">
+                            <Border Margin="0,20,0,0" Style="{StaticResource Card.Flat}">
+                                <Grid>
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding Detail.Tickets}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type core:TicketItem}">
+                                                <Button Margin="-10,0" Padding="10,9" HorizontalContentAlignment="Stretch" Command="{Binding DataContext.OpenTicketCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                        FontWeight="Normal" Height="Auto" Style="{StaticResource Button.Ghost}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="120" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Location, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding ReportedAt, Mode=OneWay, Converter={StaticResource Date}, ConverterParameter=time}" /></TextBlock>
+                                                        </StackPanel>
+                                                        <cc:StatusBadge Grid.Column="1" Margin="8,0" ShowDot="False" Status="{Binding Priority}" />
+                                                        <cc:StatusBadge Grid.Column="2" Margin="0,0,8,0" Status="{Binding Status}" />
+                                                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" Text="{Binding SlaText}" TextAlignment="Right" />
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <cc:EmptyState Icon="WrenchScrewdriver24" IsCompact="True" Title="Chưa có ticket bảo trì" Tone="Neutral" Visibility="{Binding Detail.Tickets.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </Border>
+                        </TabItem>
+                    </TabControl>
+                </StackPanel>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

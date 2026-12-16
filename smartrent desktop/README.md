@@ -1,0 +1,85 @@
+# SmartRent Desktop
+
+Ứng dụng quản lý cho thuê phòng bằng C# / .NET 10, WinForms và AntdUI 2.4.24. Mở `SmartRent.sln` trong Visual Studio và chọn **SmartRent.WinForms** làm Startup Project.
+
+## Chạy trên Windows
+
+```powershell
+dotnet build SmartRent.sln
+dotnet run --project src/SmartRent.WinForms
+dotnet test tests/SmartRent.Core.Tests
+dotnet run --project src/SmartRent.WinForms -- --smoke
+```
+
+Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server Express** tại `.\SQLEXPRESS`, database `SmartRent`, với xác thực Windows. Lần đầu ứng dụng khởi tạo dữ liệu mẫu. Các lần sau app đọc lại dữ liệu đã lưu. Xem [hướng dẫn kết nối](database/README.md) và [truy vấn theo dõi](database/Observe.sql). Cổng thanh toán và AI vẫn mô phỏng.
+
+## Tổng quan và dữ liệu mẫu
+
+Màn hình Tổng quan có biểu đồ doanh thu và số đã thu theo 12 kỳ hóa đơn, dòng tiền thu và chi trong 6 tháng và tình trạng phòng hiện tại. Đổi tháng để xem kỳ khác, rê chuột lên biểu đồ để đọc giá trị. Cuộn xuống để xem hai bảng chi tiết. Dữ liệu giới hạn theo cơ sở của tài khoản đăng nhập.
+
+Mở **database** trong Solution Explorer để xem [các lệnh INSERT](database/InsertData.sql). Chỉ chạy file này khi tự nạp mẫu vào database trống đã tạo bảng.
+
+## Bảng giá, sổ thu chi và báo cáo
+
+- **Cơ sở → Chi tiết** mở [bảng giá](docs/WinForms/FrmBangGia.png). Chọn phiên bản để xem, nhập giá và ngày hiệu lực rồi nhấn **Thêm bảng giá mới**. Hóa đơn đã lập được giữ nguyên.
+- **Phòng cho thuê → Sửa → Giá theo cơ sở** mở [đơn giá phòng](docs/WinForms/GiaPhong.png). Bỏ chọn tự động để nhập giá riêng, nhấn **Áp dụng cho phòng** rồi **Lưu** ở form phòng. Để trở về giá cơ sở, mở **Giá riêng** và bật lại tùy chọn tự động.
+- [Sổ thu chi](docs/WinForms/dgvThuChi1366.png) lọc theo cơ sở, loại và danh mục. Dùng nút **Sửa** trên dòng hoặc F2 để [sửa phiếu](docs/WinForms/SuaPhieu.png). Phiếu hủy chỉ được xem.
+- [Báo cáo](docs/WinForms/dgvBaoCao1366.png) dùng kỳ đầu, kỳ cuối và cơ sở cho cả hai biểu đồ và bảng. Các nút 3, 6, 12 tháng tính đến tháng hiện tại. **Năm nay** lấy tháng 1 đến tháng 12. Rê chuột lên từng tháng để xem số liệu. Ô tìm kiếm chỉ lọc dòng trong bảng và CSV.
+- Trong Designer, xem **FrmBangGia** và hai tab **Sổ thu chi**, **Báo cáo** của **FrmChinh**. Logic bộ lọc nằm trong `FrmChinh.Filters.cs`. Biểu đồ dùng control `ReportChart`.
+
+## Sửa giao diện và nối dịch vụ
+
+- Mở `src/SmartRent.WinForms/FrmPhong.cs` bằng View Designer để chỉnh form phòng. Control nằm trong `FrmPhong.Designer.cs`. Mã đọc `txtMaPhong.Text`, `numGiaThue.Value` và gọi `IRoomService` nằm ở `btnLuu_Click` trong `FrmPhong.cs`.
+- `FrmChinh.Designer.cs` khai báo các bảng WinForms riêng như `dgvPhong`, `dgvKhachThue`, `dgvHoaDon` và thanh lệnh dùng chung. `FrmChinh.cs` quản lý menu, quyền và phím tắt. `FrmChinh.Data.cs` tải dữ liệu, `FrmChinh.Grid.cs` hiển thị, lọc và xuất CSV. `FrmChinh.Actions.cs` mở form và gọi dịch vụ theo dòng đã chọn. Mỗi dòng giữ DTO gốc trong `DataGridViewRow.Tag`.
+- Dùng Ctrl+F để tìm, F5 để tải lại, Insert để thêm và F2 để mở thao tác trên dòng. Nhấp đúp vào hóa đơn quá hạn ở trang tổng quan để xem hóa đơn đó nếu có quyền.
+- Các form gọi service trong SmartRent.Core. SmartRent.SqlServer lưu thay đổi qua EF Core. Chế độ kiểm thử --smoke dùng bộ nhớ và --sql-smoke dùng database thử riêng.
+- Bản WinForms có 21 mục quản lý. Các luồng nâng cao của WPF như sơ đồ phòng, ảnh, phụ lục hợp đồng, in và giao diện tối chưa được chuyển đầy đủ. Các tài liệu trong `docs` mô tả bản WPF gốc.
+
+## Bản WPF tham chiếu
+
+Thư mục `src/SmartRent.Desktop` được giữ riêng ngoài solution chính. Để chạy WPF, dùng `dotnet run --project src/SmartRent.Desktop`. Phần dưới đây là hướng dẫn của phiên bản đó.
+
+Ứng dụng Windows quản lý phòng trọ, căn hộ dịch vụ và tài chính cho thuê — **frontend desktop (Demo Mode)**.
+
+> Backend: **chưa triển khai** · Database: **chưa kết nối** · Payment gateway: **chưa tích hợp** · AI model: **chưa tích hợp**.
+> Mọi dữ liệu là dữ liệu giả lập trong bộ nhớ, reset khi đóng ứng dụng.
+
+## Yêu cầu
+
+- Windows 10 2004+ / Windows 11
+- .NET SDK 10.0 (đã kiểm tra với 10.0.401)
+
+## Chạy
+
+```powershell
+dotnet build src/SmartRent.Desktop
+dotnet run --project src/SmartRent.Desktop
+```
+
+Tài khoản demo (mật khẩu `demo123`): `owner@smartrent.test`, `admin@smartrent.test`, `manager@smartrent.test`, `accountant@smartrent.test`, `staff@smartrent.test` — hoặc bấm thẻ tài khoản trên màn đăng nhập.
+
+## Kiểm thử
+
+```powershell
+dotnet test tests/SmartRent.Core.Tests
+```
+
+Kiểm tra giao diện tự động (đăng nhập, mở các màn hình, lưu ảnh ở 1366×768, 1920×1080, 1024×640, Light/Dark):
+
+```powershell
+src\SmartRent.Desktop\bin\Debug\net10.0-windows10.0.19041.0\SmartRent.exe --capture .\captures
+```
+
+Log: `%LOCALAPPDATA%\SmartRent\logs`. Tùy chọn giao diện (theme, sidebar, email ghi nhớ — không lưu mật khẩu): `%LOCALAPPDATA%\SmartRent\preferences.json`.
+
+## Cấu trúc
+
+```
+src/SmartRent.Core       Models, Enums, Interfaces, Domain rules, MockData (DemoDataStore, DemoSeeder), Demo services
+src/SmartRent.Desktop    WPF: Themes (design system), Components, Features/*, Services (navigation, dialog, toast, theme, session)
+tests/SmartRent.Core.Tests  Unit test quy tắc nghiệp vụ & tính nhất quán dữ liệu demo
+docs/                    Roadmap, design system, screen map, navigation, mock data, checklist, demo, backend integration
+```
+
+Tài liệu nghiệp vụ gốc: `DAC_TA_LUONG_ADMIN_CHO_APP_DESKTOP.md`. Trạng thái chức năng: `docs/FEATURE_CHECKLIST.md`.
+

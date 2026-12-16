@@ -1,0 +1,279 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+                    xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+                    xmlns:f="clr-namespace:SmartRent.Desktop.Components.Forms"
+                    xmlns:tk="clr-namespace:SmartRent.Desktop.Features.Tickets"
+                    xmlns:ast="clr-namespace:SmartRent.Desktop.Features.Assets"
+                    xmlns:usr="clr-namespace:SmartRent.Desktop.Features.Users">
+
+    <!-- Tạo / sửa ticket -->
+    <DataTemplate DataType="{x:Type tk:TicketEditorDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:FormField IsRequired="True" Label="Tiêu đề">
+                    <ui:TextBox MaxLength="120" PlaceholderText="Ví dụ: Mất nước phòng L203" Text="{Binding TicketTitle, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                </cc:FormField>
+                <cc:FormField IsRequired="True" Label="Mô tả">
+                    <ui:TextBox MinHeight="72" AcceptsReturn="True" MaxLength="2000" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, Delay=300}" TextWrapping="Wrap"
+                                VerticalContentAlignment="Top" />
+                </cc:FormField>
+                <cc:ResponsiveGrid ColumnSpacing="14" MaxColumns="3" MinColumnWidth="200" RowSpacing="0">
+                    <cc:FormField HelpText="{Binding SuggestionText}" IsRequired="True" Label="Loại">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" />
+                    </cc:FormField>
+                    <cc:FormField HelpText="{Binding SlaText}" IsRequired="True" Label="Mức ưu tiên">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Chi phí dự kiến">
+                        <f:CurrencyInput Value="{Binding EstimatedCost}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Cơ sở">
+                        <ComboBox DisplayMemberPath="Name" ItemsSource="{Binding PropertyOptions}" SelectedItem="{Binding SelectedProperty}" />
+                    </cc:FormField>
+                    <cc:FormField HelpText="Bỏ trống nếu là khu vực chung" Label="Phòng">
+                        <ComboBox DisplayMemberPath="Code" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding Room}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Người báo">
+                        <ComboBox DisplayMemberPath="Name" IsTextSearchEnabled="True" ItemsSource="{Binding ReporterOptions}" SelectedItem="{Binding Reporter}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Phân công" Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                        <ComboBox DisplayMemberPath="Name" ItemsSource="{Binding AssigneeOptions}" SelectedItem="{Binding Assignee}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" c:Ux.Icon="Save24" Command="{Binding SaveCommand}" Content="Lưu ticket" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Chi phí sửa chữa -->
+    <DataTemplate DataType="{x:Type tk:TicketCostDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <Border Margin="0,0,0,14" Style="{StaticResource Callout.Info}">
+                    <TextBlock FontSize="12.5" TextWrapping="Wrap" Text="Tạo một khoản chi “Sửa chữa” trong Thu chi, liên kết ticket. Mỗi ticket chỉ có một khoản chi; sai thì hủy khoản đó trong Thu chi rồi ghi lại." />
+                </Border>
+                <cc:FormField HelpText="{Binding Estimated, Converter={StaticResource Money}, StringFormat='Dự kiến {0}'}" IsRequired="True" Label="Số tiền">
+                    <f:CurrencyInput Value="{Binding Amount}" />
+                </cc:FormField>
+                <cc:ResponsiveGrid ColumnSpacing="14" MaxColumns="2" MinColumnWidth="150" RowSpacing="0">
+                    <cc:FormField IsRequired="True" Label="Ngày chi">
+                        <DatePicker SelectedDate="{Binding Date}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Hình thức">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <cc:FormField Label="Người nhận / thợ">
+                    <ui:TextBox MaxLength="120" Text="{Binding Counterparty, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <cc:FormField Label="Ghi chú">
+                    <ui:TextBox MaxLength="200" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Content="Ghi chi phí" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Thêm / sửa tài sản -->
+    <DataTemplate DataType="{x:Type ast:AssetEditorDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:ResponsiveGrid ColumnSpacing="14" MaxColumns="3" MinColumnWidth="200" RowSpacing="0">
+                    <cc:FormField cc:ResponsiveGrid.Span="2" IsRequired="True" Label="Tên tài sản">
+                        <ui:TextBox MaxLength="120" PlaceholderText="Ví dụ: Máy lạnh 1HP" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Loại">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Cơ sở">
+                        <ComboBox DisplayMemberPath="Name" IsEnabled="{Binding IsNew}" ItemsSource="{Binding PropertyOptions}" SelectedItem="{Binding SelectedProperty}" />
+                    </cc:FormField>
+                    <cc:FormField HelpText="Bỏ trống = khu vực chung" Label="Phòng">
+                        <ComboBox DisplayMemberPath="Code" IsEnabled="{Binding IsNew}" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding Room}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Tình trạng">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Conditions}" SelectedItem="{Binding Condition}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Hãng">
+                        <ui:TextBox MaxLength="60" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Số serial">
+                        <ui:TextBox MaxLength="60" Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Ngày mua">
+                        <DatePicker SelectedDate="{Binding PurchaseDate}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Giá trị mua">
+                        <f:CurrencyInput Value="{Binding PurchaseValue}" />
+                    </cc:FormField>
+                    <cc:FormField Label="Bảo hành đến">
+                        <DatePicker SelectedDate="{Binding WarrantyUntil}" />
+                    </cc:FormField>
+                    <cc:FormField HelpText="0 = không bảo trì định kỳ" Label="Chu kỳ bảo trì (tháng)">
+                        <ui:NumberBox MaxDecimalPlaces="0" Maximum="60" Minimum="0" Value="{Binding IntervalMonths}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <cc:FormField Label="Ghi chú">
+                    <ui:TextBox MaxLength="300" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" c:Ux.Icon="Save24" Command="{Binding SaveCommand}" Content="Lưu tài sản" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Ghi bảo trì -->
+    <DataTemplate DataType="{x:Type ast:AssetMaintenanceDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:ResponsiveGrid ColumnSpacing="14" MaxColumns="2" MinColumnWidth="150" RowSpacing="0">
+                    <cc:FormField HelpText="{Binding NextText}" IsRequired="True" Label="Ngày bảo trì">
+                        <DatePicker SelectedDate="{Binding Date}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Tình trạng sau bảo trì">
+                        <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Conditions}" SelectedItem="{Binding ConditionAfter}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <cc:FormField IsRequired="True" Label="Nội dung">
+                    <ui:TextBox MaxLength="300" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <cc:FormField Label="Chi phí">
+                    <f:CurrencyInput Value="{Binding Cost}" />
+                </cc:FormField>
+                <CheckBox Margin="0,0,0,12" Content="Ghi chi phí thành khoản chi “Sửa chữa” trong Thu chi" IsChecked="{Binding RecordExpense}" />
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Content="Ghi bảo trì" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Đổi tình trạng -->
+    <DataTemplate DataType="{x:Type ast:AssetConditionDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:FormField IsRequired="True" Label="Tình trạng">
+                    <ComboBox DisplayMemberPath="Label" ItemsSource="{Binding Conditions}" SelectedItem="{Binding Condition}" />
+                </cc:FormField>
+                <cc:FormField Label="Ghi chú">
+                    <ui:TextBox MaxLength="300" PlaceholderText="Ví dụ: máy kêu to, cần vệ sinh" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Content="Cập nhật" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Di chuyển -->
+    <DataTemplate DataType="{x:Type ast:AssetMoveDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:FormField IsRequired="True" Label="Cơ sở đích">
+                    <ComboBox DisplayMemberPath="Name" ItemsSource="{Binding PropertyOptions}" SelectedItem="{Binding SelectedProperty}" />
+                </cc:FormField>
+                <CheckBox Margin="0,0,0,10" Content="Đưa về khu vực chung / kho" IsChecked="{Binding ToCommonArea}" />
+                <cc:FormField IsRequired="True" Label="Phòng đích" Visibility="{Binding ToCommonArea, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                    <ComboBox DisplayMemberPath="Code" ItemsSource="{Binding RoomOptions}" SelectedItem="{Binding Room}" />
+                </cc:FormField>
+                <cc:FormField IsRequired="True" Label="Lý do">
+                    <ui:TextBox MaxLength="200" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                </cc:FormField>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Content="Di chuyển" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Mời / sửa nhân viên -->
+    <DataTemplate DataType="{x:Type usr:UserEditorDialogViewModel}">
+        <StackPanel>
+            <StackPanel Margin="24,8,24,0">
+                <cc:ResponsiveGrid ColumnSpacing="14" MaxColumns="2" MinColumnWidth="240" RowSpacing="0">
+                    <cc:FormField IsRequired="True" Label="Họ tên">
+                        <ui:TextBox MaxLength="80" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Chức danh">
+                        <ui:TextBox MaxLength="60" PlaceholderText="Ví dụ: Nhân viên kỹ thuật" Text="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Email đăng nhập">
+                        <ui:TextBox MaxLength="120" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                    <cc:FormField IsRequired="True" Label="Điện thoại">
+                        <ui:TextBox MaxLength="20" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                    </cc:FormField>
+                </cc:ResponsiveGrid>
+                <cc:FormField HelpText="{Binding RoleHint}" IsRequired="True" Label="Vai trò">
+                    <ComboBox DisplayMemberPath="Label" IsEnabled="{Binding RoleLocked, Converter={StaticResource InverseBool}}" ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding Role}" />
+                </cc:FormField>
+                <cc:FormField HelpText="Quản lý cơ sở và nhân viên phải được gán ít nhất một cơ sở." Label="Cơ sở được phép" Visibility="{Binding NeedsScope, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl Focusable="False" ItemsSource="{Binding Properties}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type usr:PropertyChoice}">
+                                <CheckBox Margin="0,0,16,8" Content="{Binding Item.Name}" IsChecked="{Binding IsSelected}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </cc:FormField>
+                <Border Style="{StaticResource Callout.Danger}" Visibility="{Binding GeneralError, Converter={StaticResource NullToVis}}">
+                    <TextBlock FontSize="12.5" Text="{Binding GeneralError}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+            <Border Style="{StaticResource Dialog.Footer}">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button Command="{Binding CancelCommand}" Content="Hủy" Style="{StaticResource Button.Secondary}" />
+                    <Button Margin="10,0,0,0" Command="{Binding SaveCommand}" Content="Lưu" IsDefault="True" Style="{StaticResource Button.Primary}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,59 @@
+namespace SmartRent.WinForms;
+
+public partial class FrmCoSo : Form
+{
+    private readonly IPropertyService service = null!;
+    private readonly Property? original;
+    public FrmCoSo()
+    {
+        InitializeComponent();
+        FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
+    }
+
+    internal FrmCoSo(IPropertyService properties, PropertyDetail? detail) : this()
+    {
+        service = properties;
+        original = detail?.Property;
+        Text = original == null ? "Thêm cơ sở và bảng giá ban đầu" : "Sửa cơ sở • Giữ nguyên tầng và bảng giá";
+        txtMaCoSo.Enabled = numTang.Enabled = numNgay.Enabled = numDien.Enabled =
+            numNuoc.Enabled = numDichVu.Enabled = numInternet.Enabled = original == null;
+        txtMaCoSo.Text = original?.Code ?? "";
+        txtTenCoSo.Text = original?.Name ?? "";
+        txtDiaChi.Text = original?.AddressLine ?? "";
+        txtPhuong.Text = original?.Ward ?? "";
+        txtTinh.Text = original?.Province ?? "";
+        txtDienThoai.Text = original?.HotlinePhone ?? "";
+        numTang.Value = detail?.Floors.Count ?? 1;
+        var tariff = detail?.CurrentTariff;
+        numNgay.Value = tariff?.InvoiceDay ?? 5;
+        numDien.Value = tariff?.Prices.ElectricityPrice ?? 0;
+        numNuoc.Value = tariff?.Prices.WaterPrice ?? 0;
+        numDichVu.Value = tariff?.Prices.ServiceFee ?? 0;
+        numInternet.Value = tariff?.Prices.InternetFee ?? 0;
+    }
+
+    private async void btnLuu_Click(object? sender, EventArgs e)
+    {
+        if (!btnLuu.Enabled) return;
+        btnLuu.Enabled = false;
+        try
+        {
+            var p = original;
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var input = new PropertyInput(txtMaCoSo.Text, txtTenCoSo.Text, txtDiaChi.Text, txtPhuong.Text,
+                txtTinh.Text, p?.Description, txtDienThoai.Text, p?.ManagerUserId, p == null ? today : p.OpenedOn, p?.AccentHex ?? "#2563EB");
+            OperationResult result = p == null ? await service.CreateAsync(input,
+                new(today, numDien.Value, numNuoc.Value, numDichVu.Value, numInternet.Value, 0, 0, (int)numNgay.Value, [], null),
+                (int)numTang.Value) : await service.UpdateAsync(p.Id, input);
+            if (result.Success) DialogResult = DialogResult.OK;
+            else MessageBox.Show(this, result.ErrorSummary, Text);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); }
+        finally { btnLuu.Enabled = true; }
+    }
+
+    private void btnHuy_Click(object? sender, EventArgs e)
+    {
+        DialogResult = DialogResult.Cancel;
+    }
+}

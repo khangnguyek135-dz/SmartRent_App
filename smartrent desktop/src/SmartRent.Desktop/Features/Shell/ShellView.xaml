@@ -1,0 +1,406 @@
+﻿<UserControl x:Class="SmartRent.Desktop.Features.Shell.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:core="clr-namespace:SmartRent.Core.Interfaces;assembly=SmartRent.Core"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Shell"
+             xmlns:vm="clr-namespace:SmartRent.Desktop.ViewModels"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:ShellViewModel}"
+             d:DesignHeight="800" d:DesignWidth="1300"
+             mc:Ignorable="d">
+
+    <UserControl.InputBindings>
+        <KeyBinding Key="B" Command="{Binding ToggleSidebarCommand}" Modifiers="Ctrl" />
+        <KeyBinding Key="Left" Command="{Binding GoBackCommand}" Modifiers="Alt" />
+        <KeyBinding Key="L" Command="{Binding ToggleThemeCommand}" Modifiers="Ctrl+Shift" />
+        <KeyBinding Key="F5" Command="{Binding RefreshCurrentCommand}" />
+    </UserControl.InputBindings>
+
+    <UserControl.Resources>
+        <!-- Mục menu sidebar -->
+        <Style x:Key="Nav.Item" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual.Ring}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Padding="12,0" Background="{TemplateBinding Background}" CornerRadius="10" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Border x:Name="Indicator" Width="3" Height="18" Margin="-12,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Brush.Primary}" CornerRadius="0,3,3,0" Visibility="Collapsed" />
+                                <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.PrimarySoft}" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.PrimarySoftText}" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected}" Value="True" />
+                                    <Condition Binding="{Binding HasChildren}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="Transparent" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Collapsed" />
+                            </MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate DataType="{x:Type local:NavItemViewModel}">
+            <StackPanel>
+                <Button x:Name="NavButton" Command="{Binding DataContext.NavigateCommand, ElementName=Root}" CommandParameter="{Binding}"
+                        Style="{StaticResource Nav.Item}" ToolTip="{Binding Tooltip}" ToolTipService.InitialShowDelay="400"
+                        AutomationProperties.Name="{Binding Title}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon x:Name="Icon" FontSize="20" Symbol="{Binding Icon}" />
+                        <ui:SymbolIcon x:Name="ChildDot" FontSize="8" Symbol="Circle24" Visibility="Collapsed" Margin="6,0,0,0" />
+                        <TextBlock x:Name="Label" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        <Border x:Name="Badge" Grid.Column="2" Margin="6,0,0,0" VerticalAlignment="Center" Style="{StaticResource CountBadge}"
+                                Visibility="{Binding Badge, Converter={StaticResource CountToVis}}">
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="White" Text="{Binding Badge}" />
+                        </Border>
+                        <ui:SymbolIcon x:Name="Chevron" Grid.Column="3" Margin="6,0,0,0" FontSize="14" Symbol="ChevronDown24" Visibility="{Binding HasChildren, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </Button>
+                <ItemsControl x:Name="ChildList" Focusable="False" ItemsSource="{Binding Children}" Visibility="Collapsed" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsChild}" Value="True">
+                    <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="ChildDot" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="NavButton" Property="Height" Value="36" />
+                    <Setter TargetName="NavButton" Property="FontSize" Value="13.5" />
+                    <Setter TargetName="NavButton" Property="Padding" Value="20,0,0,0" />
+                    <Setter TargetName="Label" Property="Margin" Value="14,0,0,0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                    <Setter TargetName="ChildList" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Chevron" Property="Symbol" Value="ChevronUp24" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.IsSidebarCompact, ElementName=Root}" Value="True">
+                    <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Chevron" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="ChildList" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Badge" Property="Margin" Value="-10,-18,0,0" />
+                    <Setter TargetName="Badge" Property="Grid.Column" Value="0" />
+                    <Setter TargetName="Badge" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="Badge" Property="MinWidth" Value="10" />
+                    <Setter TargetName="Badge" Property="Height" Value="10" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Breadcrumb -->
+        <DataTemplate x:Key="BreadcrumbTemplate" DataType="{x:Type vm:BreadcrumbItem}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Margin="6,0" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Symbol="ChevronRight24"
+                               Visibility="{Binding ShowSeparator, Converter={StaticResource BoolToVis}}" />
+                <Button x:Name="Link" Command="{Binding DataContext.OpenBreadcrumbCommand, ElementName=Root}" CommandParameter="{Binding}"
+                        Content="{Binding Title}" FontWeight="Normal" Foreground="{DynamicResource Brush.TextSecondary}" Style="{StaticResource Button.Link}" />
+                <TextBlock x:Name="Text" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}" Text="{Binding Title}" Visibility="Collapsed" MaxWidth="320" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsClickable}" Value="False">
+                    <Setter TargetName="Link" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Text" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                    <Setter TargetName="Text" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid x:Name="ShellGrid" Background="{DynamicResource Brush.PageBackground}" SizeChanged="OnShellSizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═════════════ SIDEBAR ═════════════ -->
+        <Border x:Name="Sidebar" Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="264" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSidebarCompact}" Value="True">
+                            <Setter Property="Width" Value="76" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Logo -->
+                <Grid x:Name="Brand" Margin="18,18,12,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" Background="{DynamicResource Brush.Brand}" CornerRadius="11">
+                        <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="22" Foreground="White" Symbol="BuildingHome24" Filled="True" />
+                    </Border>
+                    <StackPanel x:Name="BrandText" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsSidebarCompact, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                        <TextBlock FontFamily="{StaticResource Font.Display}" FontSize="17" FontWeight="Bold" Text="SmartRent" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="Property Management" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Menu -->
+                <ScrollViewer Grid.Row="1" Padding="12,0,12,8" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Focusable="False" ItemsSource="{Binding MenuGroups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:NavGroupViewModel}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock x:Name="Header" Margin="12,4,0,6" Style="{StaticResource Text.Overline}" Text="{Binding Header}" />
+                                    <Border x:Name="HeaderLine" Height="1" Margin="10,6,10,8" Background="{DynamicResource Brush.Divider}" Visibility="Collapsed" />
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding Items}" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.IsSidebarCompact, ElementName=Root}" Value="True">
+                                        <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="HeaderLine" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Thẻ người dùng -->
+                <Border x:Name="UserCard" Grid.Row="2" Margin="12,8,12,14" Padding="10" Background="{DynamicResource Brush.SurfaceMuted}" CornerRadius="12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <cc:Avatar HorizontalAlignment="Center" ColorHex="{Binding UserAvatarHex}" DisplayName="{Binding UserName}" Size="34" ToolTip="{Binding UserName}" />
+                        <StackPanel x:Name="UserText" Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center" Visibility="{Binding IsSidebarCompact, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                            <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding UserName}" />
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding RoleLabel}" />
+                        </StackPanel>
+                        <Button x:Name="LogoutButton" Width="32" Height="32" c:Ux.Icon="SignOut24" Command="{Binding LogoutCommand}" ToolTip="Đăng xuất">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                    <Setter Property="Grid.Column" Value="2" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSidebarCompact}" Value="True">
+                                            <Setter Property="Grid.Column" Value="0" />
+                                            <Setter Property="Grid.Row" Value="1" />
+                                            <Setter Property="Margin" Value="0,6,0,0" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ VÙNG CHÍNH ═════════════ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Topbar -->
+            <Border Background="{DynamicResource Brush.Topbar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                <Grid Margin="12,0,20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button c:Ux.Icon="Navigation24" Command="{Binding ToggleSidebarCommand}" Style="{StaticResource Button.Icon}" ToolTip="Thu gọn / mở rộng menu (Ctrl+B)" />
+                    <Button Grid.Column="1" Margin="4,0,0,0" c:Ux.Icon="ArrowLeft24" Command="{Binding GoBackCommand}" Style="{StaticResource Button.Icon}" ToolTip="Quay lại (Alt+←)"
+                            Visibility="{Binding Navigation.CanGoBack, Converter={StaticResource BoolToVis}}" />
+
+                    <ItemsControl Grid.Column="2" Margin="10,0,12,0" VerticalAlignment="Center" Focusable="False" ItemTemplate="{StaticResource BreadcrumbTemplate}" ItemsSource="{Binding Navigation.Breadcrumbs}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+
+                    <!-- Tìm kiếm toàn cục -->
+                    <Grid Grid.Column="3" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <ui:TextBox x:Name="GlobalSearch" Width="300" PlaceholderText="Tìm phòng, khách, hóa đơn… (Ctrl+K)" Style="{StaticResource SearchBox}"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnSearchKeyDown"
+                                    AutomationProperties.Name="Tìm kiếm toàn cục">
+                            <ui:TextBox.Icon>
+                                <ui:SymbolIcon Symbol="Search24" />
+                            </ui:TextBox.Icon>
+                        </ui:TextBox>
+                        <Popup x:Name="SearchPopup" AllowsTransparency="True" IsOpen="{Binding IsSearchOpen}" Placement="Bottom" PlacementTarget="{Binding ElementName=GlobalSearch}"
+                               StaysOpen="False" VerticalOffset="6" Closed="OnSearchPopupClosed">
+                            <Border Width="420" MaxHeight="440" Margin="0,0,12,12" Padding="6" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                                    BorderThickness="1" CornerRadius="12" Effect="{DynamicResource Shadow.Md}">
+                                <Grid>
+                                    <ListBox x:Name="SearchList" BorderThickness="0" Background="Transparent" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}"
+                                             MouseLeftButtonUp="OnSearchResultClicked" KeyDown="OnSearchListKeyDown" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type core:SearchResult}">
+                                                <Grid Margin="2,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="32" Height="32" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="9">
+                                                        <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="{DynamicResource Brush.PrimarySoftText}" Symbol="{Binding Kind, Converter={StaticResource Symbol}}"
+                                                                       ToolTip="{Binding Kind, Converter={StaticResource StatusLabel}}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                                        <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Kind, Mode=OneWay, Converter={StaticResource StatusLabel}}" /><Run Text=" · " /><Run Text="{Binding Subtitle, Mode=OneWay}" /></TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock Margin="12" HorizontalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="Không tìm thấy kết quả phù hợp."
+                                               Visibility="{Binding SearchResults.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                                </Grid>
+                            </Border>
+                        </Popup>
+                    </Grid>
+
+                    <StackPanel Grid.Column="4" VerticalAlignment="Center" Orientation="Horizontal">
+                        <Button c:Ux.Icon="WeatherMoon24" Command="{Binding ToggleThemeCommand}" ToolTip="Đổi giao diện sáng/tối (Ctrl+Shift+L)">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                            <Setter Property="c:Ux.Icon" Value="WeatherSunny24" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Grid Margin="4,0,0,0">
+                            <Button c:Ux.Icon="Alert24" Command="{Binding OpenNotificationsCommand}" Style="{StaticResource Button.Icon}" ToolTip="Thông báo &amp; nhắc việc" />
+                            <Border Margin="0,3,1,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" Style="{StaticResource CountBadge}"
+                                    Visibility="{Binding UnreadNotifications, Converter={StaticResource CountToVis}}">
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="White" Text="{Binding UnreadNotifications}" />
+                            </Border>
+                        </Grid>
+                        <Button Margin="4,0,0,0" c:Ux.Icon="QuestionCircle24" Command="{Binding ShowHelpCommand}" Style="{StaticResource Button.Icon}" ToolTip="Trợ giúp &amp; phím tắt" />
+                        <Button Height="36" Margin="10,0,0,0" Padding="14,0" c:Ux.Icon="Sparkle24" Command="{Binding ToggleAiPanelCommand}" Content="SmartRent AI"
+                                Style="{StaticResource Button.Gradient}" ToolTip="Mở trợ lý AI (demo)" Visibility="{Binding CanUseAi, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Nội dung trang -->
+            <b:TransitionContentControl Grid.Row="1" Content="{Binding Navigation.Current}" />
+            <ProgressBar Grid.Row="1" Height="2" VerticalAlignment="Top" IsIndeterminate="True" Foreground="{DynamicResource Brush.Primary}" Background="Transparent" BorderThickness="0"
+                         Visibility="{Binding Navigation.Current.IsRefreshing, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+
+        <!-- ═════════════ PANEL AI (Phase 6) ═════════════ -->
+        <Border Grid.Column="2" Width="380" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
+                Visibility="{Binding IsAiPanelOpen, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Padding="18,16" Background="{DynamicResource Brush.BrandSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" Background="{DynamicResource Brush.Ai}" CornerRadius="11">
+                            <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="White" Symbol="BotSparkle24" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" Text="SmartRent AI" />
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="AI Demo — Chưa kết nối mô hình thật" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button c:Ux.Icon="Add24" Command="{Binding AiChat.NewConversationCommand}" Style="{StaticResource Button.Icon}" ToolTip="Cuộc trò chuyện mới" />
+                            <Button c:Ux.Icon="Open24" Command="{Binding OpenAiPageCommand}" Style="{StaticResource Button.Icon}" ToolTip="Mở trang SmartRent AI" />
+                            <Button c:Ux.Icon="Dismiss24" Command="{Binding ToggleAiPanelCommand}" Style="{StaticResource Button.Icon}" ToolTip="Đóng panel AI" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <ContentControl Grid.Row="1" Content="{Binding AiChat}" Focusable="False" />
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ SIDE DRAWER (xem nhanh / thao tác nhanh) ═════════════ -->
+        <Grid Grid.ColumnSpan="3" Visibility="{Binding Drawer.IsOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="{DynamicResource Brush.Overlay}" MouseLeftButtonDown="OnDrawerOverlayClick" />
+            <Border x:Name="DrawerPanel" Width="{Binding Drawer.Current.Width}" HorizontalAlignment="Right" Background="{DynamicResource Brush.Surface}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0" Effect="{DynamicResource Shadow.Lg}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="20,16,12,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.SectionTitle}" Text="{Binding Drawer.Current.Title}" />
+                            <TextBlock Margin="0,2,0,0" Style="{StaticResource Text.Secondary}" Text="{Binding Drawer.Current.Subtitle}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Top" c:Ux.Icon="Dismiss24" Command="{Binding Drawer.Current.CloseCommand}" Style="{StaticResource Button.Icon}" ToolTip="Đóng (Esc)" />
+                    </Grid>
+                    <ContentPresenter Grid.Row="1" Content="{Binding Drawer.Current}" />
+                    <ui:ProgressRing Grid.Row="1" Width="36" Height="36" IsIndeterminate="True" Visibility="{Binding Drawer.Current.IsLoading, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="DrawerShift" X="0" />
+                </Border.RenderTransform>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

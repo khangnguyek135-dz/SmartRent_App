@@ -1,0 +1,142 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Assets.AssetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:t="clr-namespace:SmartRent.Desktop.Components.Tables"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Assets"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:AssetsViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="QUẢN LÝ VẬN HÀNH" Subtitle="Tài sản theo cơ sở/phòng, lịch bảo trì định kỳ và bảo hành. Thanh lý giữ lại hồ sơ, không xóa." Title="Tài sản">
+                <Button c:Ux.Icon="Add24" Command="{Binding NewAssetCommand}" Content="Thêm tài sản" Style="{StaticResource Button.Primary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+            </cc:PageHeader>
+
+            <cc:ResponsiveGrid Margin="0,0,0,16" BalanceColumns="True" ColumnSpacing="12" MaxColumns="4" MinColumnWidth="200" RowSpacing="12">
+                <cc:StatCard Caption="{Binding Counts.TotalValue, Converter={StaticResource Money}, StringFormat='Giá trị mua {0}'}" Command="{Binding SetFilterCommand}" CommandParameter="all" Icon="BoxMultiple24"
+                             IsCompact="True" Title="Đang sử dụng" Tone="Primary" Value="{Binding Counts.All, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="attention" Hint="Tình trạng “Cần sửa” hoặc “Hỏng”." Icon="Warning24" IsCompact="True" Title="Cần xử lý" Tone="Danger"
+                             Value="{Binding Counts.Attention, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="maintenance-due" Hint="Ngày bảo trì kế tiếp trong 30 ngày tới hoặc đã quá." Icon="CalendarClock24" IsCompact="True"
+                             Title="Đến hạn bảo trì" Tone="Warning" Value="{Binding Counts.MaintenanceDue, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="warranty" Hint="Bảo hành hết hạn trong 60 ngày tới." Icon="ShieldCheckmark24" IsCompact="True" Title="Sắp hết bảo hành"
+                             Tone="Info" Value="{Binding Counts.WarrantyExpiring, FallbackValue=0}" />
+            </cc:ResponsiveGrid>
+
+            <WrapPanel Margin="0,0,0,10">
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=all}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đang dùng" /> <Run FontWeight="SemiBold" Text="{Binding Counts.All, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=in-room}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Trong phòng" /> <Run FontWeight="SemiBold" Text="{Binding Counts.InRooms, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=common}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Khu vực chung" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Common, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=attention}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Cần xử lý" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="{Binding Counts.Attention, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=maintenance-due}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đến hạn bảo trì" /> <Run FontWeight="SemiBold" Text="{Binding Counts.MaintenanceDue, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=warranty}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Sắp hết bảo hành" /> <Run FontWeight="SemiBold" Text="{Binding Counts.WarrantyExpiring, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="AssetFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=disposed}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã thanh lý" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Disposed, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+            </WrapPanel>
+
+            <Border Margin="0,0,0,16" Padding="12,10" Style="{StaticResource Card.Flat}">
+                <WrapPanel VerticalAlignment="Center">
+                    <ui:TextBox Width="280" Margin="0,4,12,4" PlaceholderText="Tìm mã, tên, hãng, phòng…" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <ComboBox Width="210" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                    <ComboBox Width="180" Margin="0,4,12,4" DisplayMemberPath="Label" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                    <Button Margin="0,4,0,4" c:Ux.Icon="FilterDismiss24" Command="{Binding ClearFiltersCommand}" Content="Xóa bộ lọc" Style="{StaticResource Button.Ghost.Small}" />
+                </WrapPanel>
+            </Border>
+
+            <ProgressBar Margin="0,0,0,4" IsIndeterminate="True" Style="{StaticResource ProgressBar.Thin}" Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVis}}" />
+            <cc:StateView ClearFiltersCommand="{Binding ClearFiltersCommand}" EmptyDescription="Thêm tài sản để theo dõi bàn giao và bảo trì." EmptyIcon="BoxMultiple24" EmptyTitle="Chưa có tài sản"
+                          ErrorMessage="{Binding ErrorMessage}" NoResultsTitle="Không có tài sản phù hợp" RetryCommand="{Binding ReloadCommand}" Skeleton="Table" State="{Binding State}">
+                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                    <StackPanel>
+                        <DataGrid b:DataGridBehaviors.CurrentSort="{Binding CurrentSort}" b:DataGridBehaviors.OpenCommand="{Binding OpenCommand}" b:DataGridBehaviors.SortCommand="{Binding SortCommand}"
+                                  CanUserSortColumns="True" ItemsSource="{Binding Items}" RowHeight="56" SelectedItem="{Binding SelectedItem}" Style="{StaticResource DataTable}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="2*" MinWidth="190" Header="TÀI SẢN" SortMemberPath="Name">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay, Converter={StaticResource StatusLabel}}" /><Run Text="{Binding Brand, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" /></TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.5*" MinWidth="140" CanUserSort="False" Header="VỊ TRÍ">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding RoomCode, StringFormat='Phòng {0}', TargetNullValue='Khu vực chung'}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PropertyName}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" MinWidth="110" CanUserSort="False" Header="TÌNH TRẠNG">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><cc:StatusBadge HorizontalAlignment="Left" VerticalAlignment="Center" Status="{Binding Condition}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="110" Header="GIÁ TRỊ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}" SortMemberPath="Value">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Text.Money}" Text="{Binding Value, Converter={StaticResource Money}}" />
+                                                <TextBlock HorizontalAlignment="Right" Style="{StaticResource Text.Caption}" Text="{Binding PurchaseDate, Converter={StaticResource Date}, StringFormat='mua {0}'}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="120" Header="BẢO TRÌ KẾ TIẾP" SortMemberPath="Maintenance">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock VerticalAlignment="Center" Text="{Binding NextMaintenance, Converter={StaticResource Date}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" MinWidth="110" CanUserSort="False" Header="BẢO HÀNH">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock VerticalAlignment="Center" Text="{Binding WarrantyUntil, Converter={StaticResource Date}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="52" CanUserSort="False" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" c:Ux.Icon="ChevronRight24" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                    Style="{StaticResource Button.Icon}" ToolTip="Mở chi tiết" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <t:Pagination Margin="16,0,16,12" Paging="{Binding Paging}" />
+                    </StackPanel>
+                </Border>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

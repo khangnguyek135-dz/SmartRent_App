@@ -1,0 +1,53 @@
+<UserControl x:Class="SmartRent.Desktop.Components.Media.ImageGallery"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:m="clr-namespace:SmartRent.Desktop.Components.Media"
+             x:Name="Root"
+             Focusable="False">
+    <UserControl.Resources>
+        <m:ImagePathConverter x:Key="ImagePath" />
+        <m:ImagePlaceholderBrushConverter x:Key="Placeholder" />
+    </UserControl.Resources>
+    <StackPanel>
+        <Grid Height="{Binding MainHeight, ElementName=Root}" Cursor="Hand" MouseLeftButtonUp="OnOpenViewer" ToolTip="Bấm để phóng to">
+            <Border Background="{Binding SelectedSource, ElementName=Root, Converter={StaticResource Placeholder}}" CornerRadius="12">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ui:SymbolIcon HorizontalAlignment="Center" FontSize="40" Foreground="#80334155" Symbol="Image24" />
+                    <TextBlock x:Name="PlaceholderText" Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="12" Foreground="#99334155" Text="Ảnh minh họa (demo)" />
+                </StackPanel>
+            </Border>
+            <!-- ImageBrush trên Border bo góc để ảnh được cắt theo góc bo -->
+            <Border CornerRadius="12">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding SelectedSource, ElementName=Root, Converter={StaticResource ImagePath}, ConverterParameter=1200}" Stretch="UniformToFill" />
+                </Border.Background>
+            </Border>
+            <Border Margin="10" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#99000000" CornerRadius="8">
+                <TextBlock FontSize="11" Foreground="White">
+                    <Run Text="{Binding SelectedIndexDisplay, ElementName=Root, Mode=OneWay}" />
+                    <Run Text="/" />
+                    <Run Text="{Binding Count, ElementName=Root, Mode=OneWay}" />
+                </TextBlock>
+            </Border>
+        </Grid>
+        <ItemsControl Margin="0,8,0,0" Focusable="False" ItemsSource="{Binding SourceList, ElementName=Root}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Width="64" Height="48" Margin="0,0,6,6" Padding="0" Click="OnSelect" Style="{StaticResource Button.Ghost}" c:Ux.CornerRadius="8" ToolTip="Xem ảnh">
+                        <Grid Width="62" Height="46">
+                            <Border Background="{Binding Converter={StaticResource Placeholder}}" CornerRadius="7" />
+                            <Image Source="{Binding Converter={StaticResource ImagePath}, ConverterParameter=160}" Stretch="UniformToFill" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

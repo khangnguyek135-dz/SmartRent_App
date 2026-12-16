@@ -1,0 +1,164 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Tickets.TicketsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:t="clr-namespace:SmartRent.Desktop.Components.Tables"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Tickets"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:TicketsViewModel}"
+             mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="QUẢN LÝ VẬN HÀNH" Subtitle="Sự cố &amp; yêu cầu bảo trì: ưu tiên ticket quá SLA và khẩn cấp; chi phí sửa chữa ghi vào Thu chi (mỗi ticket một khoản)." Title="Ticket &amp; Bảo trì">
+                <Button c:Ux.Icon="Add24" Command="{Binding NewTicketCommand}" Content="Tạo ticket" Style="{StaticResource Button.Primary}" Visibility="{Binding CanManage, Converter={StaticResource BoolToVis}}" />
+            </cc:PageHeader>
+
+            <cc:ResponsiveGrid Margin="0,0,0,16" BalanceColumns="True" ColumnSpacing="12" MaxColumns="5" MinColumnWidth="180" RowSpacing="12">
+                <cc:StatCard Caption="{Binding Counts.New, StringFormat='{}{0} ticket mới'}" Command="{Binding SetFilterCommand}" CommandParameter="open" Icon="WrenchScrewdriver24" IsCompact="True"
+                             Title="Đang mở" Tone="Primary" Value="{Binding Counts.Open, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="breached" Hint="Ticket chưa xử lý xong và đã qua hạn SLA theo mức ưu tiên." Icon="Timer24" IsCompact="True"
+                             Title="Quá SLA" Tone="Danger" Value="{Binding Counts.Breached, FallbackValue=0}" />
+                <cc:StatCard Command="{Binding SetFilterCommand}" CommandParameter="unassigned" Icon="PersonQuestionMark24" IsCompact="True" Title="Chưa phân công" Tone="Warning"
+                             Value="{Binding Counts.Unassigned, FallbackValue=0}" />
+                <cc:StatCard Hint="Khoản chi “Sửa chữa” liên kết ticket, theo ngày chứng từ trong tháng này." Icon="Money24" IsCompact="True" Title="Chi phí sửa chữa tháng" Tone="Info"
+                             Value="{Binding Counts.RepairCostThisMonth, Converter={StaticResource Money}, FallbackValue='—'}" />
+                <cc:StatCard Hint="Thời gian từ tiếp nhận đến hoàn tất, trung bình của các ticket đã xử lý." Icon="CalendarClock24" IsCompact="True" Title="Xử lý trung bình" Tone="Success"
+                             Value="{Binding AverageResolveText}" />
+            </cc:ResponsiveGrid>
+
+            <WrapPanel Margin="0,0,0,10">
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=open}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đang mở" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Open, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=New}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Mới" /> <Run FontWeight="SemiBold" Text="{Binding Counts.New, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=InProgress}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đang xử lý" /> <Run FontWeight="SemiBold" Text="{Binding Counts.InProgress, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=AwaitingParts}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Chờ vật tư" /> <Run FontWeight="SemiBold" Text="{Binding Counts.AwaitingParts, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=breached}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Quá SLA" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Tone.Danger.Text}" Text="{Binding Counts.Breached, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=unassigned}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Chưa phân công" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Unassigned, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Resolved}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã xử lý" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Resolved, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Closed}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã đóng" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Closed, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Cancelled}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Đã hủy" /> <Run FontWeight="SemiBold" Text="{Binding Counts.Cancelled, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+                <RadioButton Margin="0,0,8,8" GroupName="TicketFilter" IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=all}" Style="{StaticResource Chip.Radio}">
+                    <TextBlock><Run Text="Tất cả" /> <Run FontWeight="SemiBold" Text="{Binding Counts.All, Mode=OneWay, FallbackValue=0}" /></TextBlock>
+                </RadioButton>
+            </WrapPanel>
+
+            <Border Margin="0,0,0,16" Padding="12,10" Style="{StaticResource Card.Flat}">
+                <WrapPanel VerticalAlignment="Center">
+                    <ui:TextBox Width="280" Margin="0,4,12,4" PlaceholderText="Tìm mã, tiêu đề, phòng, người báo…" Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <ComboBox Width="200" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                    <ComboBox Width="170" Margin="0,4,12,4" DisplayMemberPath="Label" ItemsSource="{Binding Priorities}" SelectedItem="{Binding SelectedPriority}" />
+                    <ComboBox Width="190" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Assignees}" SelectedItem="{Binding SelectedAssignee}" />
+                    <Button Margin="0,4,0,4" c:Ux.Icon="FilterDismiss24" Command="{Binding ClearFiltersCommand}" Content="Xóa bộ lọc" Style="{StaticResource Button.Ghost.Small}" />
+                </WrapPanel>
+            </Border>
+
+            <ProgressBar Margin="0,0,0,4" IsIndeterminate="True" Style="{StaticResource ProgressBar.Thin}" Visibility="{Binding IsRefreshing, Converter={StaticResource BoolToVis}}" />
+            <cc:StateView ClearFiltersCommand="{Binding ClearFiltersCommand}" EmptyDescription="Không có sự cố nào đang chờ xử lý." EmptyIcon="WrenchScrewdriver24" EmptyTitle="Chưa có ticket"
+                          ErrorMessage="{Binding ErrorMessage}" NoResultsTitle="Không có ticket phù hợp" RetryCommand="{Binding ReloadCommand}" Skeleton="Table" State="{Binding State}">
+                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                    <StackPanel>
+                        <DataGrid b:DataGridBehaviors.CurrentSort="{Binding CurrentSort}" b:DataGridBehaviors.OpenCommand="{Binding OpenCommand}" b:DataGridBehaviors.SortCommand="{Binding SortCommand}"
+                                  CanUserSortColumns="True" ItemsSource="{Binding Items}" RowHeight="60" SelectedItem="{Binding SelectedItem}" Style="{StaticResource DataTable}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="2.4*" MinWidth="220" Header="TICKET" SortMemberPath="Code">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Code, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay, Converter={StaticResource StatusLabel}}" /></TextBlock>
+                                                    <TextBlock Foreground="{DynamicResource Brush.Tone.Warning.Text}" Style="{StaticResource Text.Caption}" Text="{Binding ReopenCount, StringFormat=' · mở lại {0} lần'}" Visibility="{Binding ReopenCount, Converter={StaticResource CountToVis}}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.4*" MinWidth="130" CanUserSort="False" Header="VỊ TRÍ · NGƯỜI BÁO">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ReporterName}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="0.9*" MinWidth="100" Header="ƯU TIÊN" SortMemberPath="Priority">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><cc:StatusBadge HorizontalAlignment="Left" VerticalAlignment="Center" Status="{Binding Priority}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1*" MinWidth="110" CanUserSort="False" Header="TRẠNG THÁI">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><cc:StatusBadge HorizontalAlignment="Left" VerticalAlignment="Center" Status="{Binding Status}" /></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="120" CanUserSort="False" Header="NGƯỜI XỬ LÝ">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding AssigneeName}" TextTrimming="CharacterEllipsis" Visibility="{Binding AssigneeName, Converter={StaticResource NullToVis}}" />
+                                                <TextBlock Foreground="{DynamicResource Brush.Tone.Warning.Text}" Text="Chưa phân công" Visibility="{Binding AssigneeName, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="1.1*" MinWidth="120" Header="SLA" SortMemberPath="Sla">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock x:Name="Sla" Text="{Binding SlaText}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ReportedAt, Converter={StaticResource Date}, ConverterParameter=relative}" />
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsBreached}" Value="True">
+                                                    <Setter TargetName="Sla" Property="Foreground" Value="{DynamicResource Brush.Tone.Danger.Text}" />
+                                                    <Setter TargetName="Sla" Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="52" CanUserSort="False" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" c:Ux.Icon="ChevronRight24" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                    Style="{StaticResource Button.Icon}" ToolTip="Mở chi tiết" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <t:Pagination Margin="16,0,16,12" Paging="{Binding Paging}" />
+                    </StackPanel>
+                </Border>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

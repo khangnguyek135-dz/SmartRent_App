@@ -1,0 +1,16 @@
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.csproj.AssemblyReference.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.AssemblyInfoInputs.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.AssemblyInfo.cs
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.csproj.CoreCompileInputs.cache
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.sourcelink.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\bin\Debug\net10.0\SmartRent.SqlServer.deps.json
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\bin\Debug\net10.0\SmartRent.SqlServer.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\bin\Debug\net10.0\SmartRent.SqlServer.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\bin\Debug\net10.0\SmartRent.Core.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\bin\Debug\net10.0\SmartRent.Core.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRen.F7174A9B.Up2Date
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\refint\SmartRent.SqlServer.dll
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\SmartRent.SqlServer.pdb
+C:\Users\Admin\Downloads\smartrent desktop\smartrent desktop\src\SmartRent.SqlServer\obj\Debug\net10.0\ref\SmartRent.SqlServer.dll

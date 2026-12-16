@@ -1,0 +1,104 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        SmartRent Design Tokens — DARK
+        Cùng bộ khóa với Colors.Light.xaml. Độ tương phản chữ chính/nền ≥ 12:1, chữ phụ ≥ 5:1.
+    -->
+
+    <Color x:Key="Color.Primary">#3B82F6</Color>
+    <Color x:Key="Color.Secondary">#8B5CF6</Color>
+    <Color x:Key="Color.Accent">#22D3EE</Color>
+    <Color x:Key="Color.Shadow">#000000</Color>
+
+    <SolidColorBrush x:Key="Brush.Primary" Color="#3B82F6" />
+    <SolidColorBrush x:Key="Brush.PrimaryHover" Color="#60A5FA" />
+    <SolidColorBrush x:Key="Brush.PrimaryPressed" Color="#2563EB" />
+    <SolidColorBrush x:Key="Brush.PrimarySoft" Color="#1A2B52" />
+    <SolidColorBrush x:Key="Brush.PrimarySoftHover" Color="#213767" />
+    <SolidColorBrush x:Key="Brush.PrimarySoftText" Color="#93C5FD" />
+    <SolidColorBrush x:Key="Brush.Secondary" Color="#8B5CF6" />
+    <SolidColorBrush x:Key="Brush.SecondarySoft" Color="#271B47" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#22D3EE" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#0B3340" />
+
+    <SolidColorBrush x:Key="Brush.Background" Color="#0B1120" />
+    <SolidColorBrush x:Key="Brush.BackgroundSecondary" Color="#0F172A" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#121B2D" />
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#152036" />
+    <SolidColorBrush x:Key="Brush.SurfaceMuted" Color="#18243A" />
+    <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#1C2940" />
+    <SolidColorBrush x:Key="Brush.SurfacePressed" Color="#243350" />
+    <SolidColorBrush x:Key="Brush.SurfaceGlass" Color="#E6121B2D" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#0E1628" />
+    <SolidColorBrush x:Key="Brush.Topbar" Color="#F20B1120" />
+    <SolidColorBrush x:Key="Brush.Overlay" Color="#B3020617" />
+    <SolidColorBrush x:Key="Brush.Skeleton" Color="#1B2740" />
+    <SolidColorBrush x:Key="Brush.SkeletonHighlight" Color="#24324D" />
+
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="#E8EDF5" />
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#9AA8BD" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#6B7A92" />
+    <SolidColorBrush x:Key="Brush.TextOnPrimary" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Link" Color="#60A5FA" />
+
+    <SolidColorBrush x:Key="Brush.Border" Color="#223049" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#33435F" />
+    <SolidColorBrush x:Key="Brush.Divider" Color="#1A263B" />
+    <SolidColorBrush x:Key="Brush.Focus" Color="#2563EB" />
+
+    <SolidColorBrush x:Key="Brush.Success" Color="#22C55E" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#F59E0B" />
+    <SolidColorBrush x:Key="Brush.Danger" Color="#EF4444" />
+    <SolidColorBrush x:Key="Brush.DangerHover" Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#3A1518" />
+
+    <SolidColorBrush x:Key="Brush.Tone.Neutral.Text" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="Brush.Tone.Neutral.Soft" Color="#1E2A40" />
+    <SolidColorBrush x:Key="Brush.Tone.Neutral.Solid" Color="#64748B" />
+    <SolidColorBrush x:Key="Brush.Tone.Primary.Text" Color="#93C5FD" />
+    <SolidColorBrush x:Key="Brush.Tone.Primary.Soft" Color="#1A2B52" />
+    <SolidColorBrush x:Key="Brush.Tone.Primary.Solid" Color="#3B82F6" />
+    <SolidColorBrush x:Key="Brush.Tone.Success.Text" Color="#4ADE80" />
+    <SolidColorBrush x:Key="Brush.Tone.Success.Soft" Color="#0F2E1F" />
+    <SolidColorBrush x:Key="Brush.Tone.Success.Solid" Color="#22C55E" />
+    <SolidColorBrush x:Key="Brush.Tone.Warning.Text" Color="#FBBF24" />
+    <SolidColorBrush x:Key="Brush.Tone.Warning.Soft" Color="#36290D" />
+    <SolidColorBrush x:Key="Brush.Tone.Warning.Solid" Color="#F59E0B" />
+    <SolidColorBrush x:Key="Brush.Tone.Danger.Text" Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.Tone.Danger.Soft" Color="#3A1518" />
+    <SolidColorBrush x:Key="Brush.Tone.Danger.Solid" Color="#EF4444" />
+    <SolidColorBrush x:Key="Brush.Tone.Info.Text" Color="#7DD3FC" />
+    <SolidColorBrush x:Key="Brush.Tone.Info.Soft" Color="#0C2A40" />
+    <SolidColorBrush x:Key="Brush.Tone.Info.Solid" Color="#38BDF8" />
+    <SolidColorBrush x:Key="Brush.Tone.Purple.Text" Color="#C4B5FD" />
+    <SolidColorBrush x:Key="Brush.Tone.Purple.Soft" Color="#271B47" />
+    <SolidColorBrush x:Key="Brush.Tone.Purple.Solid" Color="#8B5CF6" />
+
+    <LinearGradientBrush x:Key="Brush.Brand" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#3B82F6" />
+        <GradientStop Offset="1" Color="#8B5CF6" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Ai" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#8B5CF6" />
+        <GradientStop Offset="0.55" Color="#3B82F6" />
+        <GradientStop Offset="1" Color="#22D3EE" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.PageBackground" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#0B1120" />
+        <GradientStop Offset="0.6" Color="#0D1426" />
+        <GradientStop Offset="1" Color="#120F28" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.BrandSoft" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#13213F" />
+        <GradientStop Offset="1" Color="#1D1638" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Shimmer" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#00FFFFFF" />
+        <GradientStop Offset="0.5" Color="#14FFFFFF" />
+        <GradientStop Offset="1" Color="#00FFFFFF" />
+    </LinearGradientBrush>
+
+    <DropShadowEffect x:Key="Shadow.Sm" BlurRadius="14" Direction="270" Opacity="0.25" ShadowDepth="2" Color="#000000" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Shadow.Md" BlurRadius="26" Direction="270" Opacity="0.35" ShadowDepth="6" Color="#000000" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Shadow.Lg" BlurRadius="44" Direction="270" Opacity="0.5" ShadowDepth="14" Color="#000000" RenderingBias="Performance" />
+</ResourceDictionary>

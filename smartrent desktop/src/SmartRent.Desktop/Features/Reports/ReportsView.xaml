@@ -1,0 +1,226 @@
+<UserControl x:Class="SmartRent.Desktop.Features.Reports.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:b="clr-namespace:SmartRent.Desktop.Behaviors"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:cc="clr-namespace:SmartRent.Desktop.Components.Common"
+             xmlns:forms="clr-namespace:SmartRent.Desktop.Components.Forms"
+             xmlns:local="clr-namespace:SmartRent.Desktop.Features.Reports"
+             x:Name="Root"
+             d:DataContext="{d:DesignInstance Type=local:ReportsViewModel}"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="LegendDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="9" />
+            <Setter Property="Height" Value="9" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ExportButton" TargetType="Button" BasedOn="{StaticResource Button.Ghost.Small}">
+            <Setter Property="c:Ux.Icon" Value="ArrowDownload24" />
+            <Setter Property="Content" Value="Xuất CSV" />
+            <Setter Property="Visibility" Value="{Binding DataContext.CanExport, ElementName=Root, Converter={StaticResource BoolToVis}}" />
+            <Setter Property="IsEnabled" Value="{Binding DataContext.IsExporting, ElementName=Root, Converter={StaticResource InverseBool}}" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1680" Margin="{StaticResource Page.Padding}">
+            <cc:PageHeader Eyebrow="QUẢN LÝ TÀI CHÍNH" Subtitle="{Binding Subtitle}" Title="Báo cáo">
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button Margin="0,0,8,6" Command="{Binding ExportCommand}" CommandParameter="invoices" Style="{StaticResource ExportButton}" Content="Xuất hóa đơn" />
+                    <Button Margin="0,0,0,6" Command="{Binding ExportCommand}" CommandParameter="payments" Style="{StaticResource ExportButton}" Content="Xuất giao dịch thu" />
+                </WrapPanel>
+            </cc:PageHeader>
+
+            <Border Margin="0,0,0,12" Padding="12,10" Style="{StaticResource Card.Flat}">
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Margin="0,4,8,4" VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="Từ kỳ" />
+                    <forms:MonthYearPicker Margin="0,4,12,4" VerticalAlignment="Center" MaxYear="{Binding MaxYear}" Value="{Binding From}" />
+                    <TextBlock Margin="0,4,8,4" VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="đến" />
+                    <forms:MonthYearPicker Margin="0,4,16,4" VerticalAlignment="Center" MaxYear="{Binding MaxYear}" Value="{Binding To}" />
+                    <ComboBox Width="220" Margin="0,4,12,4" DisplayMemberPath="Name" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" />
+                    <ItemsControl Margin="0,4,0,4" VerticalAlignment="Center" Focusable="False" ItemsSource="{Binding Presets}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:RangePreset}">
+                                <Button Margin="0,0,6,0" Command="{Binding DataContext.ApplyPresetCommand, ElementName=Root}" CommandParameter="{Binding}" Content="{Binding Label}" Style="{StaticResource Button.Ghost.Small}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </WrapPanel>
+            </Border>
+
+            <cc:StateView EmptyDescription="Khoảng kỳ đã chọn chưa có dữ liệu." EmptyIcon="DataHistogram24" EmptyTitle="Chưa có dữ liệu" ErrorMessage="{Binding ErrorMessage}" RetryCommand="{Binding ReloadCommand}"
+                          Skeleton="Dashboard" State="{Binding State}">
+                <StackPanel>
+                    <cc:ResponsiveGrid Margin="0,0,0,16" BalanceColumns="True" ColumnSpacing="12" MaxColumns="4" MinColumnWidth="200" RowSpacing="12">
+                        <cc:StatCard Caption="{Binding CollectionRate, Converter={StaticResource Percent}, StringFormat='Đã thu {0}'}" Hint="Σ tổng hóa đơn hợp lệ có kỳ trong khoảng (không gồm hóa đơn hủy, không gồm cọc)."
+                                     Icon="ReceiptMoney24" IsCompact="True" Title="Doanh thu" Tone="Primary" Value="{Binding Data.Revenue, Converter={StaticResource Money}, FallbackValue='—'}" />
+                        <cc:StatCard Hint="Phân bổ hợp lệ vào hóa đơn của các kỳ trong khoảng." Icon="Wallet24" IsCompact="True" Title="Đã thu của các kỳ" Tone="Success"
+                                     Value="{Binding Data.Collected, Converter={StaticResource Money}, FallbackValue='—'}" />
+                        <cc:StatCard Hint="Doanh thu − đã thu của các kỳ trong khoảng." Icon="MoneyDismiss24" IsCompact="True" Title="Còn nợ" Tone="Warning"
+                                     Value="{Binding Data.Outstanding, Converter={StaticResource Money}, FallbackValue='—'}" />
+                        <cc:StatCard Caption="{Binding Data.Expenses, Converter={StaticResource Money}, StringFormat='Chi phí {0}'}" Hint="Doanh thu − chi phí vận hành (không gồm cọc)." Icon="ArrowTrending24"
+                                     IsCompact="True" Title="Kết quả vận hành" Tone="Purple" Value="{Binding Data.OperatingResult, Converter={StaticResource Money}, ConverterParameter=signed, FallbackValue='—'}" />
+                        <cc:StatCard Hint="Bình quân tỷ lệ phòng có người ở theo ngày trong khoảng." Icon="DoorTag24" IsCompact="True" Title="Lấp đầy bình quân" Tone="Info"
+                                     Value="{Binding Data.OccupancyRate, Converter={StaticResource Percent}, FallbackValue='—'}" />
+                        <cc:StatCard Hint="Tỷ lệ hóa đơn đã đến hạn được thanh toán đủ trước/đúng hạn." Icon="CalendarCheckmark24" IsCompact="True" Title="Thanh toán đúng hạn" Tone="Success"
+                                     Value="{Binding Data.OnTimeRate, Converter={StaticResource Percent}, FallbackValue='—'}" />
+                        <cc:StatCard Hint="Khoản giữ hộ tại cuối khoảng — không tính doanh thu." Icon="Savings24" IsCompact="True" Title="Cọc đang giữ" Tone="Neutral"
+                                     Value="{Binding Data.DepositsHeld, Converter={StaticResource Money}, FallbackValue='—'}" />
+                        <cc:StatCard Icon="ArrowUpRight24" IsCompact="True" Title="Chi phí vận hành" Tone="Warning" Value="{Binding Data.Expenses, Converter={StaticResource Money}, FallbackValue='—'}" />
+                    </cc:ResponsiveGrid>
+
+                    <cc:ResponsiveGrid Margin="0,0,0,16" ColumnSpacing="16" MaxColumns="3" MinColumnWidth="360" RowSpacing="16">
+                        <cc:ChartCard cc:ResponsiveGrid.Span="2" Icon="DataHistogram24" Subtitle="Doanh thu &amp; đã thu theo kỳ hóa đơn · chi phí theo ngày chứng từ" Title="Doanh thu – đã thu – chi phí">
+                            <StackPanel>
+                                <lvc:CartesianChart Height="270" LegendPosition="Hidden" Series="{Binding FinanceSeries}" TooltipBackgroundPaint="{Binding TooltipBackground}" TooltipPosition="Top"
+                                                    TooltipTextPaint="{Binding TooltipText}" XAxes="{Binding FinanceXAxes}" YAxes="{Binding FinanceYAxes}" />
+                                <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Center">
+                                    <Ellipse Fill="{DynamicResource Brush.Primary}" Style="{StaticResource LegendDot}" /><TextBlock Margin="0,0,16,0" Style="{StaticResource Text.Caption}" Text="Doanh thu" />
+                                    <Ellipse Fill="{DynamicResource Brush.Warning}" Style="{StaticResource LegendDot}" /><TextBlock Margin="0,0,16,0" Style="{StaticResource Text.Caption}" Text="Chi phí" />
+                                    <Ellipse Fill="{DynamicResource Brush.Success}" Style="{StaticResource LegendDot}" /><TextBlock Style="{StaticResource Text.Caption}" Text="Đã thu của kỳ" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </cc:ChartCard>
+                        <cc:ChartCard Icon="DataTrending24" Subtitle="Lấp đầy &amp; thanh toán đúng hạn theo tháng" Title="Tỷ lệ vận hành">
+                            <StackPanel>
+                                <lvc:CartesianChart Height="270" LegendPosition="Hidden" Series="{Binding RateSeries}" TooltipBackgroundPaint="{Binding TooltipBackground}" TooltipPosition="Top"
+                                                    TooltipTextPaint="{Binding TooltipText}" XAxes="{Binding RateXAxes}" YAxes="{Binding RateYAxes}" />
+                                <WrapPanel Margin="0,8,0,0" HorizontalAlignment="Center">
+                                    <Ellipse Fill="{DynamicResource Brush.Primary}" Style="{StaticResource LegendDot}" /><TextBlock Margin="0,0,16,0" Style="{StaticResource Text.Caption}" Text="Lấp đầy" />
+                                    <Ellipse Fill="{DynamicResource Brush.Secondary}" Style="{StaticResource LegendDot}" /><TextBlock Style="{StaticResource Text.Caption}" Text="Đúng hạn" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </cc:ChartCard>
+                    </cc:ResponsiveGrid>
+
+                    <TabControl SelectedIndex="{Binding SelectedTab}" Style="{StaticResource Tabs.Underline}">
+                        <TabItem Header="Theo tháng">
+                            <StackPanel Margin="0,16,0,0">
+                                <Button Margin="0,0,0,8" HorizontalAlignment="Right" Command="{Binding ExportCommand}" CommandParameter="months" Style="{StaticResource ExportButton}" />
+                                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                                    <DataGrid b:DataGridBehaviors.OpenCommand="{Binding OpenMonthCommand}" ItemsSource="{Binding Data.Months}" Style="{StaticResource DataTable.Compact}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="1*" MinWidth="120" Binding="{Binding Period.Label}" Header="KỲ" />
+                                            <DataGridTemplateColumn Width="1.1*" Header="DOANH THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Text="{Binding Revenue, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="ĐÃ THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Collected, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="THỰC THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding CashIn, Converter={StaticResource Money}}" ToolTip="Tiền nhận trong tháng (mọi kỳ)" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="CHI PHÍ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Expenses, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="KẾT QUẢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Foreground="{Binding OperatingResult, Converter={StaticResource TrendBrush}}" Text="{Binding OperatingResult, Converter={StaticResource Money}, ConverterParameter=signed}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="CÒN NỢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Outstanding, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Width="0.8*" Binding="{Binding OccupancyRate, Converter={StaticResource Percent}}" Header="LẤP ĐẦY" />
+                                            <DataGridTextColumn Width="0.8*" Binding="{Binding OnTimeRate, Converter={StaticResource Percent}}" Header="ĐÚNG HẠN" />
+                                            <DataGridTextColumn Width="0.6*" Binding="{Binding Invoices}" Header="SỐ HĐ" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Theo cơ sở">
+                            <StackPanel Margin="0,16,0,0">
+                                <Button Margin="0,0,0,8" HorizontalAlignment="Right" Command="{Binding ExportCommand}" CommandParameter="properties" Style="{StaticResource ExportButton}" />
+                                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                                    <DataGrid b:DataGridBehaviors.OpenCommand="{Binding OpenPropertyCommand}" ItemsSource="{Binding Data.Properties}" Style="{StaticResource DataTable.Compact}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="1.6*" Binding="{Binding PropertyName}" Header="CƠ SỞ" />
+                                            <DataGridTemplateColumn Width="0.9*" Header="LẤP ĐẦY">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock><Run Text="{Binding Occupied, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Rooms, Mode=OneWay}" /><Run Foreground="{DynamicResource Brush.TextMuted}" Text="{Binding OccupancyRate, Mode=OneWay, Converter={StaticResource Percent}, StringFormat=' · {0}'}" /></TextBlock>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="DOANH THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Text="{Binding Revenue, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="ĐÃ THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Collected, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="CÔNG NỢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Outstanding, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="CHI PHÍ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Expenses, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="KẾT QUẢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Foreground="{Binding OperatingResult, Converter={StaticResource TrendBrush}}" Text="{Binding OperatingResult, Converter={StaticResource Money}, ConverterParameter=signed}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="CỌC ĐANG GIỮ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding DepositsHeld, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Theo phòng">
+                            <StackPanel Margin="0,16,0,0">
+                                <Button Margin="0,0,0,8" HorizontalAlignment="Right" Command="{Binding ExportCommand}" CommandParameter="rooms" Style="{StaticResource ExportButton}" />
+                                <Border Padding="0" Style="{StaticResource Card.Flat}">
+                                    <DataGrid MaxHeight="560" b:DataGridBehaviors.OpenCommand="{Binding OpenRoomCommand}" ItemsSource="{Binding Data.Rooms}" Style="{StaticResource DataTable.Compact}"
+                                              VirtualizingPanel.IsVirtualizing="True" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Width="0.8*" Binding="{Binding RoomCode}" Header="PHÒNG" />
+                                            <DataGridTextColumn Width="1.4*" Binding="{Binding PropertyName}" Header="CƠ SỞ" />
+                                            <DataGridTemplateColumn Width="1.1*" Header="DOANH THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.MoneyStrong}" Text="{Binding Revenue, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1.1*" Header="ĐÃ THU" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Collected, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="CÔNG NỢ" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Outstanding, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Width="1*" Header="ĐIỆN NƯỚC" HeaderStyle="{StaticResource DataTable.ColumnHeader.Right}">
+                                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource Text.Money}" Text="{Binding Utilities, Converter={StaticResource Money}}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Width="0.9*" Binding="{Binding OccupiedDays, StringFormat='{}{0} ngày'}" Header="CÓ NGƯỜI Ở" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Định nghĩa chỉ số">
+                            <Border Margin="0,16,0,0" Style="{StaticResource Card.Flat}">
+                                <ItemsControl Focusable="False" ItemsSource="{Binding Data.Definitions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Margin="0,6,10,0" VerticalAlignment="Top" Fill="{DynamicResource Brush.Primary}" Style="{StaticResource LegendDot}" Width="6" Height="6" />
+                                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </TabItem>
+                    </TabControl>
+                </StackPanel>
+            </cc:StateView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

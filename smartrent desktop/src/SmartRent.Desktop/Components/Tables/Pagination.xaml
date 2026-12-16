@@ -1,0 +1,48 @@
+<UserControl x:Class="SmartRent.Desktop.Components.Tables.Pagination"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:vm="clr-namespace:SmartRent.Desktop.ViewModels"
+             x:Name="Root"
+             Focusable="False">
+    <Grid DataContext="{Binding Paging, ElementName=Root}" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="{Binding RangeText}" />
+
+        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Orientation="Horizontal">
+            <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Style="{StaticResource Text.Secondary}" Text="Số dòng" />
+            <ComboBox Width="76" MinHeight="0" ItemsSource="{x:Static vm:PagingState.PageSizes}" SelectedItem="{Binding PageSize}" ToolTip="Số bản ghi mỗi trang" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+            <Button Width="32" Height="32" c:Ux.Icon="ChevronDoubleLeft20" Command="{Binding FirstCommand}" Style="{StaticResource Button.Icon}" ToolTip="Trang đầu" />
+            <Button Width="32" Height="32" c:Ux.Icon="ChevronLeft24" Command="{Binding PreviousCommand}" Style="{StaticResource Button.Icon}" ToolTip="Trang trước" />
+            <ItemsControl ItemsSource="{Binding Pages}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button x:Name="PageButton" MinWidth="32" Height="32" Margin="2,0" Padding="8,0"
+                                Command="{Binding DataContext.GoToPageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" Content="{Binding}" Style="{StaticResource Button.Ghost.Small}" />
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="0">
+                                <Setter TargetName="PageButton" Property="Content" Value="…" />
+                                <Setter TargetName="PageButton" Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Width="32" Height="32" c:Ux.Icon="ChevronRight24" Command="{Binding NextCommand}" Style="{StaticResource Button.Icon}" ToolTip="Trang sau" />
+            <Button Width="32" Height="32" c:Ux.Icon="ChevronDoubleRight20" Command="{Binding LastCommand}" Style="{StaticResource Button.Icon}" ToolTip="Trang cuối" />
+        </StackPanel>
+    </Grid>
+</UserControl>

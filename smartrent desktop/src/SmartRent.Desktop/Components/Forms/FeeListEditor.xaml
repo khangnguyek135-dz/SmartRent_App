@@ -1,0 +1,51 @@
+<UserControl x:Class="SmartRent.Desktop.Components.Forms.FeeListEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:SmartRent.Desktop.Components"
+             xmlns:f="clr-namespace:SmartRent.Desktop.Components.Forms"
+             x:Name="Root"
+             Focusable="False">
+    <StackPanel>
+        <Grid Margin="0,0,0,6" Visibility="{Binding Fees.Count, ElementName=Root, Converter={StaticResource CountToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1.3*" />
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="1.3*" />
+                <ColumnDefinition Width="40" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Text.Caption}" Text="Tên phí" />
+            <TextBlock Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Text.Caption}" Text="Số tiền (₫)" />
+            <TextBlock Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Text.Caption}" Text="Chu kỳ" />
+            <TextBlock Grid.Column="3" Margin="8,0,0,0" Style="{StaticResource Text.Caption}" Text="Cách tính" />
+        </Grid>
+        <ItemsControl Focusable="False" ItemsSource="{Binding Fees, ElementName=Root}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type f:FeeRow}">
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="1.3*" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="1.3*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox PlaceholderText="Ví dụ: Gửi xe máy" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80"
+                                    IsReadOnly="{Binding IsReadOnly, ElementName=Root}" AutomationProperties.Name="Tên phí" />
+                        <f:CurrencyInput Grid.Column="1" Margin="8,0,0,0" Value="{Binding Amount}" IsReadOnly="{Binding IsReadOnly, ElementName=Root}" AutomationProperties.Name="Số tiền phí" />
+                        <ComboBox Grid.Column="2" Margin="8,0,0,0" DisplayMemberPath="Label" ItemsSource="{x:Static f:EnumOptions.FeeCycles}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Cycle}" IsEnabled="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource InverseBool}}" ToolTip="Một lần: chỉ thu ở hóa đơn đầu tiên của đợt thuê" />
+                        <ComboBox Grid.Column="3" Margin="8,0,0,0" DisplayMemberPath="Label" ItemsSource="{x:Static f:EnumOptions.FeeBases}" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Basis}" IsEnabled="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource InverseBool}}" ToolTip="Theo người: × số người ở · Theo số lượng: × số lượng (ví dụ số xe)" />
+                        <Button Grid.Column="4" Margin="6,0,0,0" c:Ux.Icon="Delete24" Click="OnRemove" Style="{StaticResource Button.Icon}" ToolTip="Xóa dòng phí"
+                                Visibility="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Margin="0,0,0,8" Style="{StaticResource Text.Caption}" Text="Chưa có phí khác." Visibility="{Binding Fees.Count, ElementName=Root, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+        <Button HorizontalAlignment="Left" c:Ux.Icon="Add24" Click="OnAdd" Content="Thêm phí khác" Style="{StaticResource Button.Soft.Small}"
+                Visibility="{Binding IsReadOnly, ElementName=Root, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+    </StackPanel>
+</UserControl>
