@@ -8,10 +8,10 @@
 dotnet build SmartRent.sln
 dotnet run --project src/SmartRent.WinForms
 dotnet test tests/SmartRent.Core.Tests
-dotnet run --project src/SmartRent.WinForms -- --smoke
+dotnet run --project src/SmartRent.WinForms -- --sql-smoke
 ```
 
-Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server Express** tại `.\SQLEXPRESS`, database `SmartRent`, với xác thực Windows. Lần đầu ứng dụng khởi tạo dữ liệu mẫu. Các lần sau app đọc lại dữ liệu đã lưu. Xem [hướng dẫn kết nối](database/README.md) và [truy vấn theo dõi](database/Observe.sql). Cổng thanh toán và AI vẫn mô phỏng.
+Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server Express** tại `.\SQLEXPRESS`, database `SmartRent`, với xác thực Windows. Ứng dụng chỉ sinh dữ liệu mẫu khi tạo bảng trong database trống. Mỗi lần mở màn hình hoặc nhấn F5, service truy vấn SQL Server. Xem [hướng dẫn kết nối](database/README.md) và [truy vấn theo dõi](database/Observe.sql). Cổng thanh toán và AI vẫn mô phỏng.
 
 ## Tổng quan và dữ liệu mẫu
 
@@ -27,13 +27,19 @@ Mở **database** trong Solution Explorer để xem [các lệnh INSERT](databas
 - [Báo cáo](docs/WinForms/dgvBaoCao1366.png) dùng kỳ đầu, kỳ cuối và cơ sở cho cả hai biểu đồ và bảng. Các nút 3, 6, 12 tháng tính đến tháng hiện tại. **Năm nay** lấy tháng 1 đến tháng 12. Rê chuột lên từng tháng để xem số liệu. Ô tìm kiếm chỉ lọc dòng trong bảng và CSV.
 - Trong Designer, xem **FrmBangGia** và hai tab **Sổ thu chi**, **Báo cáo** của **FrmChinh**. Logic bộ lọc nằm trong `FrmChinh.Filters.cs`. Biểu đồ dùng control `ReportChart`.
 
+## Tìm mã nguồn theo nghiệp vụ
+
+Xem [luồng truy vấn, giao dịch và kiểm thử](docs/WinForms/SQL.md). Thư mục trong ba project dùng chung tên nghiệp vụ. Ví dụ, để sửa phòng, mở [form](src/SmartRent.WinForms/Room/FrmPhong.cs), [service](src/SmartRent.Core/Room/RoomService.cs) và [truy vấn](src/SmartRent.SqlServer/Room/RoomQueries.cs).
+
+Các bảng có phân trang hiển thị tối đa 50 dòng mỗi lần. Gõ từ khóa, chọn bộ lọc hoặc bấm tiêu đề cột để truy vấn lại. Nút **CSV** xuất toàn bộ kết quả phù hợp theo từng trang.
+
 ## Sửa giao diện và nối dịch vụ
 
-- Mở `src/SmartRent.WinForms/FrmPhong.cs` bằng View Designer để chỉnh form phòng. Control nằm trong `FrmPhong.Designer.cs`. Mã đọc `txtMaPhong.Text`, `numGiaThue.Value` và gọi `IRoomService` nằm ở `btnLuu_Click` trong `FrmPhong.cs`.
+- Mở `src/SmartRent.WinForms/Room/FrmPhong.cs` bằng View Designer để chỉnh form phòng. Control nằm trong `FrmPhong.Designer.cs`. Mã đọc `txtMaPhong.Text`, `numGiaThue.Value` và gọi `IRoomService` nằm ở `btnLuu_Click` trong `FrmPhong.cs`.
 - `FrmChinh.Designer.cs` khai báo các bảng WinForms riêng như `dgvPhong`, `dgvKhachThue`, `dgvHoaDon` và thanh lệnh dùng chung. `FrmChinh.cs` quản lý menu, quyền và phím tắt. `FrmChinh.Data.cs` tải dữ liệu, `FrmChinh.Grid.cs` hiển thị, lọc và xuất CSV. `FrmChinh.Actions.cs` mở form và gọi dịch vụ theo dòng đã chọn. Mỗi dòng giữ DTO gốc trong `DataGridViewRow.Tag`.
 - Dùng Ctrl+F để tìm, F5 để tải lại, Insert để thêm và F2 để mở thao tác trên dòng. Nhấp đúp vào hóa đơn quá hạn ở trang tổng quan để xem hóa đơn đó nếu có quyền.
 - Các form gọi service trong SmartRent.Core. SmartRent.SqlServer lưu thay đổi qua EF Core. Chế độ kiểm thử --smoke dùng bộ nhớ và --sql-smoke dùng database thử riêng.
-- Bản WinForms có 21 mục quản lý. Các luồng nâng cao của WPF như sơ đồ phòng, ảnh, phụ lục hợp đồng, in và giao diện tối chưa được chuyển đầy đủ. Các tài liệu trong `docs` mô tả bản WPF gốc.
+- Bản WinForms có 21 mục quản lý. Các luồng nâng cao của WPF như sơ đồ phòng, ảnh, phụ lục hợp đồng, in và giao diện tối chưa được chuyển đầy đủ. Các tài liệu WPF cũ được giữ để tham khảo. Tài liệu bản đang chạy nằm trong `docs/WinForms`.
 
 ## Bản WPF tham chiếu
 

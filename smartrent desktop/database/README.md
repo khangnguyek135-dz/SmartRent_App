@@ -18,7 +18,7 @@ Nếu muốn tự nạp mẫu, tạo một database mới, chọn đúng databas
 
 ## Khởi tạo trên máy khác
 
-Cài .NET 10, SQL Server Express và chạy lệnh từ thư mục chứa solution. Lệnh đầu tạo database nếu thiếu, tạo bảng trên database trống và sinh dữ liệu khi chưa có workspace. Không chạy script tạo bảng trên database đã có dữ liệu.
+Cài .NET 10, SQL Server Express và chạy lệnh từ thư mục chứa solution. Lệnh đầu tạo database nếu thiếu, tạo bảng và sinh dữ liệu khi database chưa có bảng. Không chạy script tạo bảng trên database đã có dữ liệu.
 
 ```powershell
 dotnet run --project src/SmartRent.WinForms -- --init-db
@@ -29,8 +29,8 @@ Có thể bỏ qua lệnh đầu vì ứng dụng tự khởi tạo. Chỉ cần
 
 ## Cách lưu và kiểm thử
 
-- `SqlStore` tải dữ liệu từ SQL vào bộ nhớ lúc khởi động. Các service dùng `IDataContext.Write` để lưu thay đổi, số thứ tự và nhật ký trong một giao dịch EF Core. Khi thêm tính năng, không sửa danh sách bên ngoài `Write`. Khi có xung đột phiên, thao tác bị từ chối và dữ liệu được tải lại.
-- Dùng một phiên WinForms để nhập liệu. F5 trong app đọc lại bộ nhớ phiên. Nếu sửa trực tiếp bằng SQL, mở lại ứng dụng để nạp thay đổi. Không thêm ID thủ công vì app quản lý bộ đếm. Chỉ các thao tác đã có xử lý lưu mới ghi dữ liệu.
+- WinForms đăng ký `AddSmartRentSql`. `SqlStore.Initialize` kiểm tra phiên bản workspace và chỉ tạo schema, view, trigger, dữ liệu mẫu khi database trống. Nếu database có bảng nhưng thiếu workspace, hãy kiểm tra kết nối và dữ liệu trước khi mở lại.
+- Mỗi lần gọi service tạo một phạm vi EF Core riêng. Khi nhấn **F5**, giao diện đọc lại dữ liệu từ SQL Server. Khi lưu, EF Core kiểm tra phiên bản và ghi các thay đổi, bộ đếm cùng nhật ký trong một giao dịch. Nếu có xung đột, tải lại và kiểm tra trước khi sửa tiếp. Xem [kiến trúc SQL](../docs/WinForms/SQL.md).
 - Các bảng dùng giờ cục bộ, kiểu `datetime2`. Thời gian tạo dữ liệu mẫu có thể được đặt theo ngày nghiệp vụ lịch sử. Trigger duy trì `updated_at` khi sửa trực tiếp bằng SQL. Thao tác xem, lọc, chọn dòng không cập nhật bản ghi. Đăng nhập có ghi thời gian và nhật ký.
 - Thực thể chính có bảng riêng. Danh sách lồng như dòng hóa đơn, phân bổ phiếu thu, phiên bản hợp đồng lưu JSON. Truy vấn trực tiếp qua `v_invoice_items`, `v_payment_allocations`, `v_contract_versions`. Xem thêm `v_room_list`, `v_invoice_balances`, `v_latest_changes`.
 - `dotnet run --project src/SmartRent.WinForms -- --sql-smoke` tạo một database thử với tên ngẫu nhiên trên SQL Express cục bộ và xóa chính database đó khi kết thúc. Kết quả nằm ở `smoke/result.txt` bên cạnh file thực thi. `--smoke` tiếp tục dùng dữ liệu trong bộ nhớ.

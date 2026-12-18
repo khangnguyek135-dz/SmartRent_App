@@ -319,5 +319,5 @@ public sealed partial class SettingsViewModel : PageViewModel, ITransientPage
     [RelayCommand] private Task OpenWebsiteAsync() => _navigation.NavigateAsync(PageKey.Website);
     [RelayCommand] private Task OpenNotificationsAsync() => _navigation.NavigateAsync(PageKey.Notifications);
 
-    public string SectionLabel(SettingsSection s) => DemoSettingsService.LabelOf(s);
+    public string SectionLabel(SettingsSection s) => SettingsService.LabelOf(s);
 }

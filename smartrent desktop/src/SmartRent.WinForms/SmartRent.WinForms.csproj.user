@@ -1,14 +1,26 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup />
   <ItemGroup>
-    <Compile Update="FrmChinh.Actions.cs">
+    <Compile Update="Dashboard\DashboardChart.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Report\ReportChart.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Shell/FrmChinh.Actions.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="FrmChinh.Data.cs">
+    <Compile Update="Shell/FrmChinh.Data.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="FrmChinh.Grid.cs">
+    <Compile Update="Shell/FrmChinh.Grid.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Shell\FrmChinh.Filters.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Shell\FrmChinh.Paging.cs">
       <SubType>Form</SubType>
     </Compile>
   </ItemGroup>

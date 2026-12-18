@@ -10,7 +10,7 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// Đăng ký toàn bộ tầng dữ liệu demo: Mock Data Store dùng chung + repository in-memory + service demo.
-    /// Khi tích hợp backend: thay các dòng đăng ký I*Service bằng implementation gọi REST API.
+    /// Chỉ dùng cho WPF, kiểm thử bộ nhớ và dữ liệu khởi tạo.
     /// </summary>
     public static IServiceCollection AddSmartRentDemo(this IServiceCollection services)
     {
@@ -18,41 +18,46 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DemoDataStore>();
         services.AddSingleton<DemoSeeder>();
         services.AddSingleton<IDataContext, InMemoryDataContext>();
-        services.AddSingleton<DemoUserContext>();
-        services.AddSingleton<IUserContext>(sp => sp.GetRequiredService<DemoUserContext>());
+        services.AddSingleton<UserSession>();
+        services.AddSingleton<IUserContext>(sp => sp.GetRequiredService<UserSession>());
 
-        services.AddSingleton<IAuthService, DemoAuthService>();
-        services.AddSingleton<ILookupService, DemoLookupService>();
-        services.AddSingleton<IDashboardService, DemoDashboardService>();
-        services.AddSingleton<IAuditService, DemoAuditService>();
-        services.AddSingleton<INotificationService, DemoNotificationService>();
-        services.AddSingleton<ISearchService, DemoSearchService>();
-        services.AddSingleton<IBadgeService, DemoBadgeService>();
+        return services.AddBusinessServices();
+    }
+
+    public static IServiceCollection AddBusinessServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IAuthService, AuthService>();
+        services.AddSingleton<ILookupService, LookupService>();
+        services.AddSingleton<IDashboardService, DashboardService>();
+        services.AddSingleton<IAuditService, AuditService>();
+        services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<ISearchService, SearchService>();
+        services.AddSingleton<IBadgeService, BadgeService>();
 
         // Phase 2 — Property Management
-        services.AddSingleton<IPropertyService, DemoPropertyService>();
-        services.AddSingleton<IRoomService, DemoRoomService>();
-        services.AddSingleton<ITenantService, DemoTenantService>();
+        services.AddSingleton<IPropertyService, PropertyService>();
+        services.AddSingleton<IRoomService, RoomService>();
+        services.AddSingleton<ITenantService, TenantService>();
 
         // Phase 3 — Rental Management
-        services.AddSingleton<IContractService, DemoContractService>();
-        services.AddSingleton<IOccupancyService, DemoOccupancyService>();
+        services.AddSingleton<IContractService, ContractService>();
+        services.AddSingleton<IOccupancyService, OccupancyService>();
 
         // Phase 4 — Financial Management
-        services.AddSingleton<IUtilityService, DemoUtilityService>();
-        services.AddSingleton<IBillingService, DemoBillingService>();
-        services.AddSingleton<IInvoiceService, DemoInvoiceService>();
-        services.AddSingleton<IPaymentService, DemoPaymentService>();
-        services.AddSingleton<IDepositService, DemoDepositService>();
-        services.AddSingleton<IFinanceService, DemoFinanceService>();
-        services.AddSingleton<IReportService, DemoReportService>();
+        services.AddSingleton<IUtilityService, UtilityService>();
+        services.AddSingleton<IBillingService, BillingService>();
+        services.AddSingleton<IInvoiceService, InvoiceService>();
+        services.AddSingleton<IPaymentService, PaymentService>();
+        services.AddSingleton<IDepositService, DepositService>();
+        services.AddSingleton<IFinanceService, FinanceService>();
+        services.AddSingleton<IReportService, ReportService>();
 
         // Phase 5 — Operations & System
-        services.AddSingleton<ITicketService, DemoTicketService>();
-        services.AddSingleton<IAssetService, DemoAssetService>();
-        services.AddSingleton<IUserAdminService, DemoUserAdminService>();
-        services.AddSingleton<ISettingsService, DemoSettingsService>();
-        services.AddSingleton<IWebsiteIntegrationService, DemoWebsiteIntegrationService>();
+        services.AddSingleton<ITicketService, TicketService>();
+        services.AddSingleton<IAssetService, AssetService>();
+        services.AddSingleton<IUserAdminService, UserAdminService>();
+        services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IWebsiteIntegrationService, WebsiteIntegrationService>();
 
         // Phase 6 — AI (mô phỏng, không gọi mô hình thật)
         services.AddSingleton<IAiAssistantService, MockAiAssistantService>();

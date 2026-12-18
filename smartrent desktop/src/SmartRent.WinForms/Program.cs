@@ -11,19 +11,18 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("vi-VN");
-        using var services = new ServiceCollection().AddSmartRentDemo().BuildServiceProvider();
         var testMode = args.Contains("--sql-smoke");
         using var test = testMode ? new SqlSmoke() : null;
         var connection = test?.Connection ?? Environment.GetEnvironmentVariable("SMARTRENT_SQLSERVER") ?? SqlStore.DefaultConnection;
-        using var sql = new SqlStore(connection, services.GetRequiredService<DemoDataStore>(),
-            services.GetRequiredService<DemoUserContext>());
+        var memoryTest = args.Contains("--smoke") && !testMode;
+        var registry = new ServiceCollection();
+        using var services = (memoryTest ? registry.AddSmartRentDemo() : registry.AddSmartRentSql(connection)).BuildServiceProvider();
+        var sql = new SqlStore(connection);
         var setup = args.Contains("--init-db");
         try
         {
-            test?.Initialize();
-            var seeder = services.GetRequiredService<DemoSeeder>();
-            if (!testMode && args.Contains("--smoke")) seeder.Seed();
-            else sql.Initialize(seeder);
+            if (memoryTest) services.GetRequiredService<DemoSeeder>().Seed();
+            else sql.Initialize();
             if (setup)
             {
                 File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "schema.sql"), sql.SchemaScript());
