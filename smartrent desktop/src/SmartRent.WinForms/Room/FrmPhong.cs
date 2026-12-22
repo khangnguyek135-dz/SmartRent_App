@@ -107,4 +107,9 @@ public partial class FrmPhong : Form
     {
         if (chkCocTheoGiaThue.Checked) numTienCoc.Value = numGiaThue.Value;
     }
+
+    private void cboTrangThai_SelectedIndexChanged(object sender, EventArgs e)
+    {
+
+    }
 }

@@ -47,4 +47,14 @@ public partial class FrmTraPhong : Form
     {
         DialogResult = DialogResult.Cancel;
     }
+
+    private void lblDien_Click(object sender, EventArgs e)
+    {
+
+    }
+
+    private void lblGhiChu_Click(object sender, EventArgs e)
+    {
+
+    }
 }

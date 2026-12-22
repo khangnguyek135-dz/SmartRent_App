@@ -50,143 +50,234 @@ partial class FrmKhachThue
         btnHuy = new AntdUI.Button();
         btnLuu = new AntdUI.Button();
         SuspendLayout();
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.White;
-        ForeColor = Color.FromArgb(30, 50, 78);
-        Font = new Font("Segoe UI", 10F);
-        ClientSize = new Size(706, 460);
-        lblHoTen.Name = "lblHoTen";
+        // 
+        // lblHoTen
+        // 
         lblHoTen.Location = new Point(24, 12);
+        lblHoTen.Name = "lblHoTen";
         lblHoTen.Size = new Size(322, 23);
+        lblHoTen.TabIndex = 0;
         lblHoTen.Text = "Họ và tên";
         lblHoTen.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblHoTen);
-        txtHoTen.Name = "txtHoTen";
+        // 
+        // txtHoTen
+        // 
         txtHoTen.Location = new Point(20, 34);
-        txtHoTen.Size = new Size(327, 44);
+        txtHoTen.Name = "txtHoTen";
         txtHoTen.Radius = 5;
-        Controls.Add(txtHoTen);
-        lblDienThoai.Name = "lblDienThoai";
+        txtHoTen.Size = new Size(327, 44);
+        txtHoTen.TabIndex = 1;
+        // 
+        // lblDienThoai
+        // 
         lblDienThoai.Location = new Point(361, 12);
+        lblDienThoai.Name = "lblDienThoai";
         lblDienThoai.Size = new Size(322, 23);
+        lblDienThoai.TabIndex = 2;
         lblDienThoai.Text = "Số điện thoại";
         lblDienThoai.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblDienThoai);
-        txtDienThoai.Name = "txtDienThoai";
+        // 
+        // txtDienThoai
+        // 
         txtDienThoai.Location = new Point(357, 34);
-        txtDienThoai.Size = new Size(327, 44);
+        txtDienThoai.Name = "txtDienThoai";
         txtDienThoai.Radius = 5;
-        Controls.Add(txtDienThoai);
-        lblEmail.Name = "lblEmail";
+        txtDienThoai.Size = new Size(327, 44);
+        txtDienThoai.TabIndex = 3;
+        // 
+        // lblEmail
+        // 
         lblEmail.Location = new Point(24, 84);
+        lblEmail.Name = "lblEmail";
         lblEmail.Size = new Size(322, 23);
+        lblEmail.TabIndex = 4;
         lblEmail.Text = "Email";
         lblEmail.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblEmail);
-        txtEmail.Name = "txtEmail";
+        // 
+        // txtEmail
+        // 
         txtEmail.Location = new Point(20, 106);
-        txtEmail.Size = new Size(327, 44);
+        txtEmail.Name = "txtEmail";
         txtEmail.Radius = 5;
-        Controls.Add(txtEmail);
-        lblGioiTinh.Name = "lblGioiTinh";
+        txtEmail.Size = new Size(327, 44);
+        txtEmail.TabIndex = 5;
+        // 
+        // lblGioiTinh
+        // 
         lblGioiTinh.Location = new Point(361, 84);
+        lblGioiTinh.Name = "lblGioiTinh";
         lblGioiTinh.Size = new Size(322, 23);
+        lblGioiTinh.TabIndex = 6;
         lblGioiTinh.Text = "Giới tính";
         lblGioiTinh.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblGioiTinh);
-        cboGioiTinh.Name = "cboGioiTinh";
-        cboGioiTinh.Location = new Point(362, 114);
-        cboGioiTinh.Size = new Size(317, 29);
+        // 
+        // cboGioiTinh
+        // 
         cboGioiTinh.DropDownStyle = ComboBoxStyle.DropDownList;
-        Controls.Add(cboGioiTinh);
-        lblGiayTo.Name = "lblGiayTo";
+        cboGioiTinh.Location = new Point(362, 114);
+        cboGioiTinh.Name = "cboGioiTinh";
+        cboGioiTinh.Size = new Size(317, 45);
+        cboGioiTinh.TabIndex = 7;
+        // 
+        // lblGiayTo
+        // 
         lblGiayTo.Location = new Point(24, 156);
+        lblGiayTo.Name = "lblGiayTo";
         lblGiayTo.Size = new Size(322, 23);
+        lblGiayTo.TabIndex = 8;
         lblGiayTo.Text = "Loại giấy tờ";
         lblGiayTo.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblGiayTo);
-        cboGiayTo.Name = "cboGiayTo";
-        cboGiayTo.Location = new Point(25, 186);
-        cboGiayTo.Size = new Size(317, 29);
+        // 
+        // cboGiayTo
+        // 
         cboGiayTo.DropDownStyle = ComboBoxStyle.DropDownList;
-        Controls.Add(cboGiayTo);
-        lblSoGiayTo.Name = "lblSoGiayTo";
+        cboGiayTo.Location = new Point(25, 186);
+        cboGiayTo.Name = "cboGiayTo";
+        cboGiayTo.Size = new Size(317, 45);
+        cboGiayTo.TabIndex = 9;
+        // 
+        // lblSoGiayTo
+        // 
         lblSoGiayTo.Location = new Point(361, 156);
+        lblSoGiayTo.Name = "lblSoGiayTo";
         lblSoGiayTo.Size = new Size(322, 23);
+        lblSoGiayTo.TabIndex = 10;
         lblSoGiayTo.Text = "Số giấy tờ";
         lblSoGiayTo.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblSoGiayTo);
-        txtSoGiayTo.Name = "txtSoGiayTo";
+        // 
+        // txtSoGiayTo
+        // 
         txtSoGiayTo.Location = new Point(357, 178);
-        txtSoGiayTo.Size = new Size(327, 44);
+        txtSoGiayTo.Name = "txtSoGiayTo";
         txtSoGiayTo.Radius = 5;
-        Controls.Add(txtSoGiayTo);
-        lblDiaChi.Name = "lblDiaChi";
+        txtSoGiayTo.Size = new Size(327, 44);
+        txtSoGiayTo.TabIndex = 11;
+        // 
+        // lblDiaChi
+        // 
         lblDiaChi.Location = new Point(24, 228);
+        lblDiaChi.Name = "lblDiaChi";
         lblDiaChi.Size = new Size(322, 23);
+        lblDiaChi.TabIndex = 12;
         lblDiaChi.Text = "Địa chỉ thường trú";
         lblDiaChi.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblDiaChi);
-        txtDiaChi.Name = "txtDiaChi";
+        // 
+        // txtDiaChi
+        // 
         txtDiaChi.Location = new Point(20, 250);
-        txtDiaChi.Size = new Size(327, 44);
+        txtDiaChi.Name = "txtDiaChi";
         txtDiaChi.Radius = 5;
-        Controls.Add(txtDiaChi);
-        lblNgheNghiep.Name = "lblNgheNghiep";
+        txtDiaChi.Size = new Size(327, 44);
+        txtDiaChi.TabIndex = 13;
+        // 
+        // lblNgheNghiep
+        // 
         lblNgheNghiep.Location = new Point(361, 228);
+        lblNgheNghiep.Name = "lblNgheNghiep";
         lblNgheNghiep.Size = new Size(322, 23);
+        lblNgheNghiep.TabIndex = 14;
         lblNgheNghiep.Text = "Nghề nghiệp";
         lblNgheNghiep.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblNgheNghiep);
-        txtNgheNghiep.Name = "txtNgheNghiep";
+        // 
+        // txtNgheNghiep
+        // 
         txtNgheNghiep.Location = new Point(357, 250);
-        txtNgheNghiep.Size = new Size(327, 44);
+        txtNgheNghiep.Name = "txtNgheNghiep";
         txtNgheNghiep.Radius = 5;
-        Controls.Add(txtNgheNghiep);
-        lblLienHe.Name = "lblLienHe";
+        txtNgheNghiep.Size = new Size(327, 44);
+        txtNgheNghiep.TabIndex = 15;
+        // 
+        // lblLienHe
+        // 
         lblLienHe.Location = new Point(24, 300);
+        lblLienHe.Name = "lblLienHe";
         lblLienHe.Size = new Size(322, 23);
+        lblLienHe.TabIndex = 16;
         lblLienHe.Text = "Người liên hệ khẩn cấp";
         lblLienHe.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblLienHe);
-        txtLienHe.Name = "txtLienHe";
+        // 
+        // txtLienHe
+        // 
         txtLienHe.Location = new Point(20, 322);
-        txtLienHe.Size = new Size(327, 44);
+        txtLienHe.Name = "txtLienHe";
         txtLienHe.Radius = 5;
-        Controls.Add(txtLienHe);
-        lblSDTLienHe.Name = "lblSDTLienHe";
+        txtLienHe.Size = new Size(327, 44);
+        txtLienHe.TabIndex = 17;
+        // 
+        // lblSDTLienHe
+        // 
         lblSDTLienHe.Location = new Point(361, 300);
+        lblSDTLienHe.Name = "lblSDTLienHe";
         lblSDTLienHe.Size = new Size(322, 23);
+        lblSDTLienHe.TabIndex = 18;
         lblSDTLienHe.Text = "Điện thoại liên hệ";
         lblSDTLienHe.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.Add(lblSDTLienHe);
-        txtSDTLienHe.Name = "txtSDTLienHe";
+        // 
+        // txtSDTLienHe
+        // 
         txtSDTLienHe.Location = new Point(357, 322);
-        txtSDTLienHe.Size = new Size(327, 44);
+        txtSDTLienHe.Name = "txtSDTLienHe";
         txtSDTLienHe.Radius = 5;
-        Controls.Add(txtSDTLienHe);
-        btnHuy.Name = "btnHuy";
+        txtSDTLienHe.Size = new Size(327, 44);
+        txtSDTLienHe.TabIndex = 19;
+        // 
+        // btnHuy
+        // 
         btnHuy.Location = new Point(456, 395);
-        btnHuy.Size = new Size(110, 44);
-        btnHuy.Text = "Hủy";
+        btnHuy.Name = "btnHuy";
         btnHuy.Radius = 5;
+        btnHuy.Size = new Size(110, 44);
+        btnHuy.TabIndex = 20;
+        btnHuy.Text = "Hủy";
         btnHuy.Click += btnHuy_Click;
-        Controls.Add(btnHuy);
-        btnLuu.Name = "btnLuu";
-        btnLuu.Location = new Point(569, 395);
-        btnLuu.Size = new Size(117, 44);
-        btnLuu.Text = "Lưu";
-        btnLuu.Radius = 5;
-        btnLuu.Type = AntdUI.TTypeMini.Primary;
+        // 
+        // btnLuu
+        // 
         btnLuu.IconSvg = "SaveOutlined";
+        btnLuu.Location = new Point(569, 395);
+        btnLuu.Name = "btnLuu";
+        btnLuu.Radius = 5;
+        btnLuu.Size = new Size(117, 44);
+        btnLuu.TabIndex = 21;
+        btnLuu.Text = "Lưu";
+        btnLuu.Type = AntdUI.TTypeMini.Primary;
         btnLuu.Click += btnLuu_Click;
+        // 
+        // FrmKhachThue
+        // 
+        AutoScaleDimensions = new SizeF(192F, 192F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.White;
+        ClientSize = new Size(706, 460);
+        Controls.Add(lblHoTen);
+        Controls.Add(txtHoTen);
+        Controls.Add(lblDienThoai);
+        Controls.Add(txtDienThoai);
+        Controls.Add(lblEmail);
+        Controls.Add(txtEmail);
+        Controls.Add(lblGioiTinh);
+        Controls.Add(cboGioiTinh);
+        Controls.Add(lblGiayTo);
+        Controls.Add(cboGiayTo);
+        Controls.Add(lblSoGiayTo);
+        Controls.Add(txtSoGiayTo);
+        Controls.Add(lblDiaChi);
+        Controls.Add(txtDiaChi);
+        Controls.Add(lblNgheNghiep);
+        Controls.Add(txtNgheNghiep);
+        Controls.Add(lblLienHe);
+        Controls.Add(txtLienHe);
+        Controls.Add(lblSDTLienHe);
+        Controls.Add(txtSDTLienHe);
+        Controls.Add(btnHuy);
         Controls.Add(btnLuu);
-        Name = "FrmKhachThue";
-        Text = "Khách thuê";
-        StartPosition = FormStartPosition.CenterScreen;
+        Font = new Font("Segoe UI", 10F);
+        ForeColor = Color.FromArgb(30, 50, 78);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
+        Name = "FrmKhachThue";
+        StartPosition = FormStartPosition.CenterScreen;
+        Text = "Khách thuê";
         ResumeLayout(false);
     }
 }

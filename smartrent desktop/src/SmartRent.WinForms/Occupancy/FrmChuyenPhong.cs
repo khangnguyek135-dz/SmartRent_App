@@ -65,4 +65,14 @@ public partial class FrmChuyenPhong : Form
     {
         DialogResult = DialogResult.Cancel;
     }
+
+    private void numDienMoi_ValueChanged(object sender, EventArgs e)
+    {
+
+    }
+
+    private void FrmChuyenPhong_Load(object sender, EventArgs e)
+    {
+
+    }
 }

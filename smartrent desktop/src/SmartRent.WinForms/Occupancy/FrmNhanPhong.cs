@@ -73,4 +73,9 @@ public partial class FrmNhanPhong : Form
     {
         DialogResult = DialogResult.Cancel;
     }
+
+    private void FrmNhanPhong_Load(object sender, EventArgs e)
+    {
+
+    }
 }

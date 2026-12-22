@@ -37,6 +37,7 @@ public partial class FrmBangGia : Form
         cboBangGia.Choices(list, detail.CurrentTariff?.Id);
         AllowEditing(canEdit);
         btnLuu.Visible = dtpHieuLuc.Visible = lblHieuLuc.Visible = canEdit;
+        btnXoa.Visible = canEdit;
         numNgayLap.Enabled = canEdit;
     }
 
@@ -124,5 +125,43 @@ public partial class FrmBangGia : Form
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); }
         finally { btnLuu.Enabled = true; }
+    }
+
+    private async void btnXoa_Click(object? sender, EventArgs e)
+    {
+        if (service == null) return;
+
+        var selected = cboBangGia.Key();
+        var tariff = selected is int id ?
+            (await service.GetDetailAsync(propertyId))?.Tariffs.FirstOrDefault(t => t.Id == id) : null;
+        if (tariff == null || tariff.EffectiveFrom <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            MessageBox.Show(this, "Chỉ có thể xóa bảng giá đã lên lịch, có ngày hiệu lực sau hôm nay.", Text);
+            return;
+        }
+
+        if (MessageBox.Show(this,
+            $"Xóa bảng giá có hiệu lực từ {tariff.EffectiveFrom:dd/MM/yyyy}?",
+            "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+
+        btnXoa.Enabled = false;
+        try
+        {
+            var result = await service.CancelTariffAsync(tariff.Id, "Xóa bảng giá đã lên lịch");
+            if (result.Success) DialogResult = DialogResult.OK;
+            else MessageBox.Show(this, result.ErrorSummary, Text);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); }
+        finally { btnXoa.Enabled = true; }
+    }
+
+    private void numNgayLap_ValueChanged(object sender, EventArgs e)
+    {
+
+    }
+
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+
     }
 }

@@ -25,6 +25,7 @@ partial class FrmBangGia
     private NumericUpDown numNgayLap;
     private AntdUI.Button btnDong;
     private AntdUI.Button btnLuu;
+    private AntdUI.Button btnXoa;
     private void InitializeComponent()
     {
         lblTen = new Label();
@@ -47,167 +48,301 @@ partial class FrmBangGia
         lblHieuLuc = new Label();
         dtpHieuLuc = new DateTimePicker();
         lblNgayLap = new Label();
-        numNgayLap = new NumericUpDown();
         btnDong = new AntdUI.Button();
         btnLuu = new AntdUI.Button();
+        btnXoa = new AntdUI.Button();
+        numNgayLap = new NumericUpDown();
+        label1 = new Label();
+        ((System.ComponentModel.ISupportInitialize)numDien).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numNuoc).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numDichVu).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numInternet).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numRac).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numQuanLy).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)numNgayLap).BeginInit();
         SuspendLayout();
-        lblTen.Name = "lblTen";
-        lblTen.Location = new Point(22, 14);
-        lblTen.Size = new Size(620, 30);
-        lblTen.Text = "Bảng giá cơ sở";
+        // 
+        // lblTen
+        // 
         lblTen.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
         lblTen.ForeColor = Color.FromArgb(31, 65, 111);
-        Controls.Add(lblTen);
+        lblTen.Location = new Point(21, 22);
+        lblTen.Name = "lblTen";
+        lblTen.Size = new Size(620, 50);
+        lblTen.TabIndex = 0;
+        lblTen.Text = "Bảng giá cơ sở";
+        // 
+        // lblMoTa
+        // 
+        lblMoTa.Location = new Point(26, 72);
         lblMoTa.Name = "lblMoTa";
-        lblMoTa.Location = new Point(22, 49);
-        lblMoTa.Size = new Size(620, 48);
+        lblMoTa.Size = new Size(707, 48);
+        lblMoTa.TabIndex = 1;
         lblMoTa.Text = "Áp dụng cho các phòng dùng giá theo cơ sở";
-        Controls.Add(lblMoTa);
-        cboBangGia.Name = "cboBangGia";
-        cboBangGia.Location = new Point(24, 104);
-        cboBangGia.Size = new Size(612, 29);
+        // 
+        // cboBangGia
+        // 
         cboBangGia.DropDownStyle = ComboBoxStyle.DropDownList;
-        Controls.Add(cboBangGia);
+        cboBangGia.Location = new Point(30, 208);
+        cboBangGia.Name = "cboBangGia";
+        cboBangGia.Size = new Size(703, 45);
+        cboBangGia.TabIndex = 2;
+        // 
+        // chkKeThua
+        // 
+        chkKeThua.Location = new Point(31, 140);
         chkKeThua.Name = "chkKeThua";
-        chkKeThua.Location = new Point(24, 100);
-        chkKeThua.Size = new Size(610, 31);
+        chkKeThua.Size = new Size(612, 53);
+        chkKeThua.TabIndex = 3;
         chkKeThua.Text = "Tự động dùng bảng giá của cơ sở";
-        chkKeThua.Visible = false;
-        Controls.Add(chkKeThua);
+        // 
+        // lblDien
+        // 
+        lblDien.Location = new Point(30, 300);
         lblDien.Name = "lblDien";
-        lblDien.Location = new Point(24, 148);
-        lblDien.Size = new Size(190, 23);
+        lblDien.Size = new Size(190, 44);
+        lblDien.TabIndex = 4;
         lblDien.Text = "Điện / kWh (₫)";
-        Controls.Add(lblDien);
+        // 
+        // numDien
+        // 
+        numDien.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numDien.Location = new Point(30, 347);
+        numDien.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numDien.Name = "numDien";
-        numDien.Location = new Point(24, 173);
-        numDien.Size = new Size(190, 28);
-        numDien.Maximum = 1000000000000M;
+        numDien.Size = new Size(192, 43);
+        numDien.TabIndex = 5;
         numDien.ThousandsSeparator = true;
-        numDien.Increment = 1000M;
-        Controls.Add(numDien);
+        // 
+        // lblNuoc
+        // 
+        lblNuoc.Location = new Point(290, 300);
         lblNuoc.Name = "lblNuoc";
-        lblNuoc.Location = new Point(234, 148);
-        lblNuoc.Size = new Size(190, 23);
+        lblNuoc.Size = new Size(190, 44);
+        lblNuoc.TabIndex = 6;
         lblNuoc.Text = "Nước / m³ (₫)";
-        Controls.Add(lblNuoc);
+        // 
+        // numNuoc
+        // 
+        numNuoc.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numNuoc.Location = new Point(291, 347);
+        numNuoc.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numNuoc.Name = "numNuoc";
-        numNuoc.Location = new Point(234, 173);
-        numNuoc.Size = new Size(190, 28);
-        numNuoc.Maximum = 1000000000000M;
+        numNuoc.Size = new Size(190, 43);
+        numNuoc.TabIndex = 7;
         numNuoc.ThousandsSeparator = true;
-        numNuoc.Increment = 1000M;
-        Controls.Add(numNuoc);
+        // 
+        // lblDichVu
+        // 
+        lblDichVu.Location = new Point(543, 300);
         lblDichVu.Name = "lblDichVu";
-        lblDichVu.Location = new Point(444, 148);
-        lblDichVu.Size = new Size(190, 23);
+        lblDichVu.Size = new Size(190, 44);
+        lblDichVu.TabIndex = 8;
         lblDichVu.Text = "Dịch vụ (₫)";
-        Controls.Add(lblDichVu);
+        // 
+        // numDichVu
+        // 
+        numDichVu.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numDichVu.Location = new Point(544, 347);
+        numDichVu.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numDichVu.Name = "numDichVu";
-        numDichVu.Location = new Point(444, 173);
-        numDichVu.Size = new Size(190, 28);
-        numDichVu.Maximum = 1000000000000M;
+        numDichVu.Size = new Size(190, 43);
+        numDichVu.TabIndex = 9;
         numDichVu.ThousandsSeparator = true;
-        numDichVu.Increment = 1000M;
-        Controls.Add(numDichVu);
+        // 
+        // lblInternet
+        // 
+        lblInternet.Location = new Point(32, 435);
         lblInternet.Name = "lblInternet";
-        lblInternet.Location = new Point(24, 216);
-        lblInternet.Size = new Size(190, 23);
+        lblInternet.Size = new Size(190, 37);
+        lblInternet.TabIndex = 10;
         lblInternet.Text = "Internet (₫)";
-        Controls.Add(lblInternet);
+        // 
+        // numInternet
+        // 
+        numInternet.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numInternet.Location = new Point(32, 481);
+        numInternet.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numInternet.Name = "numInternet";
-        numInternet.Location = new Point(24, 241);
-        numInternet.Size = new Size(190, 28);
-        numInternet.Maximum = 1000000000000M;
+        numInternet.Size = new Size(190, 43);
+        numInternet.TabIndex = 11;
         numInternet.ThousandsSeparator = true;
-        numInternet.Increment = 1000M;
-        Controls.Add(numInternet);
+        // 
+        // lblRac
+        // 
+        lblRac.Location = new Point(291, 435);
         lblRac.Name = "lblRac";
-        lblRac.Location = new Point(234, 216);
-        lblRac.Size = new Size(190, 23);
+        lblRac.Size = new Size(190, 37);
+        lblRac.TabIndex = 12;
         lblRac.Text = "Rác (₫)";
-        Controls.Add(lblRac);
+        // 
+        // numRac
+        // 
+        numRac.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numRac.Location = new Point(291, 481);
+        numRac.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numRac.Name = "numRac";
-        numRac.Location = new Point(234, 241);
-        numRac.Size = new Size(190, 28);
-        numRac.Maximum = 1000000000000M;
+        numRac.Size = new Size(190, 43);
+        numRac.TabIndex = 13;
         numRac.ThousandsSeparator = true;
-        numRac.Increment = 1000M;
-        Controls.Add(numRac);
+        // 
+        // lblQuanLy
+        // 
+        lblQuanLy.Location = new Point(544, 435);
         lblQuanLy.Name = "lblQuanLy";
-        lblQuanLy.Location = new Point(444, 216);
-        lblQuanLy.Size = new Size(190, 23);
+        lblQuanLy.Size = new Size(190, 37);
+        lblQuanLy.TabIndex = 14;
         lblQuanLy.Text = "Quản lý (₫)";
-        Controls.Add(lblQuanLy);
+        // 
+        // numQuanLy
+        // 
+        numQuanLy.Increment = new decimal(new int[] { 1000, 0, 0, 0 });
+        numQuanLy.Location = new Point(544, 481);
+        numQuanLy.Maximum = new decimal(new int[] { -727379968, 232, 0, 0 });
         numQuanLy.Name = "numQuanLy";
-        numQuanLy.Location = new Point(444, 241);
-        numQuanLy.Size = new Size(190, 28);
-        numQuanLy.Maximum = 1000000000000M;
+        numQuanLy.Size = new Size(190, 43);
+        numQuanLy.TabIndex = 15;
         numQuanLy.ThousandsSeparator = true;
-        numQuanLy.Increment = 1000M;
-        Controls.Add(numQuanLy);
-        txtPhiKhac.Name = "txtPhiKhac";
-        txtPhiKhac.Location = new Point(24, 287);
-        txtPhiKhac.Size = new Size(610, 51);
-        txtPhiKhac.Multiline = true;
-        txtPhiKhac.ReadOnly = true;
-        txtPhiKhac.ScrollBars = ScrollBars.Vertical;
+        // 
+        // txtPhiKhac
+        // 
         txtPhiKhac.BackColor = Color.AliceBlue;
         txtPhiKhac.BorderStyle = BorderStyle.None;
-        Controls.Add(txtPhiKhac);
+        txtPhiKhac.Location = new Point(30, 612);
+        txtPhiKhac.Multiline = true;
+        txtPhiKhac.Name = "txtPhiKhac";
+        txtPhiKhac.ReadOnly = true;
+        txtPhiKhac.ScrollBars = ScrollBars.Vertical;
+        txtPhiKhac.Size = new Size(705, 99);
+        txtPhiKhac.TabIndex = 16;
+        // 
+        // lblHieuLuc
+        // 
+        lblHieuLuc.Location = new Point(30, 742);
         lblHieuLuc.Name = "lblHieuLuc";
-        lblHieuLuc.Location = new Point(24, 355);
-        lblHieuLuc.Size = new Size(250, 24);
+        lblHieuLuc.Size = new Size(250, 50);
+        lblHieuLuc.TabIndex = 17;
         lblHieuLuc.Text = "Giá mới có hiệu lực từ";
-        Controls.Add(lblHieuLuc);
-        dtpHieuLuc.Name = "dtpHieuLuc";
-        dtpHieuLuc.Location = new Point(24, 381);
-        dtpHieuLuc.Size = new Size(190, 28);
-        dtpHieuLuc.Format = DateTimePickerFormat.Custom;
+        // 
+        // dtpHieuLuc
+        // 
         dtpHieuLuc.CustomFormat = "dd/MM/yyyy";
-        Controls.Add(dtpHieuLuc);
+        dtpHieuLuc.Format = DateTimePickerFormat.Custom;
+        dtpHieuLuc.Location = new Point(29, 792);
+        dtpHieuLuc.Name = "dtpHieuLuc";
+        dtpHieuLuc.Size = new Size(190, 43);
+        dtpHieuLuc.TabIndex = 18;
+        // 
+        // lblNgayLap
+        // 
+        lblNgayLap.Location = new Point(435, 742);
         lblNgayLap.Name = "lblNgayLap";
-        lblNgayLap.Location = new Point(234, 355);
-        lblNgayLap.Size = new Size(320, 24);
+        lblNgayLap.Size = new Size(300, 50);
+        lblNgayLap.TabIndex = 19;
         lblNgayLap.Text = "Ngày lập hóa đơn hàng tháng (1–28)";
-        Controls.Add(lblNgayLap);
-        numNgayLap.Name = "numNgayLap";
-        numNgayLap.Location = new Point(234, 381);
-        numNgayLap.Size = new Size(190, 28);
-        numNgayLap.Maximum = 28M;
-        numNgayLap.Minimum = 1M;
-        Controls.Add(numNgayLap);
-        btnDong.Name = "btnDong";
-        btnDong.Location = new Point(307, 443);
-        btnDong.Size = new Size(115, 44);
-        btnDong.Text = "Đóng";
-        btnDong.Radius = 5;
-        btnDong.Margin = new Padding(0);
+        // 
+        // btnDong
+        // 
         btnDong.DialogResult = DialogResult.Cancel;
-        Controls.Add(btnDong);
-        btnLuu.Name = "btnLuu";
-        btnLuu.Location = new Point(430, 443);
-        btnLuu.Size = new Size(211, 44);
-        btnLuu.Text = "Thêm bảng giá mới";
-        btnLuu.Radius = 5;
+        btnDong.Location = new Point(111, 896);
+        btnDong.Margin = new Padding(0);
+        btnDong.Name = "btnDong";
+        btnDong.Radius = 5;
+        btnDong.Size = new Size(97, 44);
+        btnDong.TabIndex = 21;
+        btnDong.Text = "Đóng";
+        btnDong.Click += btnDong_Click;
+        // 
+        // btnLuu
+        // 
+        btnLuu.Location = new Point(448, 884);
         btnLuu.Margin = new Padding(0);
+        btnLuu.Name = "btnLuu";
+        btnLuu.Radius = 5;
+        btnLuu.Size = new Size(298, 65);
+        btnLuu.TabIndex = 22;
+        btnLuu.Text = "Thêm bảng giá mới";
         btnLuu.Type = AntdUI.TTypeMini.Primary;
         btnLuu.Click += btnLuu_Click;
-        Controls.Add(btnLuu);
-
-        AutoScaleDimensions = new SizeF(96F, 96F);
+        // 
+        // btnXoa
+        // 
+        btnXoa.Location = new Point(229, 884);
+        btnXoa.Name = "btnXoa";
+        btnXoa.Radius = 5;
+        btnXoa.Size = new Size(203, 65);
+        btnXoa.TabIndex = 25;
+        btnXoa.Text = "Xóa bảng giá";
+        btnXoa.Type = AntdUI.TTypeMini.Error;
+        btnXoa.Visible = false;
+        btnXoa.Click += btnXoa_Click;
+        // 
+        // numNgayLap
+        // 
+        numNgayLap.Location = new Point(496, 795);
+        numNgayLap.Name = "numNgayLap";
+        numNgayLap.Size = new Size(240, 43);
+        numNgayLap.TabIndex = 23;
+        // 
+        // label1
+        // 
+        label1.AutoSize = true;
+        label1.Location = new Point(32, 555);
+        label1.Name = "label1";
+        label1.Size = new Size(115, 37);
+        label1.TabIndex = 24;
+        label1.Text = "Phí khác";
+        // 
+        // FrmBangGia
+        // 
+        AutoScaleDimensions = new SizeF(192F, 192F);
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScroll = true;
         BackColor = Color.White;
+        CancelButton = btnDong;
+        ClientSize = new Size(770, 976);
+        Controls.Add(label1);
+        Controls.Add(numNgayLap);
+        Controls.Add(lblTen);
+        Controls.Add(lblMoTa);
+        Controls.Add(cboBangGia);
+        Controls.Add(chkKeThua);
+        Controls.Add(lblDien);
+        Controls.Add(numDien);
+        Controls.Add(lblNuoc);
+        Controls.Add(numNuoc);
+        Controls.Add(lblDichVu);
+        Controls.Add(numDichVu);
+        Controls.Add(lblInternet);
+        Controls.Add(numInternet);
+        Controls.Add(lblRac);
+        Controls.Add(numRac);
+        Controls.Add(lblQuanLy);
+        Controls.Add(numQuanLy);
+        Controls.Add(txtPhiKhac);
+        Controls.Add(lblHieuLuc);
+        Controls.Add(dtpHieuLuc);
+        Controls.Add(lblNgayLap);
+        Controls.Add(btnDong);
+        Controls.Add(btnLuu);
+        Controls.Add(btnXoa);
         Font = new Font("Segoe UI", 10F);
-        ClientSize = new Size(664, 506);
-        StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        CancelButton = btnDong;
         Name = "FrmBangGia";
+        StartPosition = FormStartPosition.CenterParent;
         Text = "Chi tiết bảng giá";
+        ((System.ComponentModel.ISupportInitialize)numDien).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numNuoc).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numDichVu).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numInternet).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numRac).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numQuanLy).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numNgayLap).EndInit();
         ResumeLayout(false);
+        PerformLayout();
     }
+
+    private Label label1;
 }
