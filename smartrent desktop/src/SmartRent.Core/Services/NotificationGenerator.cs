@@ -38,7 +38,13 @@ public static class NotificationGenerator
             activeKeys.Add(key);
             if (existing.TryGetValue(key, out var current))
             {
-                // Cập nhật nội dung (ví dụ số ngày quá hạn) nhưng giữ trạng thái đọc/xử lý.
+                // Chỉ mở lại thông báo do hệ thống tự đóng. Giữ nguyên thao tác xử lý thủ công.
+                if (current.IsHandled && current.HandledBy == AutoHandled)
+                {
+                    current.IsHandled = current.IsRead = false;
+                    current.HandledAt = null;
+                    current.HandledBy = null;
+                }
                 current.Title = title;
                 current.Message = message;
                 current.Severity = severity;

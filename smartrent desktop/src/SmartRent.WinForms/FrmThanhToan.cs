@@ -18,7 +18,7 @@ public partial class FrmThanhToan : Form
         txtHoaDon.ReadOnly = true;
         txtHoaDon.Text = row.Code + "   •   " + row.TenantName;
         numSoTien.Maximum = numSoTien.Value = row.Outstanding;
-        cboHinhThuc.Choices([new((int)PaymentMethod.Cash, "Tiền mặt"), new((int)PaymentMethod.BankTransfer, "Chuyển khoản")]);
+        cboHinhThuc.Choices([new((int)PaymentMethod.Cash, Ui.Text("Tiền mặt")), new((int)PaymentMethod.BankTransfer, Ui.Text("Chuyển khoản"))]);
     }
 
     private async void btnLuu_Click(object? sender, EventArgs e)
@@ -28,8 +28,15 @@ public partial class FrmThanhToan : Form
         try
         {
             var amount = numSoTien.Value;
-            var result = await service.RecordAsync(new(invoice.TenantId, amount, (PaymentMethod)cboHinhThuc.Key(),
-                DateTime.Now, txtThamChieu.Text, txtGhiChu.Text, [new(invoice.Id, amount)], key));
+            var input = new PaymentInput(invoice.TenantId, amount, (PaymentMethod)cboHinhThuc.Key(),
+                DateTime.Now, txtThamChieu.Text, txtGhiChu.Text, [new(invoice.Id, amount)], key);
+            var result = await service.RecordAsync(input);
+            if (result.Errors.Any(e => e.Field == "possible-duplicate"))
+            {
+                if (MessageBox.Show(this, result.ErrorSummary + "\n\n" + Ui.Text("Đây là khoản thu khác, vẫn ghi nhận?"),
+                    Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                result = await service.RecordAsync(input with { ConfirmPossibleDuplicate = true });
+            }
             if (result.Success) DialogResult = DialogResult.OK;
             else MessageBox.Show(this, result.ErrorSummary, Text);
         }

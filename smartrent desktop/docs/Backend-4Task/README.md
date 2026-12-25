@@ -1,5 +1,7 @@
 # Backend SmartRent cho KAN-12, KAN-18, KAN-19 và KAN-25
 
+Mã chạy trên nhánh HuyKhang nằm trong [các service C#](../../src/SmartRent.Core/Services), [thao tác tài chính](../../src/SmartRent.WinForms/FrmChinh.Finance.cs) và [cài đặt WinForms](../../src/SmartRent.WinForms/FrmChinh.Settings.cs). Xem [hướng dẫn chạy và kiểm thử](../../README.md). Các file TXT và HTML là bản lưu tham khảo, không tự cập nhật khi mã nguồn thay đổi.
+
 Các bản trích dưới đây lấy từ commit `4c7e3ac`. Các liên kết C# mở đúng phiên bản gốc vì nhánh HuyKhang dùng cấu trúc thư mục khác. Ứng dụng không biên dịch các file trong thư mục này.
 
 | Task | Bản trích | Mã nguồn trong dự án |

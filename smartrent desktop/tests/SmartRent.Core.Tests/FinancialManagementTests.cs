@@ -141,6 +141,32 @@ public class FinancialManagementTests
     }
 
     [Fact]
+    public async Task Allocation_limit_applies_to_the_sum_per_invoice_and_valid_splits_are_merged()
+    {
+        using var sp = await LoginAsync();
+        var payments = sp.GetRequiredService<IPaymentService>();
+        var invoices = sp.GetRequiredService<IInvoiceService>();
+        var invoice = (await invoices.GetListAsync(new InvoiceQuery(Filter: "unpaid", PageSize: 200)))
+            .Items.First(i => i.Outstanding > 100_000);
+        var total = invoice.Outstanding;
+        var input = new PaymentInput(invoice.TenantId, total + 1, PaymentMethod.Cash, Now, null, null,
+            [new(invoice.Id, total), new(invoice.Id, 1)], "split-per-invoice");
+        var invalid = await payments.RecordAsync(input);
+        Assert.False(invalid.Success);
+        Assert.Contains(invalid.Errors, e => e.Field == "Allocations");
+        Assert.Empty(Data(sp).Payments.Find(p => p.IdempotencyKey == input.IdempotencyKey));
+        Assert.Equal(total, (await invoices.GetDetailAsync(invoice.Id))!.Row.Outstanding);
+
+        var paid = await payments.RecordAsync(input with
+        {
+            Amount = total, Allocations = [new(invoice.Id, total - 1), new(invoice.Id, 1)]
+        });
+        Assert.True(paid.Success, paid.ErrorSummary);
+        Assert.Equal(total, Assert.Single(Data(sp).Payments.GetById(paid.Value)!.Allocations).Amount);
+        Assert.Equal(0m, (await invoices.GetDetailAsync(invoice.Id))!.Row.Outstanding);
+    }
+
+    [Fact]
     public async Task Overpayment_is_rejected_and_void_restores_outstanding()
     {
         using var sp = await LoginAsync();

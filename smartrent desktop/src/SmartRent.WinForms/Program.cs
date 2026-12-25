@@ -46,6 +46,7 @@ internal static class Program
         }
         while (true)
         {
+            Ui.Set(new AppearanceSettings());
             using var login = new FrmDangNhap(services.GetRequiredService<IAuthService>());
             if (login.ShowDialog() != DialogResult.OK) return;
             using var main = new FrmChinh(services);

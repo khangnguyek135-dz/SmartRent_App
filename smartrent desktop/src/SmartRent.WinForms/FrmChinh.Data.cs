@@ -13,7 +13,7 @@ public partial class FrmChinh
         }
     }
 
-    private static string Translate(string code) => code switch
+    private static string Translate(string code) => Ui.Text(code switch
     {
         "missing" or "missing-readings" => "Thiếu chỉ số",
         "entered" => "Bản nháp",
@@ -22,11 +22,11 @@ public partial class FrmChinh
         "issued" or "invoiced" => "Đã lập hóa đơn",
         "paid" => "Đã thanh toán",
         _ => code
-    };
+    });
 
     private async Task ReloadAsync()
     {
-        lblTrangThai.Text = "Đang tải dữ liệu…";
+        lblTrangThai.Text = Ui.Text("Đang tải dữ liệu…");
         grid.Rows.Clear();
         int? id = PropertyId;
         if (grid == dgvTongQuan)
@@ -35,12 +35,13 @@ public partial class FrmChinh
             chartDoanhThu.ShowData(d);
             chartThuChi.ShowData(d);
             chartPhong.ShowData(d);
-            lblCoSoTongQuan.Text = $"Hiệu quả theo cơ sở    /    {Period.Month:00}.{Period.Year}";
-            lblTomTat.Text = $"    Đang thuê   {d.OccupiedRooms}/{d.RoomCount}      •      Trống   {d.AvailableRooms}      •      Doanh thu   {d.Revenue:N0} ₫      •      Quá hạn   {d.OverdueAmount:N0} ₫";
+            lblCoSoTongQuan.Text = $"{Ui.Text("Hiệu quả theo cơ sở")}    /    {Period.Month:00}.{Period.Year}";
+            lblTomTat.Text = $"    {Ui.Text("Đang thuê")}   {d.OccupiedRooms}/{d.RoomCount}      •      {Ui.Text("Trống")}   {d.AvailableRooms}      •      {Ui.Text("Doanh thu")}   {d.Revenue:N0} ₫      •      {Ui.Text("Quá hạn")}   {d.OverdueAmount:N0} ₫";
             Bind(grid, d.TopProperties,
                 ["Name", "Rooms", "Occupied", "OccupancyRate", "Revenue"],
                 x => [x.Name, x.Rooms, x.Occupied, x.OccupancyRate, x.Revenue]);
-            lblQuaHan.Text = $"Hóa đơn quá hạn    /    {d.OverdueInvoices.Count} trong {d.OverdueCount} hóa đơn";
+            lblQuaHan.Text = Ui.English ? $"Overdue invoices    /    {d.OverdueInvoices.Count} of {d.OverdueCount}" :
+                $"Hóa đơn quá hạn    /    {d.OverdueInvoices.Count} trong {d.OverdueCount} hóa đơn";
             dgvTongQuan.Height = dgvTongQuan.ColumnHeadersHeight + (Math.Clamp(d.TopProperties.Count, 1, 6) * dgvTongQuan.RowTemplate.Height) + 3;
             Bind(dgvQuaHan, d.OverdueInvoices,
                 ["Code", "TenantName", "RoomCode", "PropertyName", "DaysOverdue", "Outstanding"],
@@ -82,7 +83,7 @@ public partial class FrmChinh
             Bind(grid, await All(i => Get<IInvoiceService>().GetListAsync(
                 new(PropertyId: id, PageIndex: i, PageSize: 200))),
                 ["Code", "Period", "RoomCode", "TenantName", "Status", "Total", "Paid", "Outstanding", "DueDate", "PropertyName"],
-                x => [x.Code, x.Period.Label, x.RoomCode, x.TenantName, x.Status, x.Total, x.Paid, x.Outstanding, x.DueDate, x.PropertyName]);
+                x => [x.Code, Ui.Month(x.Period), x.RoomCode, x.TenantName, x.Status, x.Total, x.Paid, x.Outstanding, x.DueDate, x.PropertyName]);
         else if (grid == dgvThanhToan)
             Bind(grid, await All(i => Get<IPaymentService>().GetListAsync(
                 new(PropertyId: id, PageIndex: i, PageSize: 200))),
@@ -117,7 +118,7 @@ public partial class FrmChinh
             chartBaoCao.ShowData(report);
             Bind(grid, report.Months,
                 ["Period", "Revenue", "RentRevenue", "Collected", "CashIn", "OtherIncome", "Expenses"],
-                x => [x.Period.Label, x.Revenue, x.RentRevenue, x.Collected, x.CashIn, x.OtherIncome, x.Expenses]);
+                x => [Ui.Month(x.Period), x.Revenue, x.RentRevenue, x.Collected, x.CashIn, x.OtherIncome, x.Expenses]);
         }
         else if (grid == dgvBaoTri)
             Bind(grid, await All(i => Get<ITicketService>().GetListAsync(
@@ -130,9 +131,13 @@ public partial class FrmChinh
                 ["Code", "Name", "RoomCode", "PropertyName", "Condition", "Value", "PurchaseDate", "WarrantyUntil"],
                 x => [x.Code, x.Name, x.RoomCode, x.PropertyName, x.Condition, x.Value, x.PurchaseDate, x.WarrantyUntil]);
         else if (grid == dgvThongBao)
-            Bind(grid, await Get<INotificationService>().GetAsync(new()),
+        {
+            var notifications = Get<INotificationService>();
+            await notifications.RefreshAsync();
+            Bind(grid, await notifications.GetAsync(new()),
                 ["CreatedAt", "Title", "Message", "PropertyName", "IsRead", "IsHandled"],
                 x => [x.CreatedAt, x.Title, x.Message, x.PropertyName, x.IsRead, x.IsHandled]);
+        }
         else if (grid == dgvNhanVien)
             Bind(grid, await Get<IUserAdminService>().GetUsersAsync(null, null, null),
                 ["FullName", "Email", "Phone", "Role", "Title", "Status"],
@@ -142,9 +147,7 @@ public partial class FrmChinh
                 ["At", "Actor", "Action", "EntityLabel", "Description"],
                 x => [x.At, x.Actor, x.Action, x.EntityLabel, x.Description]);
         else if (grid == dgvCaiDat)
-            Bind(grid, new[] { Get<ISettingsService>().GetCopy().General },
-                ["WorkspaceName", "TimeZone", "Currency", "DateFormat", "SimulatedLatencyMs"],
-                x => [x.WorkspaceName, x.TimeZone, x.Currency, x.DateFormat, x.SimulatedLatencyMs]);
+            Bind(grid, SettingsRows(), ["Section", "Summary"], x => [x.Title, x.Summary]);
         else if (grid == dgvWebsite)
             Bind(grid, (await Get<IWebsiteIntegrationService>().GetStatusAsync()).Endpoints,
                 ["Name", "Method", "Path", "Status", "Description"],

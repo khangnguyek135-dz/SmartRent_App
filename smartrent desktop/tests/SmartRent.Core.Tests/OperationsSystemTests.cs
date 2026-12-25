@@ -193,6 +193,51 @@ public class OperationsSystemTests
     }
 
     [Fact]
+    public async Task Toggling_overdue_notifications_restores_active_alerts_without_duplicates()
+    {
+        using var sp = await LoginAsync();
+        var settings = sp.GetRequiredService<ISettingsService>();
+        var service = sp.GetRequiredService<INotificationService>();
+        var copy = settings.GetCopy();
+        var query = new NotificationQuery(Type: NotificationType.InvoiceOverdue, IncludeHandled: false);
+        var before = await service.GetAsync(query);
+        Assert.NotEmpty(before);
+        copy.Notifications.InvoiceOverdue = false;
+        Assert.True((await settings.SaveSectionAsync(SettingsSection.Notifications, copy)).Success);
+        await service.RefreshAsync();
+        Assert.Empty(await service.GetAsync(query));
+        copy.Notifications.InvoiceOverdue = true;
+        Assert.True((await settings.SaveSectionAsync(SettingsSection.Notifications, copy)).Success);
+        await service.RefreshAsync();
+        Assert.Equal(before.Select(n => n.Id).Order(), (await service.GetAsync(query)).Select(n => n.Id).Order());
+    }
+
+    [Fact]
+    public async Task Appearance_is_validated_and_isolated_by_account()
+    {
+        using var sp = await LoginAsync("staff@smartrent.test");
+        var settings = sp.GetRequiredService<ISettingsService>();
+        var auth = sp.GetRequiredService<IAuthService>();
+        var copy = settings.GetCopy();
+        var initial = copy.Appearance.Language;
+        copy.Appearance.Theme = "Dark";
+        copy.Appearance.Language = "invalid";
+        Assert.False((await settings.SaveSectionAsync(SettingsSection.Appearance, copy)).Success);
+        copy.Appearance.Language = "en-US";
+        Assert.True((await settings.SaveSectionAsync(SettingsSection.Appearance, copy)).Success);
+        Assert.False((await settings.SaveSectionAsync(SettingsSection.Billing, copy)).Success);
+        await auth.LogoutAsync();
+        Assert.False((await settings.SaveSectionAsync(SettingsSection.Appearance, copy)).Success);
+        Assert.True((await auth.LoginAsync("owner@smartrent.test", DemoSeeder.DemoPassword)).Success);
+        Assert.Equal(initial, settings.GetCopy().Appearance.Language);
+        Assert.Empty(settings.GetCopy().AppearanceByUser);
+        await auth.LogoutAsync();
+        Assert.True((await auth.LoginAsync("staff@smartrent.test", DemoSeeder.DemoPassword)).Success);
+        Assert.Equal("en-US", settings.GetCopy().Appearance.Language);
+        Assert.Equal("Dark", settings.GetCopy().Appearance.Theme);
+    }
+
+    [Fact]
     public async Task Settings_save_only_target_section_and_validate()
     {
         using var sp = await LoginAsync();
