@@ -26,9 +26,24 @@ public sealed class LedgerIndex
         }
     }
 
-    public decimal PaidFor(int invoiceId) => _paid.GetValueOrDefault(invoiceId);
+    private readonly Func<int, (decimal Paid, DateTime? Last)>? load;
+    internal LedgerIndex(Func<int, (decimal Paid, DateTime? Last)> load) => this.load = load;
+    public decimal PaidFor(int invoiceId)
+    {
+        if (load != null && !_paid.ContainsKey(invoiceId))
+        {
+            var (paid, last) = load(invoiceId);
+            _paid[invoiceId] = paid;
+            if (last.HasValue) _lastPaidAt[invoiceId] = last.Value;
+        }
+        return _paid.GetValueOrDefault(invoiceId);
+    }
 
-    public DateTime? LastPaidAt(int invoiceId) => _lastPaidAt.TryGetValue(invoiceId, out var d) ? d : null;
+    public DateTime? LastPaidAt(int invoiceId)
+    {
+        _ = PaidFor(invoiceId);
+        return _lastPaidAt.TryGetValue(invoiceId, out var d) ? d : null;
+    }
 
     /// <summary>Đã thu được ghi nhận cho hóa đơn hợp lệ (không vượt tổng).</summary>
     public decimal Collected(Invoice invoice) => invoice.IsReceivable ? Math.Min(PaidFor(invoice.Id), invoice.Total) : 0;

@@ -188,11 +188,11 @@ public sealed partial class CaptureRunner
 
     /// <summary>Ticket đang mở có nhiều hội thoại nhất.</summary>
     private static int BusyTicketId(IServiceProvider services) =>
-        services.GetRequiredService<IDataContext>().Tickets.Find(t => t.Status is TicketStatus.InProgress or TicketStatus.AwaitingParts or TicketStatus.Acknowledged)
+        services.GetRequiredService<IDataContext>().Tickets.Find(t => t.Status == TicketStatus.InProgress || t.Status == TicketStatus.AwaitingParts || t.Status == TicketStatus.Acknowledged)
             .OrderByDescending(t => t.Messages.Count).First().Id;
 
     private static int RoomAssetId(IServiceProvider services) =>
-        services.GetRequiredService<IDataContext>().Assets.Find(a => a.RoomId is not null && a.MaintenanceIntervalMonths > 0 && a.History.Count > 2).OrderBy(a => a.Id).First().Id;
+        services.GetRequiredService<IDataContext>().Assets.Find(a => a.RoomId != null && a.MaintenanceIntervalMonths > 0 && a.History.Count > 2).OrderBy(a => a.Id).First().Id;
 
     private static async Task<InvoiceRow> OverdueInvoice(IServiceProvider services)
     {

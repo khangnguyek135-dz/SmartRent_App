@@ -136,7 +136,7 @@ public class RentalManagementTests
     {
         using var sp = await LoginAsync();
         var data = Data(sp);
-        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId is not null && data.Contracts.GetById(o.ContractId.Value)!.Status == ContractStatus.Active).First();
+        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId != null && data.Contracts.GetById(o.ContractId.Value)!.Status == ContractStatus.Active).First();
         var result = await sp.GetRequiredService<IContractService>().TerminateAsync(stay.ContractId!.Value, Today, "Khách xin thanh lý sớm");
         Assert.True(result.Success, result.Message);
         Assert.True(stay.IsActive);
@@ -218,7 +218,7 @@ public class RentalManagementTests
         using var sp = await LoginAsync();
         var data = Data(sp);
         var service = sp.GetRequiredService<IOccupancyService>();
-        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId is not null).First();
+        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId != null).First();
         var context = (await service.GetCheckOutContextAsync(stay.Id))!;
         var input = new CheckOutInput(stay.Id, Today, context.Handover.LastElectricity + 40, context.Handover.LastWater + 3, context.Handover.Assets,
             [new ChargeLine { Description = "Vệ sinh phòng", Amount = 200_000 }], OffsetDeposit: true, RefundNow: true, PaymentMethod.BankTransfer,
@@ -256,7 +256,7 @@ public class RentalManagementTests
         using var sp = await LoginAsync();
         var data = Data(sp);
         var service = sp.GetRequiredService<IOccupancyService>();
-        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId is not null && o.CheckInDate < Today.AddDays(-10)).First();
+        var stay = data.Occupancies.Find(o => o.IsActive && o.ContractId != null && o.CheckInDate < Today.AddDays(-10)).First();
         var heldBefore = data.Deposits.Find(d => d.OccupancyId == stay.Id).Sum(d => d.SignedAmount);
         var target = service.GetRoomOptions().First(r => r.Selectable && r.Capacity >= stay.OccupantCountOn(Today));
         var oldHandover = service.GetRoomHandover(stay.RoomId, Today);

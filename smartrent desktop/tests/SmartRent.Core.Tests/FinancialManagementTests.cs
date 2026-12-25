@@ -216,7 +216,7 @@ public class FinancialManagementTests
         using var sp = await LoginAsync();
         var data = Data(sp);
         var finance = sp.GetRequiredService<IFinanceService>();
-        var linked = data.CashEntries.Find(e => e.TicketId is not null && !e.IsVoided).First();
+        var linked = data.CashEntries.Find(e => e.TicketId != null && !e.IsVoided).First();
         var category = finance.GetCategories(CashDirection.Expense).First();
         var duplicate = await finance.CreateEntryAsync(new CashEntryInput(CashDirection.Expense, category.Id, 100_000, Today, linked.PropertyId, null, "Chi thêm", PaymentMethod.Cash, null, null, linked.TicketId));
         Assert.False(duplicate.Success);

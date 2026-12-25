@@ -10,28 +10,14 @@ public sealed class DataChangedEventArgs(IReadOnlySet<EntityKind> kinds) : Event
     public bool Affects(params EntityKind[] kinds) => kinds.Any(Kinds.Contains);
 }
 
-/// <summary>Bộ dữ liệu làm việc của phiên. WinForms lưu thay đổi xuống SQL Server qua Commit.</summary>
+/// <summary>Dữ liệu mẫu chỉ dùng cho demo, kiểm thử và khởi tạo cơ sở dữ liệu mới.</summary>
 public sealed class DemoDataStore
 {
     private readonly Dictionary<Type, int> _ids = [];
     private readonly Dictionary<string, int> _codes = [];
 
-    internal Action? Commit { get; set; }
-    internal Action? Rollback { get; set; }
     internal Dictionary<string, int> Counters() =>
         _codes.Concat(_ids.Select(x => KeyValuePair.Create("id:" + x.Key.Name, x.Value))).ToDictionary();
-
-    internal void RestoreCounters(Dictionary<string, int> counters)
-    {
-        _ids.Clear();
-        _codes.Clear();
-        foreach (var (key, value) in counters)
-        {
-            if (key.StartsWith("id:", StringComparison.Ordinal))
-                _ids[typeof(Entity).Assembly.GetType(typeof(Entity).Namespace + "." + key[3..], true)!] = value;
-            else _codes[key] = value;
-        }
-    }
 
     public object SyncRoot { get; } = new();
     public bool IsSeeded { get; set; }

@@ -24,10 +24,19 @@ public class InMemoryRepository<T>(DemoDataStore store, List<T> items) : IReposi
         lock (Store.SyncRoot) return items.FirstOrDefault(x => x.Id == id);
     }
 
-    public IReadOnlyList<T> Find(Func<T, bool> predicate)
+    public IReadOnlyList<T> Find(System.Linq.Expressions.Expression<Func<T, bool>> predicate)
     {
-        lock (Store.SyncRoot) return items.Where(predicate).ToList();
+        lock (Store.SyncRoot) return items.Where(predicate.Compile()).ToList();
     }
+
+    public Task<IReadOnlyList<T>> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(Find(predicate));
+    }
+
+    public int CountWhere(System.Linq.Expressions.Expression<Func<T, bool>> predicate) => Find(predicate).Count;
+    public bool Exists(System.Linq.Expressions.Expression<Func<T, bool>> predicate) => Find(predicate).Count > 0;
 
     public T Add(T entity)
     {
@@ -155,16 +164,7 @@ public sealed class InMemoryDataContext : IDataContext
         TResult result;
         lock (_store.SyncRoot)
         {
-            try
-            {
-                result = action();
-                _store.Commit?.Invoke();
-            }
-            catch
-            {
-                _store.Rollback?.Invoke();
-                throw;
-            }
+            result = action();
         }
         _store.NotifyChanged(changed);
         return result;

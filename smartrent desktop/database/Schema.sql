@@ -99,6 +99,12 @@ CREATE TABLE [dbo].[users] (
     [created_at] datetime2 NOT NULL DEFAULT (SYSDATETIME()),
     [last_login_at] datetime2 NULL,
     [avatar_hex] nvarchar(max) NOT NULL,
+    [password_hash] nvarchar(512) NOT NULL DEFAULT (N''),
+    [password_changed_at] datetime2 NULL,
+    [failed_login_attempts] int NOT NULL DEFAULT ((0)),
+    [locked_until] datetime2 NULL,
+    [password_reset_code] nvarchar(20) NULL,
+    [password_reset_expires_at] datetime2 NULL,
     [updated_at] datetime2 NOT NULL DEFAULT (SYSDATETIME()),
     CONSTRAINT [PK_users] PRIMARY KEY ([id])
 );
