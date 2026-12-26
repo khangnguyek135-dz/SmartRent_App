@@ -10,7 +10,7 @@ public partial class FrmCoSo : Form
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmCoSo(IPropertyService properties, PropertyDetail? detail) : this()
+    internal FrmCoSo(IPropertyService properties, PropertyDetail? detail, BillingDefaults? defaults = null) : this()
     {
         service = properties;
         original = detail?.Property;
@@ -25,9 +25,9 @@ public partial class FrmCoSo : Form
         txtDienThoai.Text = original?.HotlinePhone ?? "";
         numTang.Value = detail?.Floors.Count ?? 1;
         var tariff = detail?.CurrentTariff;
-        numNgay.Value = tariff?.InvoiceDay ?? 5;
-        numDien.Value = tariff?.Prices.ElectricityPrice ?? 0;
-        numNuoc.Value = tariff?.Prices.WaterPrice ?? 0;
+        numNgay.Value = tariff?.InvoiceDay ?? defaults?.DefaultInvoiceDay ?? 5;
+        numDien.Value = tariff?.Prices.ElectricityPrice ?? defaults?.DefaultElectricityPrice ?? 0;
+        numNuoc.Value = tariff?.Prices.WaterPrice ?? defaults?.DefaultWaterPrice ?? 0;
         numDichVu.Value = tariff?.Prices.ServiceFee ?? 0;
         numInternet.Value = tariff?.Prices.InternetFee ?? 0;
     }

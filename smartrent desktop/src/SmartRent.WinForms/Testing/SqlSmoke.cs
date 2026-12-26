@@ -37,12 +37,14 @@ internal sealed class SqlSmoke : IDisposable
     internal int TariffId { get; set; }
     internal CashEntryRow? UpdatedEntry { get; set; }
 
-    internal void CheckReopen(int id)
+    internal void CheckReopen(int id, int userId)
     {
         new SqlStore(Connection).Initialize();
         using var sp = new ServiceCollection().AddSmartRentSql(Connection).BuildServiceProvider();
         using var scope = sp.CreateScope();
         var data = scope.ServiceProvider.GetRequiredService<IDataContext>();
+        if (!data.Settings.AppearanceByUser.TryGetValue(userId, out var ui) || ui.Theme != "Dark" || ui.Language != "en-US")
+            throw new Exception("Appearance lost after reopening database");
         var room = data.Rooms.GetById(id)!;
         if (room.InheritTariff || room.CustomTariff?.WaterPrice != 23456 ||
             data.Tariffs.GetById(TariffId)!.Prices.ElectricityPrice != 4321)

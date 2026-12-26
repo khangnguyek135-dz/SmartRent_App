@@ -13,6 +13,22 @@ dotnet run --project src/SmartRent.WinForms -- --sql-smoke
 
 Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server Express** tại `.\SQLEXPRESS`, database `SmartRent`, với xác thực Windows. Ứng dụng chỉ sinh dữ liệu mẫu khi tạo bảng trong database trống. Mỗi lần mở màn hình hoặc nhấn F5, service truy vấn SQL Server. Xem [hướng dẫn kết nối](database/README.md) và [truy vấn theo dõi](database/Observe.sql). Cổng thanh toán và AI vẫn mô phỏng.
 
+## Hóa đơn, điện nước và cài đặt
+
+Mở **Cài đặt**, chọn một dòng và nhấn **Sửa** hoặc F2. **Giao diện cá nhân** lưu chế độ sáng, tối hoặc theo hệ thống và ngôn ngữ Việt/Anh theo tài khoản. Các tài khoản có quyền quản lý cài đặt có thể sửa thông tin đơn vị, thời hạn trả tiền, giá điện nước mặc định cho cơ sở mới, thông báo và lịch nhắc. Lịch nhắc chỉ lưu cấu hình. Một số thông báo nghiệp vụ và màn hình khác vẫn dùng tiếng Việt kể cả khi chọn English.
+
+Chọn dòng trên bảng và mở **Thao tác**. Các lệnh hiển thị tùy theo quyền của tài khoản và trạng thái dữ liệu.
+
+| Màn hình | Cách dùng |
+| --- | --- |
+| Hóa đơn | Điều chỉnh tăng hoặc giảm kèm lý do. Chỉ hủy hóa đơn khi không còn khoản thu hợp lệ. |
+| Tính tiền phòng | Lọc danh sách trước khi lập hàng loạt. Chỉ các dòng sẵn sàng đang hiển thị được gửi đi phát hành. |
+| Thanh toán | Hủy phiếu thu kèm lý do. Khi thu tiền, hãy kiểm tra lại trước khi xác nhận giao dịch có dấu hiệu trùng. |
+| Tiền cọc | Xem lịch sử của đợt lưu trú và chọn giao dịch cần hủy. Không hủy riêng khoản chuyển cọc giữa các phòng. |
+| Điện nước | Xác nhận chỉ số của phòng, thay công tơ kỳ hiện tại, chốt hoặc mở lại kỳ. Chốt kỳ áp dụng cho **toàn bộ cơ sở** của phòng được chọn. |
+
+Kiểm tra giao diện bằng `dotnet run --project src/SmartRent.WinForms -- --smoke`. Tùy chọn `--sql-smoke` kiểm tra thêm việc lưu dữ liệu trên database tạm riêng trong SQL Express và cần quyền tạo database.
+
 ## Tổng quan và dữ liệu mẫu
 
 Màn hình Tổng quan có 8 chỉ số so với kỳ trước, biểu đồ doanh thu và số đã thu theo 12 kỳ hóa đơn, dòng tiền thu và chi trong 6 tháng và tình trạng phòng hiện tại. Chọn cơ sở hoặc đổi tháng để xem số liệu khác, rê chuột lên biểu đồ để đọc giá trị. Cuộn xuống để xem hiệu quả từng cơ sở, việc cần xử lý và hóa đơn quá hạn. Nhấp đúp vào một việc để mở màn hình tương ứng. Dữ liệu giới hạn theo cơ sở của tài khoản đăng nhập.

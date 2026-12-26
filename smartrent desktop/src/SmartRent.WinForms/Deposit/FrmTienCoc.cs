@@ -14,10 +14,10 @@ public partial class FrmTienCoc : Form
     {
         service = deposits;
         stay = row.OccupancyId;
-        Text = $"Phòng {row.RoomCode} • Giữ cọc {row.Summary.Held:N0} ₫";
+        Text = $"{Ui.Text("Phòng")} {row.RoomCode} • {Ui.Text("Tiền cọc")} {row.Summary.Held:N0} ₫";
         cboLoai.SelectedIndexChanged += (_, _) => cboHinhThuc.Enabled = cboLoai.SelectedIndex != 2;
-        cboLoai.Choices([new(0, "Nhận thêm"), new(1, "Hoàn cọc"), new(2, "Cấn trừ hóa đơn")]);
-        cboHinhThuc.Choices([new((int)PaymentMethod.Cash, "Tiền mặt"), new((int)PaymentMethod.BankTransfer, "Chuyển khoản")]);
+        cboLoai.Choices([new(0, Ui.Text("Nhận thêm")), new(1, Ui.Text("Hoàn cọc")), new(2, Ui.Text("Cấn trừ hóa đơn"))]);
+        cboHinhThuc.Choices([new((int)PaymentMethod.Cash, Ui.Text("Tiền mặt")), new((int)PaymentMethod.BankTransfer, Ui.Text("Chuyển khoản"))]);
     }
 
     private async void btnLuu_Click(object? sender, EventArgs e)

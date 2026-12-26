@@ -23,7 +23,14 @@ public sealed partial class SettingsService(IDataContext data, IUserContext user
 
     private static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Json), Json)!;
 
-    public AppSettings GetCopy() => Data.Read(() => Clone(Data.Settings));
+    public AppSettings GetCopy() => Data.Read(() =>
+    {
+        var copy = Clone(Data.Settings);
+        if (User.CurrentUser is { } user && copy.AppearanceByUser.TryGetValue(user.Id, out var preferences))
+            copy.Appearance = preferences;
+        copy.AppearanceByUser.Clear();
+        return copy;
+    });
 
     public static string LabelOf(SettingsSection s) => s switch
     {
@@ -114,6 +121,7 @@ public sealed partial class SettingsService(IDataContext data, IUserContext user
                 break;
             case SettingsSection.Appearance:
                 if (s.Appearance.Theme is not ("Light" or "Dark" or "System")) e.Add("Theme", "Chủ đề không hợp lệ.");
+                if (s.Appearance.Language is not ("vi-VN" or "en-US")) e.Add("Language", "Ngôn ngữ không được hỗ trợ.");
                 break;
             case SettingsSection.Website:
                 foreach (var (key, url) in new[] { ("ExpectedBackendUrl", s.Website.ExpectedBackendUrl), ("TenantPortalUrl", s.Website.TenantPortalUrl), ("WebhookUrl", s.Website.WebhookUrl) })
@@ -126,7 +134,7 @@ public sealed partial class SettingsService(IDataContext data, IUserContext user
     public async Task<OperationResult> SaveSectionAsync(SettingsSection section, AppSettings edited, CancellationToken ct = default)
     {
         var permission = section == SettingsSection.Website ? Permission.ManageWebsiteIntegration : Permission.ManageSettings;
-        // Giao diện là tùy chọn cá nhân của phiên — ai đăng nhập cũng chỉnh được.
+        if (User.CurrentUser is not { } actor) return OperationResult.Fail("Bạn cần đăng nhập để lưu cài đặt.");
         if (section != SettingsSection.Appearance && Require(permission) is { } denied) return denied;
         await SimulateLatencyAsync(ct, 0.6);
         var errors = Validate(section, edited);
@@ -148,7 +156,7 @@ public sealed partial class SettingsService(IDataContext data, IUserContext user
                 case SettingsSection.EmailTemplates: s.EmailTemplates = Clone(edited.EmailTemplates); break;
                 case SettingsSection.Reminders: s.Reminders = Clone(edited.Reminders); break;
                 case SettingsSection.Support: s.Support = Clone(edited.Support); break;
-                case SettingsSection.Appearance: s.Appearance = Clone(edited.Appearance); break;
+                case SettingsSection.Appearance: s.AppearanceByUser[actor.Id] = Clone(edited.Appearance); break;
                 case SettingsSection.Notifications: s.Notifications = Clone(edited.Notifications); break;
                 case SettingsSection.Website: s.Website = Clone(edited.Website); break;
                 case SettingsSection.Ai: s.Ai = Clone(edited.Ai); break;

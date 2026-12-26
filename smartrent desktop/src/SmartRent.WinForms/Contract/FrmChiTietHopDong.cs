@@ -95,6 +95,7 @@ public partial class FrmChiTietHopDong : Form
     private Task ActAsync(ContractAction action) => DoAsync(async () =>
     {
         using var form = new FrmThaoTacHopDong(service, detail!, action) { Icon = Icon };
+        Ui.Apply(form);
         if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
     });
 
@@ -108,6 +109,7 @@ public partial class FrmChiTietHopDong : Form
     private async void btnSuaNhap_Click(object? sender, EventArgs e) => await DoAsync(async () =>
     {
         using var form = new FrmHopDong(service, stays, null, detail) { Icon = Icon };
+        Ui.Apply(form);
         if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
     });
 

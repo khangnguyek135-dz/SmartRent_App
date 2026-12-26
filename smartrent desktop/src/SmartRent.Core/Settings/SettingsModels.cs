@@ -1,6 +1,6 @@
 namespace SmartRent.Core.Models;
 
-/// <summary>Toàn bộ cài đặt workspace demo (chỉ lưu trong bộ nhớ).</summary>
+/// <summary>Cài đặt chung và giao diện theo tài khoản, lưu trong dữ liệu workspace.</summary>
 public sealed class AppSettings
 {
     public GeneralSettings General { get; set; } = new();
@@ -11,6 +11,7 @@ public sealed class AppSettings
     public ReminderSettings Reminders { get; set; } = new();
     public SupportSettings Support { get; set; } = new();
     public AppearanceSettings Appearance { get; set; } = new();
+    public Dictionary<int, AppearanceSettings> AppearanceByUser { get; set; } = new();
     public NotificationSettings Notifications { get; set; } = new();
     public WebsiteIntegrationSettings Website { get; set; } = new();
     public AiSettings Ai { get; set; } = new();

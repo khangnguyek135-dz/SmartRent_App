@@ -145,16 +145,28 @@ public sealed class PaymentService(IDataContext data, IUserContext user, IClock 
         }
         else
         {
-            foreach (var a in input.Allocations)
+            // Một hóa đơn có thể xuất hiện trên nhiều dòng của cùng một phiếu thu.
+            allocations = [];
+            var remaining = input.Amount;
+            foreach (var group in input.Allocations.GroupBy(a => a.InvoiceId))
             {
-                var invoice = open.FirstOrDefault(i => i.Id == a.InvoiceId);
+                var invoice = open.FirstOrDefault(i => i.Id == group.Key);
                 if (invoice is null) return OperationResult<int>.Fail("Allocations", "Có hóa đơn không còn nợ hoặc không thuộc khách này.");
-                if (a.Amount <= 0 || a.Amount > rm.Ledger.Outstanding(invoice))
-                    return OperationResult<int>.Fail("Allocations", $"{invoice.Code}: số phân bổ phải lớn hơn 0 và không vượt số còn nợ ({Money.Format(rm.Ledger.Outstanding(invoice))}).");
+                var balance = rm.Ledger.Outstanding(invoice);
+                decimal total = 0;
+                foreach (var line in group)
+                {
+                    if (line.Amount <= 0 || line.Amount > balance - total)
+                        return OperationResult<int>.Fail("Allocations", $"{invoice.Code}: mỗi dòng phải dương và tổng phân bổ không được vượt số còn nợ ({Money.Format(balance)}).");
+                    if (line.Amount > remaining)
+                        return OperationResult<int>.Fail("Allocations", "Tổng phân bổ vượt số tiền thu.");
+                    total += line.Amount;
+                    remaining -= line.Amount;
+                }
+                allocations.Add(new PaymentAllocation { InvoiceId = invoice.Id, Amount = total });
             }
-            if (input.Allocations.Sum(a => a.Amount) != input.Amount)
-                return OperationResult<int>.Fail("Allocations", $"Tổng phân bổ ({Money.Format(input.Allocations.Sum(a => a.Amount))}) phải bằng số tiền thu ({Money.Format(input.Amount)}).");
-            allocations = input.Allocations.Select(a => new PaymentAllocation { InvoiceId = a.InvoiceId, Amount = a.Amount }).ToList();
+            if (remaining != 0)
+                return OperationResult<int>.Fail("Allocations", "Tổng phân bổ phải bằng số tiền thu.");
         }
 
         if (!input.ConfirmPossibleDuplicate)

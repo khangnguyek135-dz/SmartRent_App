@@ -84,6 +84,11 @@ public partial class FrmChinh
             await RunAsync(OpenSelectedAsync);
             return;
         }
+        if (grid != dgvCoSo)
+        {
+            ShowFinanceActions();
+            return;
+        }
         if (Selected is not PropertyListItem item) return;
         await RunAsync(async () =>
         {

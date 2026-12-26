@@ -1,0 +1,681 @@
+﻿// ===== src/SmartRent.Core/Utility/UtilityService.cs =====
+using SmartRent.Core.Common;
+using SmartRent.Core.Domain;
+using SmartRent.Core.Enums;
+using SmartRent.Core.Interfaces;
+using SmartRent.Core.Models;
+
+namespace SmartRent.Core.Services;
+
+/// <summary>
+/// Chỉ số điện nước theo kỳ: mỗi công tơ tối đa một chỉ số/kỳ; chỉ số đầu = chỉ số gần nhất (kỳ trước, bàn giao, lắp đặt);
+/// sửa chỉ số đã xác nhận phải có lý do và lưu lịch sử; chỉ số đã nằm trong hóa đơn phát hành hoặc kỳ đã chốt thì khóa.
+/// </summary>
+public sealed class UtilityService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IUtilityService
+{
+    public async Task<IReadOnlyList<UtilityRow>> GetPeriodAsync(BillingMonth period, int? propertyId, string? search, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        IReadOnlyList<Room>? matches = Data is ISelectionQueries sql ? await sql.MeterRoomsAsync(ScopedPropertyIds(propertyId).ToArray(), search, period, period.LastDay < Today ? period.LastDay : Today, ct) : null;
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            return BuildRows(rm, period, propertyId, matches)
+                .Where(r => TextSearch.Matches(search, r.RoomCode, r.PropertyName, r.TenantName))
+                .OrderBy(r => r.PropertyName).ThenBy(r => r.RoomCode)
+                .ToList();
+        });
+    }
+
+    public async Task<UtilityPeriodSummary> GetSummaryAsync(BillingMonth period, int? propertyId, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct, 0.3);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var rows = BuildRows(rm, period, propertyId).ToList();
+            var locks = ScopedPropertyIds(propertyId, includeArchived: false).Select(pid =>
+            {
+                var bp = Data.BillingPeriods.Find(b => b.PropertyId == pid && b.Period == period).FirstOrDefault();
+                return new PeriodLockInfo(pid, rm.PropertyName(pid), bp?.Status == BillingPeriodStatus.Locked, bp?.LockedAt, bp?.LockedBy);
+            }).OrderBy(l => l.PropertyName).ToList();
+            return new UtilityPeriodSummary(period, rows.Count, rows.Count(r => r.Status == "missing"), rows.Count(r => r.Status == "entered"),
+                rows.Count(r => r.Status == "confirmed"), rows.Count(r => r.Status == "invoiced"),
+                rows.Count(r => r.Electricity?.IsAnomaly == true || r.Water?.IsAnomaly == true), locks);
+        });
+    }
+
+    /// <summary>Phòng cần chỉ số trong kỳ: có lưu trú phủ ngày trong kỳ (tới hôm nay) hoặc đã có chỉ số của kỳ.</summary>
+    private IEnumerable<UtilityRow> BuildRows(DtoMapper rm, BillingMonth period, int? propertyId, IReadOnlyList<Room>? matches = null)
+    {
+        var scope = ScopedPropertyIds(propertyId);
+        var end = period.LastDay < Today ? period.LastDay : Today;
+        var roomIds = matches?.Select(r => r.Id).ToArray();
+        var readings = Data.Readings.Find(r => r.Period == period && (roomIds == null || roomIds.Contains(r.RoomId)));
+        foreach (var room in matches ?? rm.Rooms.Find(r => scope.Contains(r.PropertyId)))
+        {
+            var stay = rm.Occupancies.Find(o => o.RoomId == room.Id && o.CheckInDate <= end && (o.CheckOutDate == null || o.CheckOutDate >= period.FirstDay))
+                .OrderByDescending(o => o.IsActive).ThenByDescending(o => o.CheckInDate).FirstOrDefault();
+            var roomReadings = readings.Where(r => r.RoomId == room.Id).ToList();
+            if (stay is null && roomReadings.Count == 0) continue;
+
+            var locked = UtilityRules.IsLocked(Data, room.PropertyId, period);
+            var invoiced = stay is not null && rm.Invoices.Find(i => i.OccupancyId == stay.Id && i.Period == period && i.Status != InvoiceStatus.Cancelled && !i.IsSettlement).Any();
+            var lockReason = locked ? "Kỳ đã chốt" : invoiced ? "Đã phát hành hóa đơn kỳ này" : null;
+            var elec = Cell(rm, room.Id, MeterKind.Electricity, period, roomReadings, lockReason);
+            var water = Cell(rm, room.Id, MeterKind.Water, period, roomReadings, lockReason);
+            var status = invoiced ? "invoiced"
+                : elec?.ReadingId is null && water?.ReadingId is null ? "missing"
+                : (elec?.Status ?? ReadingStatus.Confirmed) == ReadingStatus.Confirmed && (water?.Status ?? ReadingStatus.Confirmed) == ReadingStatus.Confirmed
+                  && elec?.ReadingId is not null && water?.ReadingId is not null ? "confirmed"
+                : "entered";
+            yield return new UtilityRow(room.Id, room.Code, room.PropertyId, rm.PropertyName(room.PropertyId), stay is null ? null : rm.TenantName(stay.TenantId), stay?.Id,
+                elec, water, status, locked);
+        }
+    }
+
+    private MeterReadingCell? Cell(DtoMapper rm, int roomId, MeterKind kind, BillingMonth period, List<UtilityReading> roomReadings, string? lockReason)
+    {
+        var meter = Data.Meters.Find(m => m.RoomId == roomId && m.Kind == kind && m.Status == MeterStatus.Active).FirstOrDefault();
+        if (meter is null) return null;
+        var reading = roomReadings.FirstOrDefault(r => r.MeterId == meter.Id);
+        var history = Data.Readings.Find(r => r.MeterId == meter.Id && r.Period < period).OrderBy(r => r.Period).Select(r => r.Consumption).ToList();
+        var previous = reading?.PreviousValue ?? UtilityRules.PreviousValue(Data, rm, meter, period);
+        var consumption = reading?.Consumption;
+        var settings = Data.Settings.Billing;
+        var anomaly = consumption is { } c && ConsumptionRules.IsAnomaly(c, history, settings.AnomalyFactor,
+            kind == MeterKind.Electricity ? settings.AnomalyMinElectricity : settings.AnomalyMinWater);
+        return new MeterReadingCell(meter.Id, meter.SerialNumber, previous, reading?.CurrentValue, consumption, reading?.Id, reading?.Status,
+            anomaly, ConsumptionRules.AverageOfLast(history), reading?.Note, lockReason is not null, lockReason);
+    }
+
+    public async Task<OperationResult<ReadingSaveResult>> SaveReadingsAsync(BillingMonth period, IReadOnlyList<ReadingEntry> entries, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUtilities) is { } denied) return OperationResult<ReadingSaveResult>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct, 1.2);
+        if (period > BillingMonth.FromDate(Today)) return OperationResult<ReadingSaveResult>.Fail("Không nhập chỉ số cho kỳ tương lai.");
+        var rm = Mapper();
+        var problems = new List<string>();
+        var plan = new List<(ReadingEntry Entry, UtilityMeter Meter, UtilityReading? Existing, decimal Previous, decimal Carried)>();
+        foreach (var e in entries)
+        {
+            var room = Data.Rooms.GetById(e.RoomId);
+            var label = room is null ? $"#{e.RoomId}" : $"{room.Code} ({Labels.Of(e.Kind).ToLowerInvariant()})";
+            if (room is null || !InScope(room.PropertyId)) { problems.Add($"{label}: ngoài phạm vi."); continue; }
+            if (UtilityRules.IsLocked(Data, room.PropertyId, period)) { problems.Add($"{label}: kỳ {period} đã chốt."); continue; }
+            var stay = rm.Occupancies.Find(o => o.RoomId == room.Id).FirstOrDefault(o => o.CoversDate(period.FirstDay) || o.IsActive);
+            if (stay is not null && rm.Invoices.Find(i => i.OccupancyId == stay.Id && i.Period == period && i.Status != InvoiceStatus.Cancelled && !i.IsSettlement).Any())
+            { problems.Add($"{label}: đã phát hành hóa đơn kỳ {period} — điều chỉnh ở hóa đơn."); continue; }
+            var meter = Data.Meters.Find(m => m.RoomId == room.Id && m.Kind == e.Kind && m.Status == MeterStatus.Active).FirstOrDefault();
+            if (meter is null) { problems.Add($"{label}: phòng chưa có công tơ đang dùng."); continue; }
+            var existing = Data.Readings.Find(r => r.MeterId == meter.Id && r.Period == period).FirstOrDefault();
+            var previous = existing?.PreviousValue ?? UtilityRules.PreviousValue(Data, rm, meter, period);
+            if (e.Current < previous) { problems.Add($"{label}: chỉ số mới {Money.FormatNumber(e.Current)} nhỏ hơn chỉ số cũ {Money.FormatNumber(previous)}."); continue; }
+            if (existing is not null && existing.CurrentValue == e.Current && existing.Note == e.Note) { plan.Add((e, meter, existing, previous, 0)); continue; }
+            if (existing is { Status: ReadingStatus.Confirmed } && string.IsNullOrWhiteSpace(e.Reason))
+            { problems.Add($"{label}: sửa chỉ số đã xác nhận cần ghi lý do."); continue; }
+            var carried = existing?.CarriedConsumption ?? UtilityRules.CarriedFromReplacedMeter(Data, rm, meter);
+            plan.Add((e, meter, existing, previous, carried));
+        }
+        if (problems.Count > 0 && plan.Count == 0) return OperationResult<ReadingSaveResult>.Fail(string.Join(" ", problems));
+
+        var saved = 0;
+        var unchanged = 0;
+        Data.Write(() =>
+        {
+            foreach (var (entry, meter, existing, previous, carried) in plan)
+            {
+                if (existing is not null && existing.CurrentValue == entry.Current && existing.Note == entry.Note) { unchanged++; continue; }
+                if (existing is null)
+                {
+                    Data.Readings.Add(new UtilityReading
+                    {
+                        MeterId = meter.Id, RoomId = meter.RoomId, Kind = meter.Kind, Period = period, PreviousValue = previous, CurrentValue = entry.Current,
+                        CarriedConsumption = carried, ReadingDate = Today < period.FirstDay ? period.FirstDay : Today > period.LastDay ? period.LastDay : Today,
+                        Status = ReadingStatus.Draft, Note = entry.Note?.Trim(), RecordedBy = User.ActorName, UpdatedAt = Now
+                    });
+                }
+                else
+                {
+                    existing.Revisions.Add(new ReadingRevision { At = Now, By = User.ActorName, OldValue = existing.CurrentValue, NewValue = entry.Current, Reason = entry.Reason?.Trim() ?? "Sửa chỉ số nháp" });
+                    existing.CurrentValue = entry.Current;
+                    existing.Note = entry.Note?.Trim();
+                    existing.UpdatedAt = Now;
+                    existing.RecordedBy = User.ActorName;
+                }
+                saved++;
+            }
+            if (saved > 0) Audit("Nhập chỉ số điện nước", EntityKind.Reading, null, $"Kỳ {period}", $"Lưu {saved} chỉ số" + (problems.Count > 0 ? $", bỏ qua {problems.Count}" : ""));
+        }, EntityKind.Reading);
+        return OperationResult<ReadingSaveResult>.Ok(new ReadingSaveResult(saved, unchanged, problems),
+            problems.Count == 0 ? $"Đã lưu {saved} chỉ số." : $"Đã lưu {saved} chỉ số, {problems.Count} chỉ số chưa lưu được.");
+    }
+
+    public async Task<OperationResult<int>> ConfirmReadingsAsync(BillingMonth period, IReadOnlyList<int> roomIds, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUtilities) is { } denied) return OperationResult<int>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct);
+        var targets = Data.Readings.Find(r => r.Period == period && roomIds.Contains(r.RoomId) && r.Status == ReadingStatus.Draft)
+            .Where(r => Data.Rooms.GetById(r.RoomId) is { } room && InScope(room.PropertyId) && !UtilityRules.IsLocked(Data, room.PropertyId, period)).ToList();
+        if (targets.Count == 0) return OperationResult<int>.Fail("Không có chỉ số nháp nào để xác nhận.");
+        Data.Write(() =>
+        {
+            foreach (var r in targets) { r.Status = ReadingStatus.Confirmed; r.UpdatedAt = Now; }
+            Audit("Xác nhận chỉ số", EntityKind.Reading, null, $"Kỳ {period}", $"Xác nhận {targets.Count} chỉ số");
+        }, EntityKind.Reading);
+        return OperationResult<int>.Ok(targets.Count, $"Đã xác nhận {targets.Count} chỉ số.");
+    }
+
+    public async Task<IReadOnlyList<MeterListItem>> GetMetersAsync(int? propertyId, string? search, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var scope = ScopedPropertyIds(propertyId);
+            var roomIds = rm.Rooms.Find(r => scope.Contains(r.PropertyId)).Select(r => r.Id).ToArray();
+            return Data.Meters.Find(m => roomIds.Contains(m.RoomId))
+                .Select(m =>
+                {
+                    var room = rm.Rooms[m.RoomId];
+                    var last = Data.Readings.Find(r => r.MeterId == m.Id).OrderBy(r => r.Period).LastOrDefault();
+                    var value = m.Status == MeterStatus.Active ? rm.LastMeterValue(room.Id, m.Kind) : m.FinalReading ?? last?.CurrentValue ?? m.InitialReading;
+                    return new MeterListItem(m.Id, room.Id, room.Code, rm.PropertyName(room.PropertyId), m.Kind, m.SerialNumber, m.InstalledOn, m.Status, m.InitialReading, value, last?.Period);
+                })
+                .Where(m => TextSearch.Matches(search, m.RoomCode, m.SerialNumber, m.PropertyName))
+                .OrderBy(m => m.PropertyName).ThenBy(m => m.RoomCode).ThenBy(m => m.Kind).ThenBy(m => m.Status)
+                .ToList();
+        });
+    }
+
+    public async Task<OperationResult> ReplaceMeterAsync(MeterReplacementInput input, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUtilities) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        var room = Data.Rooms.GetById(input.RoomId);
+        if (room is null || !InScope(room.PropertyId)) return OperationResult.Fail("Không tìm thấy phòng.");
+        var old = Data.Meters.Find(m => m.RoomId == room.Id && m.Kind == input.Kind && m.Status == MeterStatus.Active).FirstOrDefault();
+        if (old is null) return OperationResult.Fail("Phòng chưa có công tơ đang dùng.");
+        var rm = Mapper();
+        var last = rm.LastMeterValue(room.Id, input.Kind);
+        var errors = new ValidationBag();
+        if (input.OldFinalReading < last) errors.Add(nameof(input.OldFinalReading), $"Chỉ số cuối công tơ cũ không nhỏ hơn chỉ số gần nhất ({Money.FormatNumber(last)}).");
+        if (Validators.Text(input.NewSerialNumber, "số công tơ mới", 40) is { } serialError) errors.Add(nameof(input.NewSerialNumber), serialError);
+        else if (Data.Meters.Exists(m => m.SerialNumber.ToUpper() == input.NewSerialNumber.Trim().ToUpper()))
+            errors.Add(nameof(input.NewSerialNumber), "Số công tơ đã tồn tại.");
+        if (input.NewInitialReading < 0) errors.Add(nameof(input.NewInitialReading), "Chỉ số đầu không được âm.");
+        if (input.Date > Today || input.Date < old.InstalledOn) errors.Add(nameof(input.Date), "Ngày thay không hợp lệ.");
+        if (Validators.Text(input.Reason, "lý do thay công tơ", 300) is { } reasonError) errors.Add(nameof(input.Reason), reasonError);
+        if (errors.HasErrors) return OperationResult.Fail(errors.Errors);
+
+        Data.Write(() =>
+        {
+            var replacement = Data.Meters.Add(new UtilityMeter
+            {
+                RoomId = room.Id, Kind = input.Kind, SerialNumber = input.NewSerialNumber.Trim(), InstalledOn = input.Date, InitialReading = input.NewInitialReading
+            });
+            old.Status = MeterStatus.Replaced;
+            old.RemovedOn = input.Date;
+            old.FinalReading = input.OldFinalReading;
+            old.ReplaceReason = input.Reason.Trim();
+            old.ReplacedByMeterId = replacement.Id;
+            Audit("Thay công tơ", EntityKind.Meter, replacement.Id, $"Phòng {room.Code}",
+                $"{Labels.Of(input.Kind)}: {old.SerialNumber} (chốt {Money.FormatNumber(input.OldFinalReading)}) → {replacement.SerialNumber} (đầu {Money.FormatNumber(input.NewInitialReading)})",
+                room.PropertyId, input.Reason);
+        }, EntityKind.Meter, EntityKind.Reading);
+        return OperationResult.Ok("Đã thay công tơ. Lượng tiêu thụ của công tơ cũ từ chỉ số gần nhất đến chỉ số chốt được cộng vào kỳ kế tiếp.");
+    }
+
+    public async Task<OperationResult> LockPeriodAsync(int propertyId, BillingMonth period, CancellationToken ct = default)
+    {
+        if (Require(Permission.LockBillingPeriod) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        if (!InScope(propertyId)) return OperationResult.Fail("Ngoài phạm vi được phân quyền.");
+        if (period > BillingMonth.FromDate(Today)) return OperationResult.Fail("Không chốt kỳ tương lai.");
+        var rm = Mapper();
+        var rows = BuildRows(rm, period, propertyId).ToList();
+        var drafts = rows.Count(r => r.Status == "entered");
+        if (drafts > 0) return OperationResult.Fail($"Còn {drafts} phòng có chỉ số chưa xác nhận — xác nhận trước khi chốt kỳ.");
+        Data.Write(() =>
+        {
+            var bp = Data.BillingPeriods.Find(b => b.PropertyId == propertyId && b.Period == period).FirstOrDefault()
+                     ?? Data.BillingPeriods.Add(new BillingPeriod { PropertyId = propertyId, Period = period });
+            bp.Status = BillingPeriodStatus.Locked;
+            bp.LockedAt = Now;
+            bp.LockedBy = User.ActorName;
+            Audit("Chốt kỳ", EntityKind.BillingPeriod, bp.Id, $"Kỳ {period}", $"Chốt kỳ {period.Label} cho {rm.PropertyName(propertyId)} — khóa sửa chỉ số và phát hành hóa đơn", propertyId);
+        }, EntityKind.BillingPeriod, EntityKind.Reading);
+        var missing = rows.Count(r => r.Status == "missing");
+        return OperationResult.Ok(missing == 0 ? $"Đã chốt kỳ {period.Label}." : $"Đã chốt kỳ {period.Label}. Lưu ý: {missing} phòng không có chỉ số kỳ này.");
+    }
+
+    public async Task<OperationResult> UnlockPeriodAsync(int propertyId, BillingMonth period, string reason, CancellationToken ct = default)
+    {
+        if (Require(Permission.LockBillingPeriod) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do mở lại kỳ (ít nhất 5 ký tự).");
+        var bp = Data.BillingPeriods.Find(b => b.PropertyId == propertyId && b.Period == period && b.Status == BillingPeriodStatus.Locked).FirstOrDefault();
+        if (bp is null || !InScope(propertyId)) return OperationResult.Fail("Kỳ chưa được chốt.");
+        Data.Write(() =>
+        {
+            bp.Status = BillingPeriodStatus.Open;
+            Audit("Mở lại kỳ", EntityKind.BillingPeriod, bp.Id, $"Kỳ {period}", $"Mở lại kỳ {period.Label}", propertyId, reason);
+        }, EntityKind.BillingPeriod, EntityKind.Reading);
+        return OperationResult.Ok($"Đã mở lại kỳ {period.Label}. Hóa đơn đã phát hành vẫn giữ nguyên.");
+    }
+}
+
+/// <summary>Quy tắc dùng chung giữa Điện nước và Tính tiền.</summary>
+internal static class UtilityRules
+{
+    public static bool IsLocked(IDataContext data, int propertyId, BillingMonth period) =>
+        data.BillingPeriods.Exists(b => b.PropertyId == propertyId && b.Period == period && b.Status == BillingPeriodStatus.Locked);
+
+    /// <summary>
+    /// Chỉ số cũ cho kỳ: lớn nhất trong chỉ số các kỳ TRƯỚC, chỉ số bàn giao (nhận/trả phòng) trước cuối kỳ và chỉ số lắp đặt của công tơ đang dùng.
+    /// </summary>
+    public static decimal PreviousValue(IDataContext data, DtoMapper rm, UtilityMeter meter, BillingMonth period)
+    {
+        var values = new List<decimal> { meter.InitialReading };
+        values.AddRange(data.Readings.Find(r => r.MeterId == meter.Id && r.Period < period).Select(r => r.CurrentValue));
+        var cutoff = period.LastDay;
+        foreach (var o in rm.Occupancies.Find(o => o.RoomId == meter.RoomId))
+            foreach (var h in new[] { o.CheckInHandover, o.CheckOutHandover })
+                if (h is not null && h.Date >= meter.InstalledOn && h.Date <= cutoff)
+                    values.Add(meter.Kind == MeterKind.Electricity ? h.ElectricityReading : h.WaterReading);
+        return values.Max();
+    }
+
+    /// <summary>Lượng tiêu thụ của công tơ cũ (từ chỉ số gần nhất đến chỉ số chốt) chuyển vào chỉ số đầu tiên của công tơ thay thế.</summary>
+    public static decimal CarriedFromReplacedMeter(IDataContext data, DtoMapper rm, UtilityMeter meter)
+    {
+        if (data.Readings.Exists(r => r.MeterId == meter.Id)) return 0;
+        var old = data.Meters.Find(m => m.ReplacedByMeterId == meter.Id).FirstOrDefault();
+        if (old?.FinalReading is not { } final) return 0;
+        var values = new List<decimal> { old.InitialReading };
+        values.AddRange(data.Readings.Find(r => r.MeterId == old.Id).Select(r => r.CurrentValue));
+        foreach (var o in rm.Occupancies.Find(o => o.RoomId == old.RoomId))
+            foreach (var h in new[] { o.CheckInHandover, o.CheckOutHandover })
+                if (h is not null && h.Date >= old.InstalledOn && h.Date < (old.RemovedOn ?? DateOnly.MaxValue))
+                    values.Add(old.Kind == MeterKind.Electricity ? h.ElectricityReading : h.WaterReading);
+        return Math.Max(0, final - values.Max());
+    }
+}
+
+
+// ===== src/SmartRent.Core/Deposit/DepositService.cs =====
+using SmartRent.Core.Common;
+using SmartRent.Core.Domain;
+using SmartRent.Core.Enums;
+using SmartRent.Core.Interfaces;
+using SmartRent.Core.Models;
+
+namespace SmartRent.Core.Services;
+
+/// <summary>Sổ tiền cọc tách khỏi doanh thu: nhận, hoàn, cấn trừ vào công nợ (qua giao dịch “cấn trừ cọc”), chuyển cọc khi chuyển phòng.</summary>
+public sealed class DepositService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IDepositService
+{
+    public async Task<IReadOnlyList<DepositBalance>> GetBalancesAsync(DepositQuery q, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        IReadOnlyList<Occupancy>? matches = Data is ISelectionQueries sql
+            ? await sql.StaysAsync(ScopedPropertyIds(q.PropertyId).ToArray(), q.Search, null, ct) : null;
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var scope = ScopedPropertyIds(q.PropertyId);
+            return (matches ?? rm.Stays(scope))
+                .Select(o => new DepositBalance(o.Id, o.TenantId, rm.TenantName(o.TenantId), o.RoomId, rm.RoomCode(o.RoomId), rm.PropertyName(rm.Rooms[o.RoomId].PropertyId),
+                    o.Status, o.CheckInDate, o.CheckOutDate, rm.DepositOf(o), rm.OutstandingOfOccupancy(o.Id)))
+                .Where(b => q.Filter switch
+                {
+                    "shortfall" => b.StayStatus == OccupancyStatus.Active && b.Summary.Shortfall > 0,
+                    "refund" => b.StayStatus == OccupancyStatus.Ended && b.Summary.Held > 0,
+                    "all" => true,
+                    _ => b.Summary.Held > 0
+                })
+                .Where(b => TextSearch.Matches(q.Search, b.TenantName, b.RoomCode, b.PropertyName))
+                .OrderByDescending(b => b.StayStatus == OccupancyStatus.Ended && b.Summary.Held > 0).ThenBy(b => b.PropertyName).ThenBy(b => b.RoomCode)
+                .ToList();
+        });
+    }
+
+    public async Task<IReadOnlyList<DepositRow>> GetLedgerAsync(int? occupancyId, int? propertyId, string? search, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var scope = ScopedPropertyIds(propertyId);
+            return rm.DepositsFor(scope).Where(d => (occupancyId is null || d.OccupancyId == occupancyId))
+                .Select(d => new DepositRow(d.Id, d.Code, d.Date, d.TenantId, rm.TenantName(d.TenantId), d.RoomId, rm.RoomCode(d.RoomId), rm.PropertyName(rm.Rooms[d.RoomId].PropertyId),
+                    d.Type, d.Amount, d.SignedAmount, d.Method, d.Note, d.RecordedBy, d.IsVoided, d.OccupancyId))
+                .Where(r => TextSearch.Matches(search, r.Code, r.TenantName, r.RoomCode, r.Note))
+                .OrderByDescending(r => r.Date).ToList();
+        });
+    }
+
+    public async Task<DepositTotals> GetTotalsAsync(int? propertyId, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct, 0.3);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var scope = ScopedPropertyIds(propertyId);
+            var txns = rm.DepositsFor(scope).Where(d => !d.IsVoided).ToList();
+            var stays = rm.Stays(scope).Select(o => (o, s: rm.DepositOf(o))).ToList();
+            decimal Sum(DepositTxnType t) => txns.Where(x => x.Type == t).Sum(x => x.Amount);
+            return new DepositTotals(FinanceMetrics.DepositsHeld(txns), Sum(DepositTxnType.Received), Sum(DepositTxnType.Refund), Sum(DepositTxnType.Deduction),
+                stays.Where(x => x.o.IsActive).Sum(x => x.s.Shortfall), stays.Count(x => !x.o.IsActive && x.s.Held > 0));
+        });
+    }
+
+    public async Task<OperationResult<int>> RecordAsync(int occupancyId, DepositTxnType type, decimal amount, PaymentMethod method, string? note, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageDeposits) is { } denied) return OperationResult<int>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct);
+        var rm = Mapper();
+        var o = Data.Occupancies.GetById(occupancyId);
+        if (o is null || !InScope(rm.Rooms[o.RoomId].PropertyId)) return OperationResult<int>.Fail("Không tìm thấy lưu trú.");
+        if (type is not (DepositTxnType.Received or DepositTxnType.Refund)) return OperationResult<int>.Fail("Chỉ ghi nhận nhận cọc hoặc hoàn cọc ở đây.");
+        if (amount <= 0) return OperationResult<int>.Fail("Amount", "Số tiền phải lớn hơn 0.");
+        if (method == PaymentMethod.DepositOffset) return OperationResult<int>.Fail("Method", "Phương thức không hợp lệ.");
+        var held = rm.DepositOf(o).Held;
+        if (type == DepositTxnType.Refund && amount > held) return OperationResult<int>.Fail("Amount", $"Số hoàn vượt số cọc đang giữ ({Money.Format(held)}).");
+        if (type == DepositTxnType.Refund && o.IsActive && rm.OutstandingOfOccupancy(o.Id) > 0 && string.IsNullOrWhiteSpace(note))
+            return OperationResult<int>.Fail("Note", "Khách còn nợ — ghi chú lý do hoàn cọc khi chưa quyết toán.");
+        var contractId = o.ContractId;
+        var id = Data.Write(() =>
+        {
+            var txn = Data.Deposits.Add(new DepositTransaction
+            {
+                Code = Data.NextCode("COC", BillingMonth.FromDate(Today), 3), TenantId = o.TenantId, RoomId = o.RoomId, ContractId = contractId, OccupancyId = o.Id,
+                Type = type, Amount = amount, Date = Now, Method = method, Note = note?.Trim() ?? (type == DepositTxnType.Received ? "Nhận tiền cọc" : "Hoàn tiền cọc"),
+                RecordedBy = User.ActorName
+            });
+            Audit(type == DepositTxnType.Received ? "Nhận tiền cọc" : "Hoàn tiền cọc", EntityKind.Deposit, txn.Id, txn.Code,
+                $"{Money.Format(amount)} · phòng {rm.RoomCode(o.RoomId)} · {rm.TenantName(o.TenantId)} (không tính doanh thu)", rm.Rooms[o.RoomId].PropertyId, note);
+            return txn.Id;
+        }, EntityKind.Deposit);
+        return OperationResult<int>.Ok(id, type == DepositTxnType.Received ? "Đã ghi nhận tiền cọc." : "Đã ghi nhận hoàn cọc.");
+    }
+
+    public async Task<OperationResult<int>> OffsetToInvoicesAsync(int occupancyId, decimal amount, string? note, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageDeposits) is { } denied) return OperationResult<int>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct);
+        var rm = Mapper();
+        var o = Data.Occupancies.GetById(occupancyId);
+        if (o is null || !InScope(rm.Rooms[o.RoomId].PropertyId)) return OperationResult<int>.Fail("Không tìm thấy lưu trú.");
+        var held = rm.DepositOf(o).Held;
+        var open = rm.Invoices.Find(i => i.OccupancyId == o.Id && i.Status == InvoiceStatus.Issued).Where(i => rm.Ledger.Outstanding(i) > 0).OrderBy(i => i.DueDate).ThenBy(i => i.Id).ToList();
+        var outstanding = open.Sum(rm.Ledger.Outstanding);
+        if (amount <= 0) return OperationResult<int>.Fail("Amount", "Số tiền phải lớn hơn 0.");
+        if (amount > held) return OperationResult<int>.Fail("Amount", $"Vượt số cọc đang giữ ({Money.Format(held)}).");
+        if (amount > outstanding) return OperationResult<int>.Fail("Amount", $"Vượt công nợ của đợt ở ({Money.Format(outstanding)}).");
+        var allocations = new List<PaymentAllocation>();
+        var remaining = amount;
+        foreach (var invoice in open)
+        {
+            if (remaining <= 0) break;
+            var a = Math.Min(remaining, rm.Ledger.Outstanding(invoice));
+            allocations.Add(new PaymentAllocation { InvoiceId = invoice.Id, Amount = a });
+            remaining -= a;
+        }
+        var id = Data.Write(() =>
+        {
+            var payment = Data.Payments.Add(new Payment
+            {
+                Code = Data.NextCode("PT", BillingMonth.FromDate(Today)), TenantId = o.TenantId, RoomId = o.RoomId, PropertyId = rm.Rooms[o.RoomId].PropertyId,
+                ReceivedAt = Now, Amount = amount, Method = PaymentMethod.DepositOffset, Note = note?.Trim() ?? "Cấn trừ tiền cọc vào công nợ",
+                RecordedBy = User.ActorName, RecordedAt = Now, Allocations = allocations, IdempotencyKey = $"offset-{o.Id}-{Guid.NewGuid():N}"
+            });
+            var txn = Data.Deposits.Add(new DepositTransaction
+            {
+                Code = Data.NextCode("COC", BillingMonth.FromDate(Today), 3), TenantId = o.TenantId, RoomId = o.RoomId, ContractId = o.ContractId, OccupancyId = o.Id,
+                Type = DepositTxnType.Deduction, Amount = amount, Date = Now, Note = $"Cấn trừ vào công nợ ({payment.Code})", RecordedBy = User.ActorName,
+                RelatedPaymentId = payment.Id, RelatedInvoiceId = allocations[0].InvoiceId
+            });
+            Audit("Cấn trừ cọc vào công nợ", EntityKind.Deposit, txn.Id, txn.Code, $"{Money.Format(amount)} — giao dịch {payment.Code} (không phải tiền thu mới)", rm.Rooms[o.RoomId].PropertyId, note);
+            return txn.Id;
+        }, EntityKind.Deposit, EntityKind.Payment, EntityKind.Invoice);
+        return OperationResult<int>.Ok(id, $"Đã cấn trừ {Money.Format(amount)} tiền cọc vào công nợ.");
+    }
+
+    public async Task<OperationResult> VoidAsync(int id, string reason, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageDeposits) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        var txn = Data.Deposits.GetById(id);
+        if (txn is null || !InScope(Data.Rooms.GetById(txn.RoomId)?.PropertyId)) return OperationResult.Fail("Không tìm thấy giao dịch cọc.");
+        if (txn.IsVoided) return OperationResult.Fail("Giao dịch đã hủy trước đó.");
+        if (txn.Type is DepositTxnType.TransferIn or DepositTxnType.TransferOut) return OperationResult.Fail("Giao dịch chuyển cọc thuộc nghiệp vụ chuyển phòng — không hủy riêng.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do (ít nhất 5 ký tự).");
+        var rm = Mapper();
+        var occupancy = rm.Occupancies.GetById(txn.OccupancyId) ?? throw new InvalidOperationException("Không tìm thấy lưu trú.");
+        if (txn.Type == DepositTxnType.Received && rm.DepositOf(occupancy).Held - txn.Amount < 0)
+            return OperationResult.Fail("Số cọc đã được hoàn/cấn trừ — hủy các giao dịch đó trước.");
+        Data.Write(() =>
+        {
+            txn.IsVoided = true;
+            if (txn.RelatedPaymentId is { } pid && Data.Payments.GetById(pid) is { IsValid: true } payment)
+            {
+                payment.Status = PaymentStatus.Voided;
+                payment.VoidedAt = Now;
+                payment.VoidedBy = User.ActorName;
+                payment.VoidReason = $"Hủy cấn trừ cọc {txn.Code}: {reason.Trim()}";
+            }
+            Audit("Hủy giao dịch cọc", EntityKind.Deposit, id, txn.Code, $"{Labels.Of(txn.Type)} {Money.Format(txn.Amount)}", Data.Rooms.GetById(txn.RoomId)?.PropertyId, reason);
+        }, EntityKind.Deposit, EntityKind.Payment, EntityKind.Invoice);
+        return OperationResult.Ok($"Đã hủy {txn.Code}.");
+    }
+}
+
+
+// ===== src/SmartRent.Core/Payment/PaymentService.cs =====
+using SmartRent.Core.Common;
+using SmartRent.Core.Domain;
+using SmartRent.Core.Enums;
+using SmartRent.Core.Interfaces;
+using SmartRent.Core.Models;
+
+namespace SmartRent.Core.Services;
+
+/// <summary>Giao dịch thu tiền: một lần thu phân bổ vào một/nhiều hóa đơn; chống ghi trùng (khóa idempotency + cảnh báo nghi trùng); hủy có lý do.</summary>
+public sealed class PaymentService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IPaymentService
+{
+    private IEnumerable<PaymentRow> Rows(DtoMapper rm, PaymentQuery q)
+    {
+        var scope = ScopedPropertyIds(q.PropertyId);
+        var company = q.PropertyId == null && User.ScopedPropertyIds == null;
+        return rm.Payments.Find(p => (p.PropertyId.HasValue ? scope.Contains(p.PropertyId.Value) : company) &&
+            (q.Method == null || p.Method == q.Method) && (q.From == null || DateOnly.FromDateTime(p.ReceivedAt) >= q.From) &&
+            (q.To == null || DateOnly.FromDateTime(p.ReceivedAt) <= q.To))
+            .Where(p => q.Filter switch
+            {
+                "Completed" => p.Status == PaymentStatus.Completed,
+                "Voided" => p.Status == PaymentStatus.Voided,
+                "cash" => p.IsCashInflow,
+                "offset" => p.Method == PaymentMethod.DepositOffset,
+                _ => true
+            })
+            .Select(rm.ToRow)
+            .Where(r => TextSearch.Matches(q.Search, r.Code, r.TenantName, r.RoomCode, r.Reference, r.InvoiceCodes));
+    }
+
+    public async Task<PagedResult<PaymentRow>> GetListAsync(PaymentQuery q, CancellationToken ct = default)
+    {
+        if (Data is IPageRepository sql)
+        {
+            var mapper = Mapper();
+            return await QueryPage<PaymentRow>(sql, q, ids =>
+                Data.Payments.Find(p => ids.Contains(p.Id)).Select(p => (p.Id, mapper.ToRow(p))), ct);
+        }
+        await SimulateLatencyAsync(ct);
+        return Data.Read(() =>
+        {
+            var rows = Rows(Mapper(), q);
+            rows = (q.SortBy, q.Descending) switch
+            {
+                ("Amount", false) => rows.OrderBy(r => r.Amount),
+                ("Amount", true) => rows.OrderByDescending(r => r.Amount),
+                ("Date", false) => rows.OrderBy(r => r.ReceivedAt),
+                ("Tenant", false) => rows.OrderBy(r => r.TenantName),
+                ("Tenant", true) => rows.OrderByDescending(r => r.TenantName),
+                _ => rows.OrderByDescending(r => r.ReceivedAt)
+            };
+            return Page(rows, q.PageIndex, q.PageSize);
+        });
+    }
+
+    public async Task<PaymentTotals> GetTotalsAsync(PaymentQuery q, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct, 0.3);
+        return Data.Read(() =>
+        {
+            var rows = Rows(Mapper(), q with { Filter = "all" }).ToList();
+            var valid = rows.Where(r => r.Status == PaymentStatus.Completed).ToList();
+            return new PaymentTotals(valid.Count, valid.Where(r => r.Method != PaymentMethod.DepositOffset).Sum(r => r.Amount),
+                valid.Where(r => r.Method == PaymentMethod.DepositOffset).Sum(r => r.Amount),
+                rows.Count(r => r.Status == PaymentStatus.Voided), rows.Where(r => r.Status == PaymentStatus.Voided).Sum(r => r.Amount));
+        });
+    }
+
+    public async Task<PaymentDetail?> GetDetailAsync(int id, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            var p = rm.Payments.GetById(id);
+            if (p is null || (p.PropertyId is { } pid && !InScope(pid))) return null;
+            var allocations = p.Allocations.Select(a => rm.Invoices.GetById(a.InvoiceId) is { } inv ? new AllocationRow(rm.ToRow(inv), a.Amount) : null)
+                .OfType<AllocationRow>().ToList();
+            return new PaymentDetail { Payment = p, Row = rm.ToRow(p), Allocations = allocations, CanVoid = User.Can(Permission.VoidPayments) && p.IsValid };
+        });
+    }
+
+    public async Task<IReadOnlyList<InvoiceRow>> GetOpenInvoicesAsync(int tenantId, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct, 0.4);
+        return Data.Read(() =>
+        {
+            var rm = Mapper();
+            return OpenInvoices(rm, tenantId).Select(rm.ToRow).ToList();
+        });
+    }
+
+    private IEnumerable<Invoice> OpenInvoices(DtoMapper rm, int tenantId) =>
+        rm.Invoices.Find(i => i.TenantId == tenantId && i.Status == InvoiceStatus.Issued).Where(i => InScope(i.PropertyId) && rm.Ledger.Outstanding(i) > 0)
+            .OrderBy(i => i.DueDate).ThenBy(i => i.Id);
+
+    public IReadOnlyList<LookupItem> GetPayers() => Data.Read(() =>
+    {
+        var rm = Mapper();
+        return rm.Invoices.Find(i => i.Status == InvoiceStatus.Issued).Where(i => InScope(i.PropertyId)).GroupBy(i => i.TenantId)
+            .Select(g =>
+            {
+                var outstanding = g.Sum(rm.Ledger.Outstanding);
+                return new LookupItem(g.Key, rm.TenantName(g.Key), outstanding > 0 ? $"Còn nợ {Money.Format(outstanding)}" : "Không còn nợ");
+            })
+            .OrderBy(x => x.Subtitle == "Không còn nợ").ThenBy(x => x.Name).ToList();
+    });
+
+    public async Task<OperationResult<int>> RecordAsync(PaymentInput input, CancellationToken ct = default)
+    {
+        if (Require(Permission.RecordPayments) is { } denied) return OperationResult<int>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct, 1.2);
+        if (string.IsNullOrWhiteSpace(input.IdempotencyKey)) return OperationResult<int>.Fail("Thiếu khóa chống ghi trùng.");
+        if (Data.Payments.Find(p => p.IdempotencyKey == input.IdempotencyKey).FirstOrDefault() is { } already)
+            return OperationResult<int>.Ok(already.Id, $"Giao dịch {already.Code} đã được ghi nhận trước đó — không ghi trùng.");
+
+        var errors = new ValidationBag();
+        if (Data.Tenants.GetById(input.TenantId) is null) errors.Add(nameof(input.TenantId), "Vui lòng chọn khách thanh toán.");
+        if (input.Amount <= 0) errors.Add(nameof(input.Amount), "Số tiền phải lớn hơn 0.");
+        if (input.Method == PaymentMethod.DepositOffset) errors.Add(nameof(input.Method), "Cấn trừ cọc thực hiện ở Sổ tiền cọc hoặc khi trả phòng.");
+        if (input.ReceivedAt > Now.AddMinutes(5)) errors.Add(nameof(input.ReceivedAt), "Thời điểm nhận tiền không được ở tương lai.");
+        if (input.ReceivedAt < Now.AddYears(-1)) errors.Add(nameof(input.ReceivedAt), "Thời điểm nhận tiền quá xa (tối đa 1 năm).");
+        if (input.Method == PaymentMethod.BankTransfer && string.IsNullOrWhiteSpace(input.Reference))
+            errors.Add(nameof(input.Reference), "Chuyển khoản cần mã tham chiếu để đối soát.");
+        if (errors.HasErrors) return OperationResult<int>.Fail(errors.Errors);
+
+        var rm = Mapper();
+        var open = OpenInvoices(rm, input.TenantId).ToList();
+        var outstanding = open.Sum(rm.Ledger.Outstanding);
+        if (open.Count == 0) return OperationResult<int>.Fail("Khách không còn hóa đơn nợ.");
+        List<PaymentAllocation> allocations;
+        if (input.Allocations.Count == 0)
+        {
+            if (input.Amount > outstanding)
+                return OperationResult<int>.Fail(nameof(input.Amount), $"Số tiền vượt tổng công nợ ({Money.Format(outstanding)}). Ghi phần dư ở Thu chi (thu khác) hoặc giảm số tiền.");
+            allocations = [];
+            var remaining = input.Amount;
+            foreach (var invoice in open)
+            {
+                if (remaining <= 0) break;
+                var amount = Math.Min(rm.Ledger.Outstanding(invoice), remaining);
+                allocations.Add(new PaymentAllocation { InvoiceId = invoice.Id, Amount = amount });
+                remaining -= amount;
+            }
+        }
+        else
+        {
+            foreach (var a in input.Allocations)
+            {
+                var invoice = open.FirstOrDefault(i => i.Id == a.InvoiceId);
+                if (invoice is null) return OperationResult<int>.Fail("Allocations", "Có hóa đơn không còn nợ hoặc không thuộc khách này.");
+                if (a.Amount <= 0 || a.Amount > rm.Ledger.Outstanding(invoice))
+                    return OperationResult<int>.Fail("Allocations", $"{invoice.Code}: số phân bổ phải lớn hơn 0 và không vượt số còn nợ ({Money.Format(rm.Ledger.Outstanding(invoice))}).");
+            }
+            if (input.Allocations.Sum(a => a.Amount) != input.Amount)
+                return OperationResult<int>.Fail("Allocations", $"Tổng phân bổ ({Money.Format(input.Allocations.Sum(a => a.Amount))}) phải bằng số tiền thu ({Money.Format(input.Amount)}).");
+            allocations = input.Allocations.Select(a => new PaymentAllocation { InvoiceId = a.InvoiceId, Amount = a.Amount }).ToList();
+        }
+
+        if (!input.ConfirmPossibleDuplicate)
+        {
+            var similar = rm.Payments.Find(p => p.Status == PaymentStatus.Completed && p.TenantId == input.TenantId && p.Amount == input.Amount).FirstOrDefault(p => Math.Abs((p.ReceivedAt - input.ReceivedAt).TotalHours) <= 24
+                                                          && (string.IsNullOrWhiteSpace(input.Reference) || string.Equals(p.Reference, input.Reference, StringComparison.OrdinalIgnoreCase)));
+            if (similar is not null)
+                return OperationResult<int>.Fail("possible-duplicate",
+                    $"Có giao dịch {similar.Code} cùng khách, cùng số tiền {Money.Format(similar.Amount)} lúc {DateFormats.DateTime(similar.ReceivedAt)}. Kiểm tra lại trước khi ghi thêm.");
+        }
+
+        var first = open.First(i => i.Id == allocations[0].InvoiceId);
+        var id = Data.Write(() =>
+        {
+            if (Data.Payments.Find(p => p.IdempotencyKey == input.IdempotencyKey).FirstOrDefault() is { } dup) return dup.Id;
+            var payment = Data.Payments.Add(new Payment
+            {
+                Code = Data.NextCode("PT", BillingMonth.FromDate(DateOnly.FromDateTime(input.ReceivedAt))), TenantId = input.TenantId, RoomId = first.RoomId,
+                PropertyId = first.PropertyId, ReceivedAt = input.ReceivedAt, Amount = input.Amount, Method = input.Method, Reference = input.Reference?.Trim(),
+                Note = input.Note?.Trim(), RecordedBy = User.ActorName, RecordedAt = Now, Allocations = allocations, IdempotencyKey = input.IdempotencyKey
+            });
+            var codes = string.Join(", ", allocations.Select(a => rm.Invoices.GetById(a.InvoiceId)!.Code));
+            Audit("Ghi nhận thanh toán", EntityKind.Payment, payment.Id, payment.Code, $"{Money.Format(payment.Amount)} ({Labels.Of(payment.Method)}) cho hóa đơn {codes}", payment.PropertyId);
+            return payment.Id;
+        }, EntityKind.Payment, EntityKind.Invoice);
+        return OperationResult<int>.Ok(id, $"Đã ghi nhận {Money.Format(input.Amount)}.");
+    }
+
+    public async Task<OperationResult> VoidAsync(int id, string reason, CancellationToken ct = default)
+    {
+        if (Require(Permission.VoidPayments) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        var payment = Data.Payments.GetById(id);
+        if (payment is null || (payment.PropertyId is { } pid && !InScope(pid))) return OperationResult.Fail("Không tìm thấy giao dịch.");
+        if (!payment.IsValid) return OperationResult.Fail("Giao dịch đã hủy trước đó.");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do hủy (ít nhất 5 ký tự).");
+        Data.Write(() =>
+        {
+            payment.Status = PaymentStatus.Voided;
+            payment.VoidedAt = Now;
+            payment.VoidedBy = User.ActorName;
+            payment.VoidReason = reason.Trim();
+            // Hủy cấn trừ cọc thì số dư cọc được khôi phục.
+            foreach (var txn in Data.Deposits.Find(d => d.RelatedPaymentId == id && !d.IsVoided)) txn.IsVoided = true;
+            Audit("Hủy giao dịch", EntityKind.Payment, id, payment.Code, $"Hủy {Money.Format(payment.Amount)} — công nợ các hóa đơn được khôi phục", payment.PropertyId, reason);
+        }, EntityKind.Payment, EntityKind.Invoice, EntityKind.Deposit);
+        return OperationResult.Ok($"Đã hủy giao dịch {payment.Code}. Công nợ các hóa đơn liên quan được khôi phục.");
+    }
+}

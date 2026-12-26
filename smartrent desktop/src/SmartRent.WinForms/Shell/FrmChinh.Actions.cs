@@ -4,8 +4,11 @@ public partial class FrmChinh
 {
     private void ConfigureActions()
     {
-        btnChiTiet.Visible = grid == dgvCoSo || grid == dgvHopDong || grid == dgvThongBao;
-        btnChiTiet.Text = grid == dgvThongBao ? "Mở" : "Chi tiết";
+        bool finance = grid == dgvHoaDon || grid == dgvThanhToan || grid == dgvTienCoc ||
+            grid == dgvDienNuoc || grid == dgvTinhTien;
+        btnChiTiet.Visible = finance || grid == dgvCoSo || grid == dgvHopDong || grid == dgvThongBao;
+        btnChiTiet.Text = Ui.Text(finance ? "Thao tác ▾" : grid == dgvThongBao ? "Mở" : "Chi tiết");
+        btnChiTiet.Width = LogicalToDeviceUnits(finance ? 112 : 92);
         colSuaPhieu.Visible = Can(Permission.ManageFinance);
         btnChuyenPhong.Visible = grid == dgvLuuTru;
         bool writable = grid == dgvNhanVien || grid == dgvPhong && Can(Permission.ManageRooms)
@@ -21,6 +24,8 @@ public partial class FrmChinh
         btnSua.Text = grid == dgvHoaDon ? "Thu tiền" : grid == dgvTinhTien ? "Lập hóa đơn" :
             grid == dgvDienNuoc ? "Ghi chỉ số" : grid == dgvThongBao ? "Đọc / bỏ đọc" :
             grid == dgvTienCoc ? "Giao dịch" : grid == dgvLuuTru ? "Trả phòng" : "Sửa";
+        btnThem.Text = Ui.Text(btnThem.Text);
+        btnSua.Text = Ui.Text(btnSua.Text);
         btnSua.Width = LogicalToDeviceUnits(writable ? 92 : 145);
         btnSua.Visible = writable || grid == dgvThuChi && Can(Permission.ManageFinance) || grid == dgvCaiDat || grid == dgvThongBao || grid == dgvTienCoc ||
             grid == dgvLuuTru || grid == dgvTinhTien || grid == dgvDienNuoc && Can(Permission.ManageUtilities) ||
@@ -65,7 +70,7 @@ public partial class FrmChinh
         {
             var properties = Get<IPropertyService>();
             return new FrmCoSo(properties, selected is PropertyListItem p ?
-                await properties.GetDetailAsync(p.Id) ?? throw Missing() : null);
+                await properties.GetDetailAsync(p.Id) ?? throw Missing() : null, Get<ISettingsService>().GetCopy().Billing);
         }
         if (grid == dgvKhachThue)
         {
@@ -91,7 +96,7 @@ public partial class FrmChinh
             if (selected is CashEntryRow { IsVoided: true }) return null;
             return new FrmThuChi(Get<IFinanceService>(), lookup, PropertyId, selected as CashEntryRow);
         }
-        if (grid == dgvCaiDat) return new FrmCaiDat(Get<ISettingsService>());
+        if (grid == dgvCaiDat) return selected is SettingsRow setting ? SettingsEditor(setting) : null;
         if (grid == dgvHopDong)
             return new FrmHopDong(Get<IContractService>(), Get<IOccupancyService>(), PropertyId);
         if (grid == dgvLuuTru && create)
@@ -151,7 +156,14 @@ public partial class FrmChinh
             form.Icon = Icon;
             form.AutoScroll = true;
             form.MaximumSize = Screen.FromControl(this).WorkingArea.Size;
+            if (form is not EntryDialog) Ui.Apply(form);
             if (form.ShowDialog(this) != DialogResult.OK) return;
+            if (grid == dgvCaiDat && Selected is SettingsRow { Section: SettingsSection.Appearance })
+            {
+                RefreshAppearance();
+                await OpenAsync(dgvCaiDat);
+                return;
+            }
             if (grid == dgvCoSo) LoadProperties();
             if (create) txtTimKiem.Text = "";
             await ScanNotificationsAsync();

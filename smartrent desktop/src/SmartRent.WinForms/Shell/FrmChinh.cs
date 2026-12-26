@@ -24,8 +24,6 @@ public partial class FrmChinh : Form
         DoubleBuffered = true;
         KeyPreview = true;
         WindowState = FormWindowState.Maximized;
-        var user = Get<IUserContext>();
-        lblNguoiDung.Text = $"{user.ActorName}    /    {StatusMapper.MapAny(user.Role).Label}     •     SQL Server";
         // Trong Designer mỗi danh sách có một tab riêng. Khi chạy, menu chọn bảng theo quyền.
         tabDanhSach.Visible = false;
         foreach (TabPage page in tabDanhSach.TabPages)
@@ -36,7 +34,9 @@ public partial class FrmChinh : Form
                 panel.Parent = pnlBang;
             }
         }
+        ConfigureSettingsGrid();
         BuildMenu();
+        RefreshAppearance();
         StyleGrid(dgvQuaHan);
         PrepareDashboard();
         colThuChiCode.MinimumWidth = LogicalToDeviceUnits(140);
@@ -80,7 +80,7 @@ public partial class FrmChinh : Form
     {
         var id = PropertyId;
         cboCoSo.Items.Clear();
-        cboCoSo.Items.Add(new LookupItem(0, "Tất cả cơ sở"));
+        cboCoSo.Items.Add(new LookupItem(0, Ui.Text("Tất cả cơ sở")));
         foreach (var p in Get<ILookupService>().GetProperties(true)) cboCoSo.Items.Add(p);
         cboCoSo.SelectedIndex = Math.Max(0, cboCoSo.Items.Cast<LookupItem>().ToList().FindIndex(p => p.Id == id));
     }
@@ -113,7 +113,9 @@ public partial class FrmChinh : Form
         Add(dgvThongBao, btnThongBao, Permission.ViewNotifications);
         Add(dgvNhanVien, btnNhanVien, Permission.ManageUsers);
         Add(dgvNhatKy, btnNhatKy, Permission.ViewAuditLog);
-        Add(dgvCaiDat, btnCaiDat, Permission.ManageSettings);
+        // Mọi tài khoản có thể chỉnh giao diện cá nhân. SettingsRows lọc các nhóm quản trị.
+        menu.Add(dgvCaiDat, btnCaiDat);
+        StyleGrid(dgvCaiDat);
         Add(dgvWebsite, btnWebsite, Permission.ManageWebsiteIntegration);
         Add(dgvTroLy, btnTroLy, Permission.UseAiAssistant);
         lblNhomTongQuan.Visible = menu.ContainsKey(dgvTongQuan) || menu.ContainsKey(dgvCoSo) || menu.ContainsKey(dgvPhong) || menu.ContainsKey(dgvKhachThue) || menu.ContainsKey(dgvHopDong) || menu.ContainsKey(dgvLuuTru);
@@ -165,11 +167,12 @@ public partial class FrmChinh : Form
         grid = target;
         grid.Parent!.Visible = true;
         menu[grid].BackColor = Color.FromArgb(30, 105, 219);
-        lblTieuDe.Text = grid == dgvThongBao ? "Thông báo" : menu[grid].Text;
+        lblTieuDe.Text = grid == dgvThongBao ? Ui.Text("Thông báo") : menu[grid].Text;
         txtTimKiem.Text = "";
         txtTimKiem.PlaceholderText = grid == dgvTroLy ? "Nhập câu hỏi cho trợ lý" :
             grid == dgvThuChi ? "Tìm mã, nội dung, đối tác" :
             grid == dgvBaoCao ? "Tìm trong bảng theo tháng" : "Tìm kiếm  (Ctrl+F)";
+        txtTimKiem.PlaceholderText = Ui.Text(txtTimKiem.PlaceholderText);
         dtpKy.Visible = grid == dgvTongQuan || grid == dgvDienNuoc || grid == dgvTinhTien;
         cboCoSo.Visible = grid == dgvTongQuan || !dtpKy.Visible && (grid == dgvPhong || grid == dgvKhachThue || grid == dgvHopDong ||
             grid == dgvLuuTru || grid == dgvHoaDon || grid == dgvThanhToan || grid == dgvTienCoc ||
@@ -201,8 +204,8 @@ public partial class FrmChinh : Form
         if (grid == dgvLuuTru)
         {
             btnThem.Width = btnSua.Width = Px(small ? 95 : 140);
-            btnThem.Text = small ? "Nhận" : "Nhận phòng";
-            btnSua.Text = small ? "Trả" : "Trả phòng";
+            btnThem.Text = Ui.Text(small ? "Nhận" : "Nhận phòng");
+            btnSua.Text = Ui.Text(small ? "Trả" : "Trả phòng");
         }
         btnXuat.Width = btnXoa.Width = Px(small ? 75 : 96);
         btnXuat.IconSvg = small ? null : "DownloadOutlined";

@@ -22,24 +22,26 @@ public partial class FrmChinh
         chartThuChi.ShowData(d);
         chartPhong.ShowData(d);
 
-        lblCoSoTongQuan.Text = $"Hiệu quả theo cơ sở    /    {Period.Month:00}.{Period.Year}";
+        lblCoSoTongQuan.Text = $"{Ui.Text("Hiệu quả theo cơ sở")}    /    {Period.Month:00}.{Period.Year}";
         Bind(dgvTongQuan, d.TopProperties,
             ["Name", "Rooms", "Occupied", "OccupancyRate", "Revenue"],
             x => [x.Name, x.Rooms, x.Occupied, x.OccupancyRate, x.Revenue]);
         FitHeight(dgvTongQuan, 6);
 
         // Cảnh báo tính theo hôm nay, không theo tháng đang chọn.
-        lblCanXuLy.Text = d.Alerts.Count == 0 ? "Việc cần xử lý    /    Không có" : $"Việc cần xử lý    /    {d.Alerts.Count} mục";
+        lblCanXuLy.Text = $"{Ui.Text("Việc cần xử lý")}    /    {(d.Alerts.Count == 0 ? Ui.Text("Không có") : d.Alerts.Count)}" +
+            (d.Alerts.Count == 0 || Ui.English ? "" : " mục");
         dgvCanXuLy.Visible = d.Alerts.Count > 0;
         Bind(dgvCanXuLy, d.Alerts.OrderByDescending(a => a.Severity),
             ["Title", "Description", "Count"],
             x => [x.Title, x.Description, x.Count]);
         foreach (DataGridViewRow row in dgvCanXuLy.Rows)
             if (row.Tag is AlertItem { Severity: NotificationSeverity.Critical })
-                row.Cells[colCanXuLyTitle.Index].Style.ForeColor = Color.Firebrick;
+                row.Cells[colCanXuLyTitle.Index].Style.ForeColor = Ui.Bad;
         FitHeight(dgvCanXuLy, 10);
 
-        lblQuaHan.Text = $"Hóa đơn quá hạn    /    {d.OverdueInvoices.Count} trong {d.OverdueCount} hóa đơn";
+        lblQuaHan.Text = Ui.English ? $"Overdue invoices    /    {d.OverdueInvoices.Count} of {d.OverdueCount}" :
+            $"Hóa đơn quá hạn    /    {d.OverdueInvoices.Count} trong {d.OverdueCount} hóa đơn";
         Bind(dgvQuaHan, d.OverdueInvoices,
             ["Code", "TenantName", "RoomCode", "PropertyName", "DaysOverdue", "Outstanding"],
             x => [x.Code, x.TenantName, x.RoomCode, x.PropertyName, x.DaysOverdue, x.Outstanding]);

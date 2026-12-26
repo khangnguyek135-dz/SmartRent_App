@@ -8,9 +8,9 @@ public enum ChartKind { Revenue, CashFlow, Rooms }
 [ToolboxItem(true)]
 public sealed class DashboardChart : Control
 {
-    private static readonly Color Ink = Color.FromArgb(26, 48, 79);
-    private static readonly Color Muted = Color.FromArgb(82, 104, 133);
-    private static readonly Color Grid = Color.FromArgb(222, 230, 241);
+    private static Color Ink => Ui.Dark ? Ui.Ink : Color.FromArgb(26, 48, 79);
+    private static Color Muted => Ui.Dark ? Color.LightSteelBlue : Color.FromArgb(82, 104, 133);
+    private static Color Grid => Ui.Dark ? Color.FromArgb(52, 70, 91) : Color.FromArgb(222, 230, 241);
     private static readonly Color Blue = Color.FromArgb(29, 103, 219);
     private static readonly Color Green = Color.FromArgb(0, 147, 125);
     private static readonly Color Orange = Color.FromArgb(234, 138, 43);

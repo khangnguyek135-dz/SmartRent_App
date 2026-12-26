@@ -32,20 +32,21 @@ public partial class FrmChinh
         var service = Get<IContractService>();
         var counts = await service.GetCountsAsync(propertyId);
         for (int i = 0; i < ContractFilters.Length; i++)
-            cboLocHopDong.Items[i] = $"{ContractFilters[i].Label} ({ContractFilters[i].Count(counts)})";
-        lblLocHopDong.Text = counts.ExpiringSoon + counts.Expired + counts.Missing == 0 ? "Không có hợp đồng cần chú ý" :
+            cboLocHopDong.Items[i] = $"{Ui.Text(ContractFilters[i].Label)} ({ContractFilters[i].Count(counts)})";
+        lblLocHopDong.Text = counts.ExpiringSoon + counts.Expired + counts.Missing == 0 ? Ui.Text("Không có hợp đồng cần chú ý") :
+            Ui.English ? $"Needs attention:  {counts.ExpiringSoon} expiring   •   {counts.Expired} expired   •   {counts.Missing} tenants without contract" :
             $"Cần chú ý:  {counts.ExpiringSoon} sắp hết hạn   •   {counts.Expired} đã hết hạn   •   {counts.Missing} khách chưa có hợp đồng";
 
         Bind(grid, await PageAsync(i => service.GetListAsync(
             new(PropertyId: propertyId, Search: txtTimKiem.Text, Filter: ContractFilter, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
             ["Code", "TenantName", "RoomCode", "StartDate", "EndDate", "Status", "MonthlyRent", "PropertyName", "Remaining"],
-            x => [x.Code ?? "—", x.TenantName, x.RoomCode, x.StartDate, x.EndDate, x.Status is { } s ? s : "Chưa có hợp đồng",
+            x => [x.Code ?? "—", x.TenantName, x.RoomCode, x.StartDate, x.EndDate, x.Status is { } s ? s : Ui.Text("Chưa có hợp đồng"),
                 x.MonthlyRent, x.PropertyName, x.RemainingText ?? x.StayNote]);
         foreach (DataGridViewRow row in grid.Rows)
         {
             var cell = row.Cells[colHopDongStatus.Index];
-            if (row.Tag is ContractListItem { Status: null or ContractDisplayStatus.Expired }) cell.Style.ForeColor = Color.Firebrick;
-            if (row.Tag is ContractListItem { Status: ContractDisplayStatus.ExpiringSoon }) cell.Style.ForeColor = Color.DarkOrange;
+            if (row.Tag is ContractListItem { Status: null or ContractDisplayStatus.Expired }) cell.Style.ForeColor = Ui.Bad;
+            if (row.Tag is ContractListItem { Status: ContractDisplayStatus.ExpiringSoon }) cell.Style.ForeColor = Ui.Warn;
         }
     }
 
@@ -62,12 +63,14 @@ public partial class FrmChinh
         if (item.ContractId is { } id)
         {
             using var form = await ContractFormAsync(id);
+            Ui.Apply(form);
             form.ShowDialog(this);
             changed = form.Changed;
         }
         else if (Can(Permission.ManageContracts))
         {
             using var form = new FrmHopDong(Get<IContractService>(), Get<IOccupancyService>(), item.PropertyId, null, item.TenantId, item.RoomId) { Icon = Icon };
+            Ui.Apply(form);
             changed = form.ShowDialog(this) == DialogResult.OK;
         }
         else { Detail(); return; }

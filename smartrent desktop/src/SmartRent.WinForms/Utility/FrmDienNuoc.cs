@@ -16,9 +16,9 @@ public partial class FrmDienNuoc : Form
         service = utilities;
         room = row;
         period = month;
-        Text = $"Ghi chỉ số • {row.RoomCode} • {month.Label}";
-        lblDien.Text = $"Điện   /   Chỉ số cũ: {row.Electricity?.Previous}";
-        lblNuoc.Text = $"Nước   /   Chỉ số cũ: {row.Water?.Previous}";
+        Text = $"{Ui.Text("Ghi chỉ số")} • {row.RoomCode} • {month.Month:00}/{month.Year}";
+        lblDien.Text = $"{Ui.Text("Điện")}   /   {(Ui.English ? "Previous" : "Chỉ số cũ")}: {row.Electricity?.Previous}";
+        lblNuoc.Text = $"{Ui.Text("Nước")}   /   {(Ui.English ? "Previous" : "Chỉ số cũ")}: {row.Water?.Previous}";
         numDien.Enabled = row.Electricity is { Locked: false };
         numNuoc.Enabled = row.Water is { Locked: false };
         numDien.DecimalPlaces = numNuoc.DecimalPlaces = 2;

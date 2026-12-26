@@ -10,13 +10,27 @@ public partial class FrmChinh
     private Font? unreadFont;
     private int? keepNotification; // Giữ dòng đang chọn sau khi tải lại.
 
+    private static readonly string[] NotificationStates = ["Chưa xử lý", "Chưa đọc", "Tất cả"];
+    private static readonly string[] NotificationTypes = ["Tất cả loại", .. Enum.GetValues<NotificationType>().Select(t => Labels.Of(t))];
+
+    // Gọi lại khi đổi ngôn ngữ.
+    private void TranslateNotifications()
+    {
+        if (cboLocThongBao.Items.Count > 0)
+        {
+            for (int i = 0; i < NotificationStates.Length; i++) cboLocThongBao.Items[i] = Ui.Text(NotificationStates[i]);
+            for (int i = 0; i < NotificationTypes.Length; i++) cboLoaiThongBao.Items[i] = Ui.Text(NotificationTypes[i]);
+        }
+        ShowUnreadText();
+    }
+
     private void PrepareNotifications()
     {
-        cboLocThongBao.Items.AddRange(["Chưa xử lý", "Chưa đọc", "Tất cả"]);
+        cboLocThongBao.Items.AddRange(NotificationStates);
         cboLocThongBao.SelectedIndex = 0;
-        cboLoaiThongBao.Items.Add("Tất cả loại");
-        foreach (var type in Enum.GetValues<NotificationType>()) cboLoaiThongBao.Items.Add(Labels.Of(type));
+        cboLoaiThongBao.Items.AddRange(NotificationTypes);
         cboLoaiThongBao.SelectedIndex = 0;
+        TranslateNotifications();
         cboLocThongBao.SelectionChangeCommitted += async (_, _) => await RunAsync(ReloadAsync);
         cboLoaiThongBao.SelectionChangeCommitted += async (_, _) => await RunAsync(ReloadAsync);
         btnDaXuLy.Click += async (_, _) => await RunAsync(HandleNotificationAsync);
@@ -47,9 +61,13 @@ public partial class FrmChinh
     {
         var service = Get<INotificationService>();
         unreadCount = await Task.Run(service.GetUnreadCount);
-        if (IsDisposed) return;
+        if (!IsDisposed) ShowUnreadText();
+    }
+
+    private void ShowUnreadText()
+    {
         var count = unreadCount > 99 ? "99+" : unreadCount.ToString();
-        btnThongBao.Text = unreadCount == 0 ? "Thông báo" : $"Thông báo ({count})";
+        btnThongBao.Text = Ui.Text("Thông báo") + (unreadCount == 0 ? "" : $" ({count})");
         btnChuong.Text = unreadCount == 0 ? "" : count;
         btnDocTatCa.Enabled = unreadCount > 0;
     }
@@ -65,7 +83,8 @@ public partial class FrmChinh
             keepNotification = (Selected as NotificationItem)?.Id;
             await LoadNotificationsAsync();
         }
-        AntdUI.Notification.info(this, "Có thông báo mới", $"{unreadCount - before} việc vừa phát sinh, {unreadCount} thông báo chưa đọc.", AntdUI.TAlignFrom.BR);
+        AntdUI.Notification.info(this, Ui.Text("Có thông báo mới"), Ui.English ? $"{unreadCount - before} new, {unreadCount} unread." :
+            $"{unreadCount - before} việc vừa phát sinh, {unreadCount} thông báo chưa đọc.", AntdUI.TAlignFrom.BR);
     }
 
     private async Task LoadNotificationsAsync()
@@ -84,7 +103,7 @@ public partial class FrmChinh
             if (item.IsHandled) row.DefaultCellStyle.ForeColor = Color.Gray;
             else if (!item.IsRead) row.DefaultCellStyle.Font = unreadFont;
             if (!item.IsHandled && item.Severity is NotificationSeverity.Critical or NotificationSeverity.Warning)
-                row.Cells[colThongBaoSeverity.Index].Style.ForeColor = item.Severity == NotificationSeverity.Critical ? Color.Firebrick : Color.DarkOrange;
+                row.Cells[colThongBaoSeverity.Index].Style.ForeColor = item.Severity == NotificationSeverity.Critical ? Ui.Bad : Ui.Warn;
             if (item.Id == selected) dgvThongBao.CurrentCell = row.Cells[0];
         }
         btnDaXuLy.Enabled = dgvThongBao.CurrentRow?.Tag is NotificationItem { IsHandled: false };

@@ -57,17 +57,17 @@ public partial class FrmChinh
                 {
                     DateTime dt => dt,
                     DateOnly date => date,
-                    PaymentMethod method => Labels.Of(method),
+                    PaymentMethod method => Ui.Text(Labels.Of(method)),
                     CashDirection direction => Labels.Of(direction),
-                    Enum status => StatusMapper.MapAny(status).Label,
-                    bool flag => flag ? "Có" : "Không",
+                    Enum status => Ui.Text(StatusMapper.MapAny(status).Label),
+                    bool flag => Ui.Text(flag ? "Có" : "Không"),
                     _ => data[i]
                 };
             }
             foreach (DataGridViewCell cell in line.Cells)
             {
-                if (cell.Value is "Quá hạn" or "Bảo trì" or "Khẩn cấp") cell.Style.ForeColor = Color.Firebrick;
-                if (cell.Value is "Đang thuê" or "Đã thanh toán" or "Hoạt động") cell.Style.ForeColor = Color.Teal;
+                if (cell.Value is "Quá hạn" or "Bảo trì" or "Khẩn cấp") cell.Style.ForeColor = Ui.Bad;
+                if (cell.Value is "Đang thuê" or "Đã thanh toán" or "Hoạt động") cell.Style.ForeColor = Ui.Dark ? Color.Turquoise : Color.Teal;
             }
         }
     }
@@ -83,7 +83,7 @@ public partial class FrmChinh
         if (grid == null) return;
         if (Paged(grid))
         {
-            lblTrangThai.Text = $"Trang {pageIndex + 1} / {Math.Max(1, pageCount)}    •    {totalRows} dòng    •    F5  Tải lại" +
+            lblTrangThai.Text = $"{Ui.Text("Trang")} {pageIndex + 1} / {Math.Max(1, pageCount)}    •    {totalRows} {Ui.Text("dòng")}    •    F5  {Ui.Text("Tải lại")}" +
                 (btnSua.Visible ? "    F2  " + btnSua.Text : "");
             return;
         }
@@ -95,8 +95,8 @@ public partial class FrmChinh
         }
         if (grid.CurrentRow is not { Visible: true })
             grid.CurrentCell = grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => r.Visible)?.Cells.Cast<DataGridViewCell>().FirstOrDefault(c => c.Visible);
-        lblTrangThai.Text = $"{count} / {grid.Rows.Count} dòng     •     F5  Tải lại      " +
-            (btnSua.Visible ? "F2  " + btnSua.Text : "Nhấp đúp để xem chi tiết") +
+        lblTrangThai.Text = $"{count} / {grid.Rows.Count} {Ui.Text("dòng")}     •     F5  {Ui.Text("Tải lại")}      " +
+            (btnSua.Visible ? "F2  " + btnSua.Text : Ui.Text("Nhấp đúp để xem chi tiết")) +
             (btnThem.Visible ? "      Insert  " + btnThem.Text : "") +
             (grid == dgvBaoCao ? $"     •     {dtpTuKy.Value:MM/yyyy} – {dtpDenKy.Value:MM/yyyy}" : "");
     }

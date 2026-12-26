@@ -86,6 +86,51 @@ public partial class FrmChinh
                 }
             }
             if (!table.Visible || table.Columns.Count == 0) throw new Exception("Grid not visible");
+            if (table == dgvHoaDon || table == dgvThanhToan || table == dgvTienCoc ||
+                table == dgvDienNuoc || table == dgvTinhTien)
+            {
+                if (!btnChiTiet.Visible) throw new Exception("Missing financial actions: " + table.Name);
+                using var actions = FinanceMenu();
+                if (table == dgvTinhTien)
+                {
+                    txtTimKiem.Text = "no-batch-matches-57321";
+                    await ReloadAsync();
+                    if (ReadyRows().Length != 0) throw new Exception("Hidden rows included in bulk billing");
+                    txtTimKiem.Text = "";
+                    await ReloadAsync();
+                }
+                log.WriteLine($"{actions.Items.Count} finance options");
+            }
+            if (table == dgvCaiDat)
+            {
+                var sections = SettingsRows().ToArray();
+                if (sections.Length != 6) throw new Exception("Missing settings");
+                foreach (var row in sections)
+                {
+                    using var editor = SettingsEditor(row);
+                    editor.ShowInTaskbar = false;
+                    editor.Shown += (_, _) => editor.Location = Location;
+                    editor.Show(this);
+                    Capture(editor, "Settings-" + row.Section);
+                    editor.Close();
+                }
+                var service = Get<ISettingsService>();
+                var preferences = service.GetCopy();
+                preferences.Appearance.Theme = "Dark";
+                preferences.Appearance.Language = "en-US";
+                if (!(await service.SaveSectionAsync(SettingsSection.Appearance, preferences)).Success)
+                    throw new Exception("Save appearance");
+                RefreshAppearance();
+                await OpenAsync(dgvCaiDat);
+                if (!Ui.Dark || btnCaiDat.Text != "Settings" || dgvCaiDat.Columns[0].HeaderText != "Settings group")
+                    throw new Exception("Dark or English settings");
+                Capture(this, "Settings-Dark");
+                await OpenAsync(dgvHoaDon);
+                if (btnChiTiet.Text != "Actions ▾") throw new Exception("English toolbar");
+                Capture(this, "Invoices-Dark");
+                await OpenAsync(dgvCaiDat);
+                log.WriteLine("Settings and dark English controls OK");
+            }
             if (table == dgvPhong && table.Rows[0].Cells["colPhongCode"].Value?.ToString() != ((RoomListItem)table.Rows[0].Tag!).Code)
                 throw new Exception("Room columns");
             if (table == dgvTongQuan || table == dgvPhong || table == dgvBaoCao || table == dgvThuChi || table == dgvCoSo)
@@ -245,6 +290,11 @@ public partial class FrmChinh
                 editor.Close();
             }
         }
+        Ui.Set(new AppearanceSettings());
+        Ui.Apply(this);
+        TranslateNotifications();
+        if (btnCaiDat.Text != "Cài đặt" || dgvCaiDat.Columns[0].HeaderText != "Nhóm cài đặt")
+            throw new Exception("Vietnamese captions not restored");
         await OpenAsync(dgvPhong);
         var count = dgvPhong.Rows.Count;
         using (var form = await EditorAsync(true) ?? throw new Exception("Room editor"))
@@ -307,7 +357,7 @@ public partial class FrmChinh
             var after = test.ReadRoom(room.Id) ?? throw new Exception("SQL update missing");
             if (before.Rent != 4000000 || after.Rent != 4200000 || before.Created != after.Created || after.Updated <= before.Updated)
                 throw new Exception("SQL values or timestamps incorrect");
-            test.CheckReopen(room.Id);
+            test.CheckReopen(room.Id, Get<IUserContext>().CurrentUser!.Id);
             log.WriteLine("SQL property tariff, manual room rates and edited cash entry persisted OK");
             log.WriteLine("SQL insert, update, timestamps, reopen, rollback OK");
         }
@@ -330,6 +380,9 @@ public partial class FrmChinh
             while (other.grid == null || other.busy) await Task.Delay(20);
             if (!other.menu.ContainsKey(other.dgvTongQuan)) throw new Exception("Dashboard");
             if (other.menu.ContainsKey(other.dgvNhanVien) != Can(Permission.ManageUsers)) throw new Exception("Menu permissions");
+            await other.OpenAsync(other.dgvCaiDat);
+            if (other.dgvCaiDat.Rows.Count != (Can(Permission.ManageSettings) ? 6 : 1))
+                throw new Exception($"Settings permissions: {account.Role}");
             await other.OpenAsync(other.dgvPhong);
             if (other.btnThem.Visible != Can(Permission.ManageRooms)) throw new Exception($"Room permissions {account.Role} {other.grid.Name} {other.btnThem.Visible} {Can(Permission.ManageRooms)}");
             if (other.dgvPhong.Rows.Cast<DataGridViewRow>().Any(r => !Get<IUserContext>().CanAccessProperty(((RoomListItem)r.Tag!).PropertyId)))

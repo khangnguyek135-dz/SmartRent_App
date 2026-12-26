@@ -54,12 +54,12 @@ public sealed class ReportChart : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         using var small = new Font("Segoe UI", 12, GraphicsUnit.Pixel);
         using var bold = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel);
-        using var ink = new SolidBrush(Color.FromArgb(31, 53, 85));
+        using var ink = new SolidBrush(Ui.Ink);
         using var blue = new SolidBrush(Color.FromArgb(38, 105, 221));
         using var green = new SolidBrush(Color.FromArgb(0, 138, 100));
         using var orange = new SolidBrush(Color.FromArgb(235, 137, 22));
         using var violet = new SolidBrush(Color.FromArgb(126, 74, 210));
-        using var grid = new Pen(Color.FromArgb(225, 233, 244));
+        using var grid = new Pen(Ui.Dark ? Color.FromArgb(52, 70, 91) : Color.FromArgb(225, 233, 244));
         var months = d.Months;
         var now = BillingMonth.FromDate(DateTime.Today);
         var average = months.Where(m => m.Period <= now).Select(m => m.OccupancyRate).DefaultIfEmpty().Average();
