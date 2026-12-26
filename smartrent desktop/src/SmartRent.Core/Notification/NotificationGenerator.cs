@@ -23,7 +23,9 @@ public static class NotificationGenerator
         var prefs = data.Settings.Notifications;
         var billing = data.Settings.Billing;
 
-        var invoices = data.Invoices.Find(i => i.Period == period || i.Status == InvoiceStatus.Issued && i.DueDate < today);
+        // Chỉ cần hóa đơn kỳ này và hóa đơn còn nợ; SQL lọc sẵn để không tính lại toàn bộ hóa đơn cũ đã thu đủ.
+        var invoices = data is IFinancialQueries sql ? sql.OpenInvoices(data.Properties.GetAll().Select(p => p.Id).ToArray(), period)
+            : data.Invoices.Find(i => i.Period == period || i.Status == InvoiceStatus.Issued && i.DueDate < today);
         var ledger = new DtoMapper(data,today,now).Ledger;
         var tenants = data.Tenants;
         var rooms = new EntityLookup<Room>(data.Rooms);
@@ -38,7 +40,13 @@ public static class NotificationGenerator
             activeKeys.Add(key);
             if (existing.TryGetValue(key, out var current))
             {
-                // Cập nhật nội dung (ví dụ số ngày quá hạn) nhưng giữ trạng thái đọc/xử lý.
+                // Chỉ mở lại thông báo do hệ thống tự đóng. Giữ nguyên thao tác xử lý thủ công.
+                if (current.IsHandled && current.HandledBy == AutoHandled)
+                {
+                    current.IsHandled = current.IsRead = false;
+                    current.HandledAt = null;
+                    current.HandledBy = null;
+                }
                 current.Title = title;
                 current.Message = message;
                 current.Severity = severity;

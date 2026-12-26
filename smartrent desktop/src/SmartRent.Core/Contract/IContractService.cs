@@ -51,6 +51,7 @@ public sealed class ContractDetail
     public bool CanActivate { get; init; }
     public string? ActivateBlockReason { get; init; }
     public bool CanRenew { get; init; }
+    public string? RenewBlockReason { get; init; }
     public bool CanAmend { get; init; }
     public bool CanTerminate { get; init; }
 }

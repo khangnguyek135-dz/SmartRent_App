@@ -38,6 +38,7 @@ public partial class FrmChinh : Form
         }
         BuildMenu();
         StyleGrid(dgvQuaHan);
+        PrepareDashboard();
         colThuChiCode.MinimumWidth = LogicalToDeviceUnits(140);
         colBaoCaoPeriod.MinimumWidth = LogicalToDeviceUnits(129);
         dgvQuaHan.CellDoubleClick += async (_, e) =>
@@ -54,7 +55,13 @@ public partial class FrmChinh : Form
         };
         LoadProperties();
         PrepareFilters();
-        Shown += async (_, _) => await RunAsync(() => OpenAsync(menu.Keys.First()));
+        PrepareContracts();
+        PrepareNotifications();
+        Shown += async (_, _) => await RunAsync(async () =>
+        {
+            await OpenAsync(menu.Keys.First());
+            await ScanNotificationsAsync();
+        });
         Resize += (_, _) => { if (grid != null) LayoutPage(); };
         ConfigurePaging();
         cboCoSo.SelectionChangeCommitted += async (_, _) => await RunAsync(ReloadAsync);
@@ -63,7 +70,7 @@ public partial class FrmChinh : Form
         {
             if (busy) return;
             if (e.Control && e.KeyCode == Keys.F) { txtTimKiem.Focus(); e.SuppressKeyPress = true; }
-            if (e.KeyCode == Keys.F5) await RunAsync(ReloadAsync);
+            if (e.KeyCode == Keys.F5) await RunAsync(RefreshAsync);
             if (e.KeyCode == Keys.Insert && btnThem.Visible) await RunAsync(() => EditAsync(true));
             if (e.KeyCode == Keys.F2 && btnSua.Visible) await RunAsync(() => EditAsync(false));
         };
@@ -118,7 +125,8 @@ public partial class FrmChinh : Form
     private async void dgvDanhSach_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex < 0 || busy || sender == dgvThuChi && e.ColumnIndex == colSuaPhieu.Index) return;
-        if (btnSua.Visible) await RunAsync(() => EditAsync(false));
+        if (grid == dgvHopDong || grid == dgvThongBao) await RunAsync(OpenSelectedAsync);
+        else if (btnSua.Visible) await RunAsync(() => EditAsync(false));
         else Detail();
     }
 
@@ -126,14 +134,20 @@ public partial class FrmChinh : Form
     {
         if (busy) return;
         busy = true;
-        pnlLocSo.Enabled = pnlKy.Enabled = pnlMenu.Enabled = flpLenh.Enabled = btnTaiLai.Enabled = cboCoSo.Enabled = dtpKy.Enabled = false;
+        SetEnabled(false);
         try { await action(); }
         catch (Exception ex) { if (!IsDisposed) MessageBox.Show(this, ex.Message, Text); }
         finally
         {
             busy = false;
-            if (!IsDisposed) pnlLocSo.Enabled = pnlKy.Enabled = pnlMenu.Enabled = flpLenh.Enabled = btnTaiLai.Enabled = cboCoSo.Enabled = dtpKy.Enabled = true;
+            if (!IsDisposed) SetEnabled(true);
         }
+    }
+
+    private void SetEnabled(bool enabled)
+    {
+        foreach (var part in new Control[] { pnlLocSo, pnlLocHopDong, pnlLocThongBao, pnlKy, pnlMenu, btnChuong, flpLenh, btnTaiLai, cboCoSo, dtpKy })
+            part.Enabled = enabled;
     }
 
     private async Task OpenAsync(DataGridView target)
@@ -147,34 +161,36 @@ public partial class FrmChinh : Form
         orderBy = null;
         descending = false;
         pageIndex = 0;
+        cboLocHopDong.SelectedIndex = cboLocThongBao.SelectedIndex = cboLoaiThongBao.SelectedIndex = 0;
         grid = target;
         grid.Parent!.Visible = true;
         menu[grid].BackColor = Color.FromArgb(30, 105, 219);
-        lblTieuDe.Text = menu[grid].Text;
+        lblTieuDe.Text = grid == dgvThongBao ? "Thông báo" : menu[grid].Text;
         txtTimKiem.Text = "";
         txtTimKiem.PlaceholderText = grid == dgvTroLy ? "Nhập câu hỏi cho trợ lý" :
             grid == dgvThuChi ? "Tìm mã, nội dung, đối tác" :
             grid == dgvBaoCao ? "Tìm trong bảng theo tháng" : "Tìm kiếm  (Ctrl+F)";
         dtpKy.Visible = grid == dgvTongQuan || grid == dgvDienNuoc || grid == dgvTinhTien;
-        cboCoSo.Visible = !dtpKy.Visible && (grid == dgvPhong || grid == dgvKhachThue || grid == dgvHopDong ||
+        cboCoSo.Visible = grid == dgvTongQuan || !dtpKy.Visible && (grid == dgvPhong || grid == dgvKhachThue || grid == dgvHopDong ||
             grid == dgvLuuTru || grid == dgvHoaDon || grid == dgvThanhToan || grid == dgvTienCoc ||
             grid == dgvThuChi || grid == dgvBaoCao || grid == dgvBaoTri || grid == dgvTaiSan);
-        lblTomTat.Visible = grid == dgvTongQuan;
+        kpiTongQuan.Visible = grid == dgvTongQuan;
         if (grid == dgvTongQuan) pnlTongQuan.AutoScrollPosition = Point.Empty;
         ConfigureActions();
         LayoutPage();
-        await ReloadAsync();
+        await RefreshAsync();
     }
 
     private void LayoutPage()
     {
         int Px(int v) => LogicalToDeviceUnits(v);
-        lblNguoiDung.Width = Math.Min(Px(450), btnDangXuat.Left - Px(500));
-        lblNguoiDung.Left = btnDangXuat.Left - lblNguoiDung.Width - Px(12);
+        btnChuong.Left = btnDangXuat.Left - btnChuong.Width;
+        lblNguoiDung.Width = Math.Min(Px(450), btnChuong.Left - Px(455));
+        lblNguoiDung.Left = btnChuong.Left - lblNguoiDung.Width - Px(6);
         lblTieuDe.Width = lblNguoiDung.Left - lblTieuDe.Left;
         cboCoSo.Top = dtpKy.Top = Px(74);
         btnTaiLai.Top = Px(65);
-        lblTomTat.SetBounds(pnlBang.Left, Px(118), pnlBang.Width, Px(54));
+        kpiTongQuan.SetBounds(pnlBang.Left, Px(118), pnlBang.Width, Px(124));
         int right = ClientSize.Width - Px(18);
         int start = pnlMenu.Right + Px(17);
         int pagingWidth = Paged(grid) ? Px(184) : 0;
@@ -194,13 +210,20 @@ public partial class FrmChinh : Form
         int tools = flpLenh.Controls.Cast<Control>().Where(c => c.Visible).Sum(c => c.Width);
         flpLenh.SetBounds(right - tools, Px(65), tools, Px(46));
         btnTaiLai.Left = Math.Min(start + Px(540), flpLenh.Left - Px(50));
-        int filterWidth = cboCoSo.Visible ? Px(small ? 158 : 200) : dtpKy.Visible ? Px(140) : 0;
-        cboCoSo.Width = dtpKy.Width = Math.Max(Px(120), filterWidth);
-        cboCoSo.Left = dtpKy.Left = btnTaiLai.Left - filterWidth - Px(10);
-        txtTimKiem.Width = Math.Min(Px(420), cboCoSo.Left - start - Px(8));
+        // Xếp từ phải sang trái: tháng, cơ sở, phần còn lại cho ô tìm kiếm.
+        cboCoSo.Width = Px(small ? 158 : 200);
+        dtpKy.Width = Px(small ? 120 : 140);
+        int left = btnTaiLai.Left - Px(10);
+        foreach (var filter in new Control[] { dtpKy, cboCoSo })
+        {
+            if (!filter.Visible) continue;
+            filter.Left = left - filter.Width;
+            left = filter.Left - Px(8);
+        }
+        txtTimKiem.Width = Math.Min(Px(420), left - start);
         bool dashboard = grid == dgvTongQuan;
         var bottom = lblTrangThai.Top - Px(5);
-        int top = dashboard ? lblTomTat.Bottom + Px(10) : Px(123);
+        int top = dashboard ? kpiTongQuan.Bottom + Px(10) : Px(123);
         pnlBang.Top = top;
         pnlBang.Height = Math.Max(1, bottom - top);
         chartBaoCao.Height = Math.Clamp(pnlBang.Height - Px(161), Px(245), Px(355));
@@ -217,7 +240,13 @@ public partial class FrmChinh : Form
 
     private async void btnTaiLai_Click(object? sender, EventArgs e)
     {
-        await RunAsync(ReloadAsync);
+        await RunAsync(RefreshAsync);
+    }
+
+    private Task RefreshAsync()
+    {
+        scanOnReload = true;
+        return ReloadAsync();
     }
 
     private async void btnThem_Click(object? sender, EventArgs e)

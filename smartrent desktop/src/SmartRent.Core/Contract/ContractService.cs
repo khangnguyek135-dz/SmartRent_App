@@ -124,6 +124,8 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
                 .OrderByDescending(i => i.Period).ThenByDescending(i => i.CreatedAt).Select(rm.ToRow).ToList();
             var canManage = User.Can(Permission.ManageContracts);
             var activateBlock = c.Status == ContractStatus.Draft ? ActivationBlock(rm, c) : null;
+            var signed = c.Status is ContractStatus.Active or ContractStatus.Expired;
+            var renewBlock = signed ? RenewalBlock(rm, c, 1) : null;
             var display = rm.DisplayStatusOf(c);
             var previous = c.PreviousContractId is { } pid && rm.Contracts.TryGetValue(pid, out var p) ? rm.ToSummary(p) : null;
             var next = rm.Contracts.Find(x => x.PreviousContractId == id).FirstOrDefault();
@@ -147,9 +149,10 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
                 CanEditDraft = canManage && c.Status == ContractStatus.Draft,
                 CanActivate = canManage && c.Status == ContractStatus.Draft && activateBlock is null,
                 ActivateBlockReason = activateBlock,
-                CanRenew = canManage && c.Status is ContractStatus.Active or ContractStatus.Expired,
+                CanRenew = canManage && signed && renewBlock is null,
+                RenewBlockReason = renewBlock,
                 CanAmend = canManage && c.Status == ContractStatus.Active && display != ContractDisplayStatus.Expired,
-                CanTerminate = canManage && c.Status is ContractStatus.Active or ContractStatus.Expired
+                CanTerminate = canManage && signed
             };
         });
     }
@@ -263,15 +266,31 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
     private string? ActivationBlock(DtoMapper rm, Contract c)
     {
         if (rm.Tenants.TryGetValue(c.TenantId, out var t) && t.IsArchived) return "Hồ sơ khách đã lưu trữ.";
+        if (c.EndDate < Today) return $"Thời hạn trong bản nháp đã qua ({DateFormats.Date(c.EndDate)}) — sửa lại ngày trước khi ký.";
         var occupant = rm.ActiveOccupancyOfRoom(c.RoomId);
         if (occupant is not null && occupant.TenantId != c.TenantId) return "Phòng đang có khách khác ở.";
-        var overlap = rm.Contracts.Find(x => x.Id != c.Id && x.RoomId == c.RoomId && x.Status == ContractStatus.Active).FirstOrDefault(x => x.TenantId != c.TenantId && x.StartDate <= c.EndDate && x.EndDate >= c.StartDate);
-        if (overlap is not null) return $"Phòng đã có hợp đồng {overlap.Code} hiệu lực trùng thời gian.";
         var tenantStay = rm.ActiveOccupancyOfTenant(c.TenantId);
         if (tenantStay is not null && tenantStay.RoomId != c.RoomId) return "Khách đang ở phòng khác — dùng Chuyển phòng để lập hợp đồng phòng mới.";
         if (tenantStay is not null && rm.ContractOf(tenantStay) is { } linked && linked.EndDate >= c.StartDate)
             return $"Khách đang có hợp đồng {linked.Code} còn hiệu lực đến {DateFormats.Date(linked.EndDate)} — dùng Gia hạn thay vì lập mới.";
-        return null;
+        return Overlap(rm, c, c.StartDate, c.EndDate);
+    }
+
+    /// <summary>Một phòng không có hai hợp đồng hiệu lực trùng thời gian, kể cả của cùng một khách.</summary>
+    private static string? Overlap(DtoMapper rm, Contract c, DateOnly start, DateOnly end) =>
+        rm.Contracts.Find(x => x.Id != c.Id && x.RoomId == c.RoomId && x.Status == ContractStatus.Active)
+            .FirstOrDefault(x => x.StartDate <= end && x.EndDate >= start) is { } other
+            ? $"Phòng đã có hợp đồng {other.Code} hiệu lực trùng thời gian." : null;
+
+    /// <summary>Lý do không thể gia hạn thêm một số tháng (null = được).</summary>
+    private static string? RenewalBlock(DtoMapper rm, Contract c, int months)
+    {
+        if (rm.Tenants.TryGetValue(c.TenantId, out var t) && t.IsArchived) return "Hồ sơ khách đã lưu trữ.";
+        if (c.OccupancyId is { } stayId && rm.Occupancies.GetById(stayId) is { IsActive: false }) return "Khách đã rời phòng — lập hợp đồng mới thay vì gia hạn.";
+        var occupant = rm.ActiveOccupancyOfRoom(c.RoomId);
+        if (occupant is not null && occupant.TenantId != c.TenantId) return "Phòng đang có khách khác ở.";
+        var start = c.EndDate.AddDays(1);
+        return Overlap(rm, c, start, ContractRules.EndDate(start, months));
     }
 
     public async Task<OperationResult> ActivateAsync(int id, DateOnly signedOn, CancellationToken ct = default)
@@ -325,6 +344,7 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         if (input.DurationMonths is < 1 or > 60) errors.Add(nameof(input.DurationMonths), "Thời hạn gia hạn từ 1 đến 60 tháng.");
         if (input.MonthlyRent <= 0) errors.Add(nameof(input.MonthlyRent), "Giá thuê phải lớn hơn 0.");
         if (errors.HasErrors) return OperationResult.Fail(errors.Errors);
+        if (RenewalBlock(Mapper(), contract!, input.DurationMonths) is { } block) return OperationResult.Fail(block);
 
         var last = contract!.Current;
         var start = last.EndDate.AddDays(1);

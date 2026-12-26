@@ -79,6 +79,11 @@ public partial class FrmChinh
 
     private async void btnChiTiet_Click(object? sender, EventArgs e)
     {
+        if (grid == dgvHopDong || grid == dgvThongBao)
+        {
+            await RunAsync(OpenSelectedAsync);
+            return;
+        }
         if (Selected is not PropertyListItem item) return;
         await RunAsync(async () =>
         {

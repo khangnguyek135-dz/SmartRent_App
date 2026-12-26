@@ -51,7 +51,7 @@ public partial class FrmChinh
     private void ResetPageIfChanged()
     {
         searchDelay.Stop();
-        var filter = (grid, PropertyId, txtTimKiem.Text, cboLocLoai.SelectedIndex, cboLocDanhMuc.SelectedIndex, chkDaHuy.Checked);
+        var filter = (grid, PropertyId, txtTimKiem.Text, cboLocLoai.SelectedIndex, cboLocDanhMuc.SelectedIndex, chkDaHuy.Checked, cboLocHopDong.SelectedIndex);
         if (!filter.Equals(previousFilter)) pageIndex = 0;
         previousFilter = filter;
         btnTruoc.Visible = btnSau.Visible = Paged(grid);

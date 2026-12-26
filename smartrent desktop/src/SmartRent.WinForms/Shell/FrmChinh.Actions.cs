@@ -4,7 +4,8 @@ public partial class FrmChinh
 {
     private void ConfigureActions()
     {
-        btnChiTiet.Visible = grid == dgvCoSo;
+        btnChiTiet.Visible = grid == dgvCoSo || grid == dgvHopDong || grid == dgvThongBao;
+        btnChiTiet.Text = grid == dgvThongBao ? "Mở" : "Chi tiết";
         colSuaPhieu.Visible = Can(Permission.ManageFinance);
         btnChuyenPhong.Visible = grid == dgvLuuTru;
         bool writable = grid == dgvNhanVien || grid == dgvPhong && Can(Permission.ManageRooms)
@@ -25,6 +26,12 @@ public partial class FrmChinh
             grid == dgvLuuTru || grid == dgvTinhTien || grid == dgvDienNuoc && Can(Permission.ManageUtilities) ||
             grid == dgvHoaDon && Can(Permission.RecordPayments);
         btnXuat.Visible = Can(Permission.ExportData) && grid != dgvTroLy && grid != dgvCaiDat;
+    }
+
+    private async Task OpenSelectedAsync()
+    {
+        if (Selected is ContractListItem contract) await OpenContractAsync(contract);
+        else if (Selected is NotificationItem notification) await OpenNotificationAsync(notification);
     }
 
     private bool Confirm(string question) => MessageBox.Show(this, question, lblTieuDe.Text,
@@ -85,8 +92,10 @@ public partial class FrmChinh
             return new FrmThuChi(Get<IFinanceService>(), lookup, PropertyId, selected as CashEntryRow);
         }
         if (grid == dgvCaiDat) return new FrmCaiDat(Get<ISettingsService>());
-        if (grid == dgvHopDong || grid == dgvLuuTru && create)
-            return new FrmNhanPhong(Get<IOccupancyService>(), Get<IContractService>(), PropertyId, grid == dgvHopDong);
+        if (grid == dgvHopDong)
+            return new FrmHopDong(Get<IContractService>(), Get<IOccupancyService>(), PropertyId);
+        if (grid == dgvLuuTru && create)
+            return new FrmNhanPhong(Get<IOccupancyService>(), PropertyId);
         if (selected is OccupancyInfo { Status: OccupancyStatus.Active } stay)
         {
             var stays = Get<IOccupancyService>();
@@ -145,6 +154,7 @@ public partial class FrmChinh
             if (form.ShowDialog(this) != DialogResult.OK) return;
             if (grid == dgvCoSo) LoadProperties();
             if (create) txtTimKiem.Text = "";
+            await ScanNotificationsAsync();
         }
         await ReloadAsync();
     }

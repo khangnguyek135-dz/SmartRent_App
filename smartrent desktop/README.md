@@ -15,7 +15,11 @@ Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server 
 
 ## Tổng quan và dữ liệu mẫu
 
-Màn hình Tổng quan có biểu đồ doanh thu và số đã thu theo 12 kỳ hóa đơn, dòng tiền thu và chi trong 6 tháng và tình trạng phòng hiện tại. Đổi tháng để xem kỳ khác, rê chuột lên biểu đồ để đọc giá trị. Cuộn xuống để xem hai bảng chi tiết. Dữ liệu giới hạn theo cơ sở của tài khoản đăng nhập.
+Màn hình Tổng quan có 8 chỉ số so với kỳ trước, biểu đồ doanh thu và số đã thu theo 12 kỳ hóa đơn, dòng tiền thu và chi trong 6 tháng và tình trạng phòng hiện tại. Chọn cơ sở hoặc đổi tháng để xem số liệu khác, rê chuột lên biểu đồ để đọc giá trị. Cuộn xuống để xem hiệu quả từng cơ sở, việc cần xử lý và hóa đơn quá hạn. Nhấp đúp vào một việc để mở màn hình tương ứng. Dữ liệu giới hạn theo cơ sở của tài khoản đăng nhập.
+
+Màn hình Hợp đồng lọc theo trạng thái, kèm số lượng từng nhóm. Nhấp đúp để xem điều khoản, các phiên bản, hóa đơn, lịch sử và tệp đính kèm. Bản nháp có thể sửa, ký hoặc hủy. Hợp đồng đã ký chỉ thay đổi bằng gia hạn, phụ lục, đổi giá hoặc thanh lý, mỗi lần tạo một phiên bản mới. Thanh lý không phải trả phòng. Khách đang ở mà chưa có hợp đồng nằm trong bộ lọc riêng, nhấp đúp để lập hợp đồng. Tệp đính kèm chỉ lưu đường dẫn trên máy đã thêm.
+
+Màn hình Thông báo tự tạo nhắc việc từ dữ liệu: hóa đơn quá hạn, hợp đồng sắp hết hạn, ticket mới, sự cố khẩn, công tơ chưa nhập, tài sản đến lịch bảo trì và thanh toán mới. Ứng dụng quét khi đăng nhập, khi mở trang, sau khi lưu và mỗi 5 phút. Nhắc việc đã giải quyết tự chuyển sang đã xử lý. Nút chuông hiện số chưa đọc; nhấp đúp một thông báo để mở đúng hồ sơ.
 
 Mở **database** trong Solution Explorer để xem [các lệnh INSERT](database/InsertData.sql). Chỉ chạy file này khi tự nạp mẫu vào database trống đã tạo bảng.
 

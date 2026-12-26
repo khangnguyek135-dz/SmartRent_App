@@ -3,25 +3,20 @@ namespace SmartRent.WinForms;
 public partial class FrmNhanPhong : Form
 {
     private readonly IOccupancyService service = null!;
-    private readonly IContractService contractService = null!;
-    private readonly bool draftOnly;
     public FrmNhanPhong()
     {
         InitializeComponent();
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmNhanPhong(IOccupancyService stays, IContractService contracts, int? propertyId, bool draft) : this()
+    internal FrmNhanPhong(IOccupancyService stays, int? propertyId) : this()
     {
         service = stays;
-        contractService = contracts;
-        draftOnly = draft;
-        Text = draft ? "Tạo hợp đồng nháp" : "Nhận phòng và ký hợp đồng";
+        Text = "Nhận phòng và ký hợp đồng";
         cboKhach.AccessibleName = "khách thuê";
         cboPhong.AccessibleName = "phòng trống";
         numThang.Value = 12;
         numDien.DecimalPlaces = numNuoc.DecimalPlaces = 2;
-        numDien.Enabled = numNuoc.Enabled = numDaNhan.Enabled = cboHopDong.Enabled = !draft;
         void RefreshTerms()
         {
             if (cboPhong.SelectedIndex < 0 || cboKhach.SelectedIndex < 0) return;
@@ -58,8 +53,7 @@ public partial class FrmNhanPhong : Form
             var tenantId = cboKhach.Key();
             var handover = service.GetRoomHandover(roomId, start);
             var existing = cboHopDong.Optional();
-            var result = draftOnly ? await contractService.CreateDraftAsync(new(tenantId, roomId, terms, null, [])) :
-                await service.CheckInAsync(new(tenantId, roomId, start, existing.HasValue ? ContractMode.UseExisting : ContractMode.CreateNew,
+            var result = await service.CheckInAsync(new(tenantId, roomId, start, existing.HasValue ? ContractMode.UseExisting : ContractMode.CreateNew,
                     existing, existing.HasValue ? null : terms, start, numDaNhan.Value, PaymentMethod.Cash, numDien.Value,
                     numNuoc.Value, handover.Assets, [], new Dictionary<string, decimal>(), null));
             if (result.Success) DialogResult = DialogResult.OK;

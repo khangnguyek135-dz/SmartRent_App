@@ -17,25 +17,11 @@ public partial class FrmChinh
     {
         ResetPageIfChanged();
         lblTrangThai.Text = "Đang tải dữ liệu…";
+        keepNotification = (grid.CurrentRow?.Tag as NotificationItem)?.Id;
         grid.Rows.Clear();
         int? id = PropertyId;
         if (grid == dgvTongQuan)
-        {
-            var d = await Get<IDashboardService>().GetAsync(new(null, PeriodMode.Month, Period, Period.Year, Period.FirstDay, Period.LastDay));
-            chartDoanhThu.ShowData(d);
-            chartThuChi.ShowData(d);
-            chartPhong.ShowData(d);
-            lblCoSoTongQuan.Text = $"Hiệu quả theo cơ sở    /    {Period.Month:00}.{Period.Year}";
-            lblTomTat.Text = $"    Đang thuê   {d.OccupiedRooms}/{d.RoomCount}      •      Trống   {d.AvailableRooms}      •      Doanh thu   {d.Revenue:N0} ₫      •      Quá hạn   {d.OverdueAmount:N0} ₫";
-            Bind(grid, d.TopProperties,
-                ["Name", "Rooms", "Occupied", "OccupancyRate", "Revenue"],
-                x => [x.Name, x.Rooms, x.Occupied, x.OccupancyRate, x.Revenue]);
-            lblQuaHan.Text = $"Hóa đơn quá hạn    /    {d.OverdueInvoices.Count} trong {d.OverdueCount} hóa đơn";
-            dgvTongQuan.Height = dgvTongQuan.ColumnHeadersHeight + (Math.Clamp(d.TopProperties.Count, 1, 6) * dgvTongQuan.RowTemplate.Height) + 3;
-            Bind(dgvQuaHan, d.OverdueInvoices,
-                ["Code", "TenantName", "RoomCode", "PropertyName", "DaysOverdue", "Outstanding"],
-                x => [x.Code, x.TenantName, x.RoomCode, x.PropertyName, x.DaysOverdue, x.Outstanding]);
-        }
+            await LoadDashboardAsync(id);
         else if (grid == dgvCoSo)
             Bind(grid, await Get<IPropertyService>().GetListAsync(new(txtTimKiem.Text)),
                 ["Code", "Name", "Status", "Rooms", "Occupied", "Available", "Outstanding", "Address"],
@@ -51,10 +37,7 @@ public partial class FrmChinh
                 ["Code", "FullName", "Phone", "RoomCode", "PropertyName", "Residency", "Verification", "Outstanding"],
                 x => [x.Code, x.FullName, x.Phone, x.RoomCode, x.PropertyName, x.Residency, x.Verification, x.Outstanding]);
         else if (grid == dgvHopDong)
-            Bind(grid, await PageAsync(i => Get<IContractService>().GetListAsync(
-                new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
-                ["Code", "TenantName", "RoomCode", "StartDate", "EndDate", "Status", "MonthlyRent", "PropertyName"],
-                x => [x.Code, x.TenantName, x.RoomCode, x.StartDate, x.EndDate, x.Status, x.MonthlyRent, x.PropertyName]);
+            await LoadContractsAsync(id);
         else if (grid == dgvLuuTru)
             Bind(grid, await PageAsync(i => Get<IOccupancyService>().GetListAsync(
                 new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
@@ -120,9 +103,11 @@ public partial class FrmChinh
                 ["Code", "Name", "RoomCode", "PropertyName", "Condition", "Value", "PurchaseDate", "WarrantyUntil"],
                 x => [x.Code, x.Name, x.RoomCode, x.PropertyName, x.Condition, x.Value, x.PurchaseDate, x.WarrantyUntil]);
         else if (grid == dgvThongBao)
-            Bind(grid, await Get<INotificationService>().GetAsync(new(Search: txtTimKiem.Text)),
-                ["CreatedAt", "Title", "Message", "PropertyName", "IsRead", "IsHandled"],
-                x => [x.CreatedAt, x.Title, x.Message, x.PropertyName, x.IsRead, x.IsHandled]);
+        {
+            await (scanOnReload ? ScanNotificationsAsync() : ShowUnreadAsync());
+            scanOnReload = false;
+            await LoadNotificationsAsync();
+        }
         else if (grid == dgvNhanVien)
             Bind(grid, await Get<IUserAdminService>().GetUsersAsync(txtTimKiem.Text, null, null),
                 ["FullName", "Email", "Phone", "Role", "Title", "Status"],

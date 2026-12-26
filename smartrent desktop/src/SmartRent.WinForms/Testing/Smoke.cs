@@ -115,7 +115,29 @@ public partial class FrmChinh
                 dtpKy.Value = initial;
                 while (busy) await Task.Delay(20);
                 log.WriteLine("Dashboard charts and period filter OK");
+                cboCoSo.SelectedIndex = 1;
+                await ReloadAsync();
+                var one = chartDoanhThu.DisplayedData!;
+                if (one.TopProperties.Single().PropertyId != PropertyId || one.RoomCount >= d.RoomCount)
+                    throw new Exception("Dashboard property filter");
+                cboCoSo.SelectedIndex = 0;
+                await ReloadAsync();
+                if (kpiTongQuan.Items.Count != 8 || kpiTongQuan.Items[0].Value != Money.Format(d.Revenue) ||
+                    dgvCanXuLy.Rows.Count != d.Alerts.Count || dgvCanXuLy.Bottom > lblQuaHan.Top)
+                    throw new Exception("Dashboard summary");
+                foreach (var alert in d.Alerts)
+                {
+                    await OpenAlertAsync(alert);
+                    if (grid != AlertTarget(alert)) throw new Exception("Dashboard alert " + alert.Title);
+                }
+                await OpenAsync(dgvTongQuan);
+                pnlTongQuan.AutoScrollPosition = new Point(0, 100000);
+                Capture(this, "dgvTongQuanCuoi");
+                pnlTongQuan.AutoScrollPosition = Point.Empty;
+                log.WriteLine("Dashboard summary, property filter and alerts OK");
             }
+            if (table == dgvHopDong) await CheckContractsAsync(Capture, SaveAsync, log);
+            if (table == dgvThongBao) await CheckNotificationsAsync(Capture, log);
             if (table == dgvCoSo && Selected is PropertyListItem item)
             {
                 var service = Get<IPropertyService>();

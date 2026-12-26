@@ -4,7 +4,7 @@ namespace SmartRent.WinForms;
 
 public partial class FrmChinh
 {
-    private void StyleGrid(DataGridView table)
+    internal static void StyleGrid(DataGridView table)
     {
         table.ReadOnly = true;
         table.AllowUserToAddRows = table.AllowUserToDeleteRows = table.AllowUserToResizeRows = false;
@@ -17,14 +17,14 @@ public partial class FrmChinh
         table.GridColor = Color.FromArgb(226, 232, 241);
         table.EnableHeadersVisualStyles = false;
         table.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-        table.ColumnHeadersHeight = LogicalToDeviceUnits(38);
+        table.ColumnHeadersHeight = table.LogicalToDeviceUnits(38);
         table.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
         {
             BackColor = Color.FromArgb(232, 239, 248), ForeColor = Color.FromArgb(46, 67, 98),
             Font = new Font("Segoe UI", 9, FontStyle.Bold), Padding = new Padding(6, 0, 0, 0),
             SelectionBackColor = Color.FromArgb(232, 239, 248), WrapMode = DataGridViewTriState.False
         };
-        table.RowTemplate.Height = LogicalToDeviceUnits(34);
+        table.RowTemplate.Height = table.LogicalToDeviceUnits(34);
         table.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
         table.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 233, 255);
         table.DefaultCellStyle.SelectionForeColor = Color.FromArgb(13, 72, 157);
@@ -32,7 +32,7 @@ public partial class FrmChinh
         table.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
     }
 
-    private void Bind<T>(DataGridView table, IEnumerable<T> rows, string[] properties, Func<T,object?[]> values)
+    internal static void Bind<T>(DataGridView table, IEnumerable<T> rows, string[] properties, Func<T,object?[]> values)
     {
         table.Rows.Clear();
         var mapping = table.Columns.Cast<DataGridViewColumn>()

@@ -20,7 +20,7 @@ public sealed record RoomOption(int Id, string Code, string Name, int PropertyId
     public string Display => $"{Code} · {PropertyName}";
 }
 
-public sealed record TenantOption(int Id, string Code, string FullName, string Phone, VerificationStatus Verification, bool Selectable, string? BlockReason)
+public sealed record TenantOption(int Id, string Code, string FullName, string Phone, VerificationStatus Verification, bool Selectable, string? BlockReason, int? RoomId)
 {
     public string Display => $"{FullName} · {Phone}";
 }

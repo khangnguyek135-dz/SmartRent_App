@@ -122,7 +122,7 @@ public sealed class OccupancyService(IDataContext data, IUserContext user, ICloc
                 if (!visible) return null;
                 var active = stays.FirstOrDefault(o => o.IsActive);
                 return new TenantOption(t.Id, t.Code, t.FullName, t.Phone, t.Verification, active is null,
-                    active is null ? null : $"Đang ở phòng {rm.RoomCode(active.RoomId)}");
+                    active is null ? null : $"Đang ở phòng {rm.RoomCode(active.RoomId)}", active?.RoomId);
             })
             .OfType<TenantOption>()
             .OrderBy(o => !o.Selectable).ThenBy(o => o.FullName)

@@ -33,21 +33,24 @@ public sealed class NotificationService(IDataContext data, IUserContext user, IC
     public async Task MarkReadAsync(int id, bool read = true, CancellationToken ct = default)
     {
         await SimulateLatencyAsync(ct, 0.3);
-        Data.Write(() => { if (Data.Notifications.GetById(id) is { } n) n.IsRead = read; }, EntityKind.Notification);
+        if (Find(id) is not { } n || n.IsRead == read) return;
+        Data.Write(() => { n.IsRead = read; }, EntityKind.Notification);
     }
 
     public async Task MarkAllReadAsync(CancellationToken ct = default)
     {
         await SimulateLatencyAsync(ct, 0.5);
-        Data.Write(() => { foreach (var n in Visible()) n.IsRead = true; }, EntityKind.Notification);
+        var unread = Visible().Where(n => !n.IsRead).ToList();
+        if (unread.Count == 0) return;
+        Data.Write(() => { foreach (var n in unread) n.IsRead = true; }, EntityKind.Notification);
     }
 
     public async Task MarkHandledAsync(int id, CancellationToken ct = default)
     {
         await SimulateLatencyAsync(ct, 0.5);
+        if (Find(id) is not { IsHandled: false } n) return;
         Data.Write(() =>
         {
-            if (Data.Notifications.GetById(id) is not { } n) return;
             n.IsHandled = true;
             n.IsRead = true;
             n.HandledAt = Now;
@@ -59,8 +62,13 @@ public sealed class NotificationService(IDataContext data, IUserContext user, IC
     public async Task<int> RefreshAsync(CancellationToken ct = default)
     {
         await SimulateLatencyAsync(ct, 0.3);
+        if (!User.IsAuthenticated) return 0;
         return NotificationGenerator.Refresh(Data, Clock);
     }
+
+    /// <summary>Thông báo trong phạm vi cơ sở của người dùng; ngoài phạm vi coi như không tồn tại.</summary>
+    private Notification? Find(int id) =>
+        User.IsAuthenticated && Data.Notifications.GetById(id) is { } n && (n.PropertyId is null || InScope(n.PropertyId)) ? n : null;
 
     private IEnumerable<Notification> Visible() =>
         Data.Notifications.Find(n => n.PropertyId == null || ScopedPropertyIds(null, true).Contains(n.PropertyId.Value)).Where(n => User.IsAuthenticated);

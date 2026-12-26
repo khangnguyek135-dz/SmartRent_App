@@ -10,12 +10,13 @@ internal sealed partial class SqlUnit
                                   join r in Database.Set<Room>() on o.RoomId equals r.Id
                                   where o.TenantId == t.Id
                                   orderby o.CheckInDate descending, o.Id descending
-                                  select new { r.PropertyId, r.Code, o.Status }).Take(1).DefaultIfEmpty()
+                                  select new { r.PropertyId, r.Code, o.Status, o.RoomId }).Take(1).DefaultIfEmpty()
                     where last.Code == null ? fullScope || Database.Set<Contract>().Any(c => c.TenantId == t.Id && scope.Contains(c.PropertyId))
                         : scope.Contains(last.PropertyId)
                     orderby last.Status == OccupancyStatus.Active, t.FullName
                     select new TenantOption(t.Id, t.Code, t.FullName, t.Phone, t.Verification,
-                        last.Code == null || last.Status != OccupancyStatus.Active, last.Status == OccupancyStatus.Active ? "Đang ở phòng " + last.Code : null);
+                        last.Code == null || last.Status != OccupancyStatus.Active, last.Status == OccupancyStatus.Active ? "Đang ở phòng " + last.Code : null,
+                        last.Status == OccupancyStatus.Active ? (int?)last.RoomId : null);
         return query.ToList();
     }
 
