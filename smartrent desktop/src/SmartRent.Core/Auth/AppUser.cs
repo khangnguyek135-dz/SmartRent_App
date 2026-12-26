@@ -16,6 +16,12 @@ public sealed class AppUser : Entity
     public DateTime CreatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public string AvatarHex { get; set; } = "#2563EB";
+    public string PasswordHash { get; set; } = string.Empty;
+    public DateTime? PasswordChangedAt { get; set; }
+    public int FailedLoginAttempts { get; set; }
+    public DateTime? LockedUntil { get; set; }
+    public string? PasswordResetCode { get; set; }
+    public DateTime? PasswordResetExpiresAt { get; set; }
 
     public bool HasFullScope => AllowedPropertyIds.Count == 0;
 }

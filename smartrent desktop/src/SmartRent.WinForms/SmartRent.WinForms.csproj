@@ -13,7 +13,7 @@
     <ProjectReference Include="../SmartRent.Core/SmartRent.Core.csproj" />
     <PackageReference Include="AntdUI" Version="2.4.24" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
-    <Compile Update="Property/FrmBangGia.cs;Ticket/FrmBaoTri.cs;Settings/FrmCaiDat.cs;Shell/FrmChinh.cs;Occupancy/FrmChuyenPhong.cs;Property/FrmCoSo.cs;Auth/FrmDangNhap.cs;Utility/FrmDienNuoc.cs;Tenant/FrmKhachThue.cs;Occupancy/FrmNhanPhong.cs;UserAdmin/FrmNhanVien.cs;Room/FrmPhong.cs;Asset/FrmTaiSan.cs;Payment/FrmThanhToan.cs;Cash/FrmThuChi.cs;Deposit/FrmTienCoc.cs;Occupancy/FrmTraPhong.cs;Contract/FrmHopDong.cs;Contract/FrmThaoTacHopDong.cs;Contract/FrmChiTietHopDong.cs">
+    <Compile Update="Property/FrmBangGia.cs;Ticket/FrmBaoTri.cs;Settings/FrmCaiDat.cs;Shell/FrmChinh.cs;Occupancy/FrmChuyenPhong.cs;Property/FrmCoSo.cs;Auth/FrmDangNhap.cs;Auth/FrmDangKy.cs;Auth/FrmQuenMatKhau.cs;Shell/FrmChiTiet.cs;Utility/FrmDienNuoc.cs;Tenant/FrmKhachThue.cs;Occupancy/FrmNhanPhong.cs;UserAdmin/FrmNhanVien.cs;Room/FrmPhong.cs;Asset/FrmTaiSan.cs;Payment/FrmThanhToan.cs;Cash/FrmThuChi.cs;Deposit/FrmTienCoc.cs;Occupancy/FrmTraPhong.cs;Contract/FrmHopDong.cs;Contract/FrmThaoTacHopDong.cs;Contract/FrmChiTietHopDong.cs">
       <SubType>Form</SubType>
     </Compile>
     <EmbeddedResource Update="Shell/FrmChinh.resx">

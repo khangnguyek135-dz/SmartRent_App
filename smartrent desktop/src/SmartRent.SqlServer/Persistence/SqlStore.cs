@@ -72,7 +72,21 @@ public sealed class SqlStore(string connection)
         }
         else if (db.Set<Workspace>().Select(w => w.SchemaVersion).SingleOrDefault() != 1)
             throw new InvalidOperationException("Thiếu workspace hoặc phiên bản không tương thích. Kiểm tra dữ liệu trước khi mở SmartRent.");
+        EnsureAuthColumns(db);
         transaction.Commit();
+    }
+
+    private static void EnsureAuthColumns(RentalDb db)
+    {
+        foreach (var statement in new[]
+        {
+            "IF COL_LENGTH('dbo.users','password_hash') IS NULL ALTER TABLE dbo.users ADD password_hash nvarchar(512) NOT NULL CONSTRAINT DF_users_password_hash DEFAULT N''",
+            "IF COL_LENGTH('dbo.users','password_changed_at') IS NULL ALTER TABLE dbo.users ADD password_changed_at datetime2 NULL",
+            "IF COL_LENGTH('dbo.users','failed_login_attempts') IS NULL ALTER TABLE dbo.users ADD failed_login_attempts int NOT NULL CONSTRAINT DF_users_failed_login_attempts DEFAULT 0",
+            "IF COL_LENGTH('dbo.users','locked_until') IS NULL ALTER TABLE dbo.users ADD locked_until datetime2 NULL",
+            "IF COL_LENGTH('dbo.users','password_reset_code') IS NULL ALTER TABLE dbo.users ADD password_reset_code nvarchar(20) NULL",
+            "IF COL_LENGTH('dbo.users','password_reset_expires_at') IS NULL ALTER TABLE dbo.users ADD password_reset_expires_at datetime2 NULL"
+        }) db.Database.ExecuteSqlRaw(statement);
     }
 
     private static void SeedNewDatabase(RentalDb db)

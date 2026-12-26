@@ -23,7 +23,7 @@ public partial class FrmDangNhap : Form
         KeyPreview = true;
         KeyDown += (_, e) =>
         {
-            if (e.KeyCode == Keys.Enter && !cboTaiKhoan.DroppedDown)
+            if (e.KeyCode == Keys.Enter && !cboTaiKhoan.DroppedDown && ActiveControl != btnDangKy && ActiveControl != btnQuenMatKhau)
             {
                 e.SuppressKeyPress = true;
                 btnDangNhap_Click(this, e);
@@ -44,5 +44,17 @@ public partial class FrmDangNhap : Form
         }
         catch (Exception ex) { lblLoi.Text = ex.Message; }
         finally { if (!IsDisposed) btnDangNhap.Enabled = true; }
+    }
+
+    private void btnDangKy_Click(object? sender, EventArgs e)
+    {
+        using var form = new FrmDangKy(auth);
+        form.ShowDialog(this);
+    }
+
+    private void btnQuenMatKhau_Click(object? sender, EventArgs e)
+    {
+        using var form = new FrmQuenMatKhau(auth);
+        form.ShowDialog(this);
     }
 }

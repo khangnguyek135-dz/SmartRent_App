@@ -16,6 +16,7 @@ partial class FrmNhanVien
     private CheckedListBox clbCoSo;
     private AntdUI.Button btnHuy;
     private AntdUI.Button btnLuu;
+    private AntdUI.Button btnDuyet;
 
     private void InitializeComponent()
     {
@@ -33,6 +34,7 @@ partial class FrmNhanVien
         clbCoSo = new CheckedListBox();
         btnHuy = new AntdUI.Button();
         btnLuu = new AntdUI.Button();
+        btnDuyet = new AntdUI.Button();
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -122,6 +124,15 @@ partial class FrmNhanVien
         btnLuu.IconSvg = "SaveOutlined";
         btnLuu.Click += btnLuu_Click;
         Controls.Add(btnLuu);
+        btnDuyet.Name = "btnDuyet";
+        btnDuyet.Location = new Point(20, 537);
+        btnDuyet.Size = new Size(150, 44);
+        btnDuyet.Text = "Duyệt tài khoản";
+        btnDuyet.Radius = 5;
+        btnDuyet.Type = AntdUI.TTypeMini.Primary;
+        btnDuyet.Visible = false;
+        btnDuyet.Click += btnDuyet_Click;
+        Controls.Add(btnDuyet);
         Name = "FrmNhanVien";
         Text = "Nhân viên";
         StartPosition = FormStartPosition.CenterScreen;

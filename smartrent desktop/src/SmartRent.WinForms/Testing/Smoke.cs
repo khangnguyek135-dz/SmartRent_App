@@ -128,6 +128,16 @@ public partial class FrmChinh
                 await OpenAsync(dgvHoaDon);
                 if (btnChiTiet.Text != "Actions ▾") throw new Exception("English toolbar");
                 Capture(this, "Invoices-Dark");
+                foreach (var page in new[] { dgvTongQuan, dgvHopDong, dgvThongBao })
+                {
+                    await OpenAsync(page);
+                    Capture(this, page.Name + "-Dark");
+                    if (page != dgvHopDong || Selected is not ContractListItem { ContractId: { } id }) continue;
+                    using var contract = Prepare(await ContractFormAsync(id));
+                    Ui.Apply(contract);
+                    Capture(contract, "Contract-Dark");
+                    contract.Close();
+                }
                 await OpenAsync(dgvCaiDat);
                 log.WriteLine("Settings and dark English controls OK");
             }
@@ -368,6 +378,12 @@ public partial class FrmChinh
         {
             await test.CheckPaymentAsync(services);
             log.WriteLine("SQL payment and allocation OK");
+        }
+        await CheckAccountsAsync(Capture, log);
+        if (test != null)
+        {
+            test.CheckAuthUpgrade();
+            log.WriteLine("Existing database upgraded with account columns OK");
         }
         var auth = Get<IAuthService>();
         foreach (var account in auth.GetDemoAccounts().Where(a => a.Role != UserRole.Owner))

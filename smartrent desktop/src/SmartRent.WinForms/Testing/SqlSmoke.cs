@@ -133,6 +133,34 @@ internal sealed class SqlSmoke : IDisposable
         if (query.ExecuteScalar() is not decimal balance || balance != 0) throw new Exception("Payment balance not saved");
     }
 
+    // Bỏ các cột tài khoản để giống database của bản cũ, rồi mở lại.
+    internal void CheckAuthUpgrade()
+    {
+        using var connection = new SqlConnection(Connection);
+        connection.Open();
+        object? Run(string sql) { using var command = new SqlCommand(sql, connection); return command.ExecuteScalar(); }
+        const string columns = "'password_hash','password_changed_at','failed_login_attempts','locked_until','password_reset_code','password_reset_expires_at'";
+        const string count = "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID('dbo.users') AND name IN (" + columns + ")";
+        var users = Run("SELECT COUNT(*) FROM dbo.users");
+        Run($"""
+            DECLARE @sql nvarchar(max)=N'';
+            SELECT @sql += N'ALTER TABLE dbo.users DROP CONSTRAINT ' + QUOTENAME(d.name) + N';'
+            FROM sys.default_constraints d JOIN sys.columns c ON c.object_id=d.parent_object_id AND c.column_id=d.parent_column_id
+            WHERE d.parent_object_id=OBJECT_ID('dbo.users') AND c.name IN ({columns});
+            SELECT @sql += N'ALTER TABLE dbo.users DROP COLUMN ' + QUOTENAME(name) + N';'
+            FROM sys.columns WHERE object_id=OBJECT_ID('dbo.users') AND name IN ({columns});
+            EXEC sp_executesql @sql;
+            """);
+        if (Run(count) is not 0) throw new Exception("Account columns not removed");
+        new SqlStore(Connection).Initialize();
+        new SqlStore(Connection).Initialize();
+        if (Run(count) is not 6 || !Equals(Run("SELECT COUNT(*) FROM dbo.users"), users)) throw new Exception("Database upgrade");
+        using var sp = new ServiceCollection().AddSmartRentSql(Connection).BuildServiceProvider();
+        var auth = sp.GetRequiredService<IAuthService>();
+        if (!auth.LoginAsync(auth.GetDemoAccounts()[0].Email, DemoSeeder.DemoPassword).GetAwaiter().GetResult().Success)
+            throw new Exception("Sign in after upgrade");
+    }
+
     public void Dispose()
     {
         using var pool = new SqlConnection(Connection);

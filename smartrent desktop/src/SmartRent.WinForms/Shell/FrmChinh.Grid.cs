@@ -32,6 +32,8 @@ public partial class FrmChinh
         table.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
     }
 
+    private static readonly string[] BadLabels = ["Quá hạn", "Bảo trì", "Khẩn cấp"], GoodLabels = ["Đang thuê", "Đã thanh toán", "Hoạt động"];
+
     internal static void Bind<T>(DataGridView table, IEnumerable<T> rows, string[] properties, Func<T,object?[]> values)
     {
         table.Rows.Clear();
@@ -66,8 +68,8 @@ public partial class FrmChinh
             }
             foreach (DataGridViewCell cell in line.Cells)
             {
-                if (cell.Value is "Quá hạn" or "Bảo trì" or "Khẩn cấp") cell.Style.ForeColor = Ui.Bad;
-                if (cell.Value is "Đang thuê" or "Đã thanh toán" or "Hoạt động") cell.Style.ForeColor = Ui.Dark ? Color.Turquoise : Color.Teal;
+                if (cell.Value is string bad && BadLabels.Any(s => bad == Ui.Text(s))) cell.Style.ForeColor = Ui.Bad;
+                if (cell.Value is string good && GoodLabels.Any(s => good == Ui.Text(s))) cell.Style.ForeColor = Ui.Dark ? Color.Turquoise : Color.Teal;
             }
         }
     }
@@ -104,8 +106,11 @@ public partial class FrmChinh
     private void Detail()
     {
         if (grid.CurrentRow is not { Visible: true } row) return;
-        MessageBox.Show(this, string.Join(Environment.NewLine, Fields(row).Select((v,i) =>
-            $"{DataColumns.ElementAt(i).HeaderText}    {v}")), lblTieuDe.Text);
+        var values = Fields(row).Select((value, index) =>
+            (Label: DataColumns.ElementAt(index).HeaderText, Value: value)).ToList();
+        using var detail = new FrmChiTiet(lblTieuDe.Text, values);
+        Ui.Apply(detail);
+        detail.ShowDialog(this);
     }
 
     private async Task ExportAsync()

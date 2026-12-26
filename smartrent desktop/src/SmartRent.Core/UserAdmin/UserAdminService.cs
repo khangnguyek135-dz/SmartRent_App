@@ -149,6 +149,13 @@ public sealed class UserAdminService(IDataContext data, UserSession userContext,
         var user = Data.Users.GetById(id);
         if (user is null) return OperationResult.Fail("Không tìm thấy nhân viên.");
         if (user.Status == status) return OperationResult.Ok("Không có thay đổi.");
+        if (status == UserStatus.Active && user.Status == UserStatus.Invited && User.Role is not (UserRole.Owner or UserRole.Admin))
+            return OperationResult.Fail("Chỉ Admin hoặc Chủ sở hữu mới được duyệt tài khoản.");
+        if (status == UserStatus.Active && user.Role == UserRole.Admin && User.Role != UserRole.Owner)
+            return OperationResult.Fail("Chỉ Chủ sở hữu duyệt hoặc mở khóa được Quản trị viên.");
+        // Danh sách cơ sở trống nghĩa là xem được mọi cơ sở, nên phải gán trước khi cho đăng nhập.
+        if (status == UserStatus.Active && user.Role is UserRole.Manager or UserRole.Staff && user.AllowedPropertyIds.Count == 0)
+            return OperationResult.Fail("AllowedPropertyIds", "Gán ít nhất một cơ sở trước khi duyệt tài khoản này.");
         if (status == UserStatus.Invited) return OperationResult.Fail("Không chuyển về trạng thái “Đã mời”.");
         if (status == UserStatus.Locked)
         {

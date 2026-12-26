@@ -13,6 +13,12 @@ dotnet run --project src/SmartRent.WinForms -- --sql-smoke
 
 Chọn tài khoản mẫu trên form đăng nhập. WinForms dùng **SQL Server Express** tại `.\SQLEXPRESS`, database `SmartRent`, với xác thực Windows. Ứng dụng chỉ sinh dữ liệu mẫu khi tạo bảng trong database trống. Mỗi lần mở màn hình hoặc nhấn F5, service truy vấn SQL Server. Xem [hướng dẫn kết nối](database/README.md) và [truy vấn theo dõi](database/Observe.sql). Cổng thanh toán và AI vẫn mô phỏng.
 
+## Tài khoản
+
+Form đăng nhập có nút **Đăng ký** và **Quên mật khẩu**. Tài khoản tự đăng ký luôn ở trạng thái chờ duyệt. Chủ sở hữu hoặc Quản trị viên mở **Nhân viên**, chọn tài khoản, gán cơ sở rồi nhấn **Duyệt tài khoản**. Chỉ Chủ sở hữu duyệt được Quản trị viên. Quản lý và Nhân viên phải có ít nhất một cơ sở, vì danh sách cơ sở trống nghĩa là xem được mọi cơ sở. Nhập sai mật khẩu 5 lần sẽ bị khóa 15 phút.
+
+Ứng dụng chưa gửi được email nên mã đặt lại mật khẩu hiện ngay trên màn hình. Bất kỳ ai biết email đều đặt lại được mật khẩu, vì vậy chỉ dùng cho bản demo. Khi mở database cũ, ứng dụng tự thêm các cột tài khoản còn thiếu vào bảng `users`.
+
 ## Hóa đơn, điện nước và cài đặt
 
 Mở **Cài đặt**, chọn một dòng và nhấn **Sửa** hoặc F2. **Giao diện cá nhân** lưu chế độ sáng, tối hoặc theo hệ thống và ngôn ngữ Việt/Anh theo tài khoản. Các tài khoản có quyền quản lý cài đặt có thể sửa thông tin đơn vị, thời hạn trả tiền, giá điện nước mặc định cho cơ sở mới, thông báo và lịch nhắc. Lịch nhắc chỉ lưu cấu hình. Một số thông báo nghiệp vụ và màn hình khác vẫn dùng tiếng Việt kể cả khi chọn English.
