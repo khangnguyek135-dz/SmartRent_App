@@ -25,7 +25,7 @@ public sealed class SqlStore(string connection)
         [typeof(CashCategory)] = "cash_categories", [typeof(CashEntry)] = "cash_entries",
         [typeof(MaintenanceTicket)] = "tickets", [typeof(Asset)] = "assets",
         [typeof(Notification)] = "notifications", [typeof(AuditEntry)] = "audit_entries",
-        [typeof(AiConversation)] = "ai_conversations"
+        [typeof(AiConversation)] = "ai_conversations", [typeof(RoomPhoto)] = "room_photos"
     };
 
     private static IEnumerable<string> ExtraDdl()
@@ -73,6 +73,7 @@ public sealed class SqlStore(string connection)
         else if (db.Set<Workspace>().Select(w => w.SchemaVersion).SingleOrDefault() != 1)
             throw new InvalidOperationException("Thiếu workspace hoặc phiên bản không tương thích. Kiểm tra dữ liệu trước khi mở SmartRent.");
         EnsureAuthColumns(db);
+        EnsureRoomPhotos(db);
         transaction.Commit();
     }
 
@@ -87,6 +88,15 @@ public sealed class SqlStore(string connection)
             "IF COL_LENGTH('dbo.users','password_reset_code') IS NULL ALTER TABLE dbo.users ADD password_reset_code nvarchar(20) NULL",
             "IF COL_LENGTH('dbo.users','password_reset_expires_at') IS NULL ALTER TABLE dbo.users ADD password_reset_expires_at datetime2 NULL"
         }) db.Database.ExecuteSqlRaw(statement);
+    }
+
+    // Database của bản cũ chưa có bảng ảnh: lấy đúng lệnh tạo bảng của EF rồi cài lại trigger và view.
+    private static void EnsureRoomPhotos(RentalDb db)
+    {
+        if (db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM sys.tables WHERE object_id=OBJECT_ID('dbo.room_photos')").Single() > 0) return;
+        foreach (var batch in Regex.Split(db.Database.GenerateCreateScript(), @"(?im)^GO\s*$").Where(b => b.Contains("[room_photos]")))
+            db.Database.ExecuteSqlRaw(batch);
+        foreach (var batch in ExtraDdl()) db.Database.ExecuteSqlRaw(batch);
     }
 
     private static void SeedNewDatabase(RentalDb db)

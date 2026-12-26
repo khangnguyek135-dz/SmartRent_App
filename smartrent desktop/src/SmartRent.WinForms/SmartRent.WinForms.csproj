@@ -7,13 +7,17 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>smartrent.ico</ApplicationIcon>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <!-- Visual Studio luôn mở form ở 100%, tránh lưu kích thước đã phóng to theo màn hình từng máy làm vỡ giao diện. -->
+    <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SmartRent.SqlServer/SmartRent.SqlServer.csproj" />
     <ProjectReference Include="../SmartRent.Core/SmartRent.Core.csproj" />
     <PackageReference Include="AntdUI" Version="2.4.24" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
-    <Compile Update="Property/FrmBangGia.cs;Ticket/FrmBaoTri.cs;Settings/FrmCaiDat.cs;Shell/FrmChinh.cs;Occupancy/FrmChuyenPhong.cs;Property/FrmCoSo.cs;Auth/FrmDangNhap.cs;Auth/FrmDangKy.cs;Auth/FrmQuenMatKhau.cs;Shell/FrmChiTiet.cs;Utility/FrmDienNuoc.cs;Tenant/FrmKhachThue.cs;Occupancy/FrmNhanPhong.cs;UserAdmin/FrmNhanVien.cs;Room/FrmPhong.cs;Asset/FrmTaiSan.cs;Payment/FrmThanhToan.cs;Cash/FrmThuChi.cs;Deposit/FrmTienCoc.cs;Occupancy/FrmTraPhong.cs;Contract/FrmHopDong.cs;Contract/FrmThaoTacHopDong.cs;Contract/FrmChiTietHopDong.cs">
+    <!-- Dựng hợp đồng PDF. Giấy phép Community miễn phí cho cá nhân, trường học và doanh nghiệp nhỏ. -->
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <Compile Update="Property/FrmBangGia.cs;Ticket/FrmBaoTri.cs;Settings/FrmCaiDat.cs;Shell/FrmChinh.cs;Occupancy/FrmChuyenPhong.cs;Property/FrmCoSo.cs;Auth/FrmDangNhap.cs;Auth/FrmDangKy.cs;Auth/FrmQuenMatKhau.cs;Shell/FrmChiTiet.cs;Utility/FrmDienNuoc.cs;Tenant/FrmKhachThue.cs;Occupancy/FrmNhanPhong.cs;UserAdmin/FrmNhanVien.cs;Room/FrmPhong.cs;Room/FrmAnhPhong.cs;Asset/FrmTaiSan.cs;Payment/FrmThanhToan.cs;Cash/FrmThuChi.cs;Deposit/FrmTienCoc.cs;Occupancy/FrmTraPhong.cs;Contract/FrmHopDong.cs;Contract/FrmThaoTacHopDong.cs;Contract/FrmChiTietHopDong.cs;Contract/FrmXemHopDong.cs;Invoice/FrmLapHoaDon.cs;Utility/FrmGhiChiSo.cs;Shell/SheetForm.cs;Shell/EntryDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <EmbeddedResource Update="Shell/FrmChinh.resx">

@@ -13,7 +13,11 @@ public sealed record InvoiceQuery(
     int PageIndex = 0, int PageSize = 20, string? SortBy = null, bool Descending = false)
     : ListQuery(Search, PageIndex, PageSize, SortBy, Descending);
 
-public sealed record InvoiceCounts(int All, int Pending, int PartiallyPaid, int Overdue, int Paid, int Cancelled, decimal Receivable, decimal Collected, decimal Outstanding, decimal OverdueAmount);
+public sealed record InvoiceCounts(int All, int Pending, int PartiallyPaid, int Overdue, int Paid, int Cancelled, decimal Receivable, decimal Collected, decimal Outstanding, decimal OverdueAmount)
+{
+    /// <summary>Mọi hóa đơn còn nợ: chưa trả, trả một phần và quá hạn.</summary>
+    public int Unpaid => Pending + PartiallyPaid + Overdue;
+}
 
 public sealed class InvoiceDetail
 {
@@ -46,8 +50,12 @@ public interface IInvoiceService
     Task<InvoiceDetail?> GetDetailAsync(int id, CancellationToken ct = default);
     /// <summary>Điều chỉnh có lý do (âm = giảm trừ). Không sửa khoản gốc của hóa đơn đã phát hành.</summary>
     Task<OperationResult> AdjustAsync(int id, decimal amount, string description, string reason, CancellationToken ct = default);
-    /// <summary>Hủy có lý do — chỉ khi chưa có giao dịch hợp lệ. Không bao giờ tự hủy vì quá hạn.</summary>
-    Task<OperationResult> CancelAsync(int id, string reason, CancellationToken ct = default);
+    /// <summary>Hủy có lý do. Hóa đơn đã thu tiền chỉ hủy được khi đồng ý hủy luôn các phiếu thu. Không bao giờ tự hủy vì quá hạn.</summary>
+    Task<OperationResult> CancelAsync(int id, string reason, bool voidPayments = false, CancellationToken ct = default);
+    /// <summary>Đưa hóa đơn đã thu về chưa thanh toán bằng cách hủy các phiếu thu của nó.</summary>
+    Task<OperationResult> MarkUnpaidAsync(int id, string reason, CancellationToken ct = default);
+    /// <summary>Dùng lại hóa đơn đã hủy nhầm, trở về chưa thanh toán.</summary>
+    Task<OperationResult> RestoreAsync(int id, string reason, CancellationToken ct = default);
     /// <summary>Tạo nhắc thanh toán MÔ PHỎNG (không gửi email/SMS thật).</summary>
     Task<OperationResult> RemindAsync(int id, CancellationToken ct = default);
     /// <param name="groupBy">tenant · room · property</param>

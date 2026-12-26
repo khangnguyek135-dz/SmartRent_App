@@ -65,14 +65,14 @@ public sealed class ReportChart : Control
         var average = months.Where(m => m.Period <= now).Select(m => m.OccupancyRate).DefaultIfEmpty().Average();
         (string Title, string Value, Brush Color)[] cards =
         [
-            ("Doanh thu", $"{d.Revenue:N0} ₫", blue),
-            ("Đã thu theo kỳ", $"{d.Collected:N0} ₫", green),
-            ("Còn nợ", $"{d.Outstanding:N0} ₫", orange),
-            ("Kết quả vận hành", $"{d.OperatingResult:N0} ₫", violet),
-            ("Lấp đầy bình quân", $"{average:P1}", ink),
-            ("Thanh toán đúng hạn", $"{d.OnTimeRate:P1}", ink),
-            ("Cọc đang giữ", $"{d.DepositsHeld:N0} ₫", ink),
-            ("Chi phí vận hành", $"{d.Expenses:N0} ₫", ink)
+            (Ui.Text("Doanh thu"), $"{d.Revenue:N0} ₫", blue),
+            (Ui.Text("Đã thu theo kỳ"), $"{d.Collected:N0} ₫", green),
+            (Ui.Text("Còn nợ"), $"{d.Outstanding:N0} ₫", orange),
+            (Ui.Text("Kết quả vận hành"), $"{d.OperatingResult:N0} ₫", violet),
+            (Ui.Text("Lấp đầy bình quân"), $"{average:P1}", ink),
+            (Ui.Text("Thanh toán đúng hạn"), $"{d.OnTimeRate:P1}", ink),
+            (Ui.Text("Cọc đang giữ"), $"{d.DepositsHeld:N0} ₫", ink),
+            (Ui.Text("Chi phí vận hành"), $"{d.Expenses:N0} ₫", ink)
         ];
         for (int i = 0; i < cards.Length; i++)
         {
@@ -90,12 +90,12 @@ public sealed class ReportChart : Control
             g.FillEllipse(color, x, 103, 9, 9);
             g.DrawString(title, small, ink, x + 13, 98);
         }
-        Key(12, blue, "Doanh thu");
-        Key(114, green, "Đã thu");
-        Key(195, orange, "Chi phí");
-        g.DrawString("Triệu ₫", small, Brushes.SlateGray, split - 60, 98);
-        Key(split + 12, blue, "Lấp đầy");
-        Key(split + 102, violet, "Thanh toán đúng hạn");
+        Key(12, blue, Ui.Text("Doanh thu"));
+        Key(114, green, Ui.Text("Đã thu"));
+        Key(195, orange, Ui.Text("Chi phí"));
+        g.DrawString(Ui.Text("Triệu ₫"), small, Brushes.SlateGray, split - 60, 98);
+        Key(split + 12, blue, Ui.Text("Lấp đầy"));
+        Key(split + 102, violet, Ui.Text("Thanh toán đúng hạn"));
 
         var max = months.Max(m => Math.Max(m.Revenue, Math.Max(m.Collected, m.Expenses)));
         decimal ceiling = Math.Max(1, Math.Ceiling(max / 4000000m)) * 4000000m;

@@ -29,6 +29,7 @@ public sealed class WebsiteIntegrationService(IDataContext data, IUserContext us
             var endpoints = new List<IntegrationEndpoint>
             {
                 new("Đăng nhập & phiên", "POST", "/api/auth/login", "Desktop → Server", "Chưa kết nối", "JWT/refresh token, lưu an toàn bằng DPAPI"),
+                new("Phòng và ảnh phòng", "GET", "/api/rooms", "Desktop → Server", "Chờ backend", "Đọc view v_website_rooms và v_website_room_photos"),
                 new("Hóa đơn", "GET/POST", "/api/invoices", "Hai chiều", w.SyncInvoices ? "Chờ backend" : "Tắt", "Phát hành, điều chỉnh, hủy có lý do"),
                 new("Thanh toán", "POST", "/api/payments", "Hai chiều", w.SyncPayments ? "Chờ backend" : "Tắt", "Idempotency-Key chống ghi trùng"),
                 new("Webhook thanh toán", "POST", Uri.TryCreate(w.WebhookUrl, UriKind.Absolute, out var hook) ? hook.AbsolutePath : w.WebhookUrl,

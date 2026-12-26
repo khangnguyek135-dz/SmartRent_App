@@ -83,6 +83,7 @@ public partial class FrmChinh
             keepNotification = (Selected as NotificationItem)?.Id;
             await LoadNotificationsAsync();
         }
+        if (!Get<ISettingsService>().GetCopy().Notifications.ShowToastForNew) return;
         AntdUI.Notification.info(this, Ui.Text("Có thông báo mới"), Ui.English ? $"{unreadCount - before} new, {unreadCount} unread." :
             $"{unreadCount - before} việc vừa phát sinh, {unreadCount} thông báo chưa đọc.", AntdUI.TAlignFrom.BR);
     }
@@ -140,7 +141,7 @@ public partial class FrmChinh
             return;
         }
         var search = await NotificationSearchAsync(item);
-        if (target == dgvDienNuoc) dtpKy.Value = item.CreatedAt;
+        if (target == dgvDienNuoc) SetPeriod(() => dtpKy.Value = item.CreatedAt);
         cboCoSo.SelectedIndex = 0;
         await OpenAsync(target);
         txtTimKiem.Text = search;

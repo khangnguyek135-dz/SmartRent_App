@@ -2,14 +2,23 @@ namespace SmartRent.WinForms;
 
 public partial class FrmChinh
 {
-    private sealed record SettingsRow(SettingsSection Section, string Title, string Summary);
+    // Section trống là dòng đổi mật khẩu của tài khoản đang đăng nhập, hoặc danh mục địa chỉ.
+    private sealed record SettingsRow(SettingsSection? Section, string Title, string Summary, bool Addresses = false);
+
+    // Chạy không có SQL Server thì không có tệp nào để sao lưu.
+    private bool SqlMode => services.GetService<IBackupService>() != null;
 
     private void RefreshAppearance()
     {
-        Ui.Set(Get<ISettingsService>().GetCopy().Appearance);
+        var settings = Get<ISettingsService>().GetCopy();
+        Ui.Set(settings.Appearance);
         Ui.Apply(this);
+        Text = $"{settings.General.WorkspaceName}   •   {Ui.Text("Quản lý cho thuê")}";
         var user = Get<IUserContext>();
-        lblNguoiDung.Text = $"{user.ActorName}    /    {Ui.Text(StatusMapper.MapAny(user.Role).Label)}     •     SQL Server";
+        lblNguoiDung.Text = $"{user.ActorName}    /    {Ui.Text(StatusMapper.MapAny(user.Role).Label)}";
+        // Tên chương trình cùng nền với menu ở cả giao diện sáng và tối.
+        lblBrand.BackColor = pnlMenu.BackColor;
+        lblBrand.ForeColor = Color.White;
         TranslateNotifications();
         if (cboCoSo.Items.Count > 0) LoadProperties();
     }
@@ -32,25 +41,48 @@ public partial class FrmChinh
         var s = Get<ISettingsService>().GetCopy();
         yield return new(SettingsSection.Appearance, Ui.Text("Giao diện cá nhân"),
             $"{Ui.ThemeName(s.Appearance.Theme)}   •   {(s.Appearance.Language == "en-US" ? "English" : "Tiếng Việt")}");
+        var account = Get<IUserContext>().CurrentUser;
+        yield return new(null, Ui.Text("Đổi mật khẩu"), $"{account?.Email}   •   " + (string.IsNullOrEmpty(account?.PasswordHash)
+            ? Ui.Text("Đang dùng mật khẩu mặc định, nên đổi") : $"{Ui.Text("Đổi lần cuối")} {account.PasswordChangedAt:dd/MM/yyyy}"));
         if (!Can(Permission.ManageSettings)) yield break;
         yield return new(SettingsSection.General, Ui.Text("Cài đặt chung"),
-            $"{s.General.WorkspaceName}   •   {s.General.TimeZone}   •   {s.General.Currency}   •   {s.General.DateFormat}   •   {s.General.SimulatedLatencyMs} ms");
-        yield return new(SettingsSection.Organization, Ui.Text("Thông tin đơn vị"),
-            $"{s.Organization.LegalName}   {s.Organization.Phone}   {s.Organization.Email}");
+            $"{s.General.WorkspaceName}   •   {s.General.Currency}   •   {s.General.DateFormat}");
+        yield return new(SettingsSection.Organization, Ui.Text("Thông tin chủ trọ, đơn vị"),
+            string.Join("   •   ", new[] { s.Organization.OwnerName, s.Organization.LegalName, s.Organization.Phone, s.Organization.Email }.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct()));
         yield return new(SettingsSection.Billing, Ui.Text("Hóa đơn và đơn giá"),
-            $"{Ui.Text("Hạn thanh toán")} +{s.Billing.DueDays}   •   {Ui.Text("Điện")} {s.Billing.DefaultElectricityPrice:N0} ₫   •   {Ui.Text("Nước")} {s.Billing.DefaultWaterPrice:N0} ₫");
+            $"{Ui.Text("Hạn thanh toán")} {s.Billing.DueDays} {Ui.Text("ngày")}   •   {Ui.Text("Điện")} {s.Billing.DefaultElectricityPrice:N0} ₫   •   {Ui.Text("Nước")} {s.Billing.DefaultWaterPrice:N0} ₫");
+        var places = Get<AddressDirectory>();
+        yield return new(null, Ui.Text("Danh mục địa chỉ"),
+            $"{places.Provinces.Count} {Ui.Text("tỉnh, thành phố")}   •   {places.WardCount:N0} {Ui.Text("phường, xã")}   •   {Ui.Text("Cập nhật")} {places.Updated:dd/MM/yyyy}", true);
+        yield return new(SettingsSection.Smtp, Ui.Text("Email (SMTP)"), s.Smtp.Enabled
+            ? $"{s.Smtp.FromEmail}   •   {s.Smtp.Host}:{s.Smtp.Port}" : Ui.Text("Chưa bật gửi email"));
         yield return new(SettingsSection.Notifications, Ui.Text("Thông báo"), Ui.Text("Chọn thông báo trong ứng dụng"));
         yield return new(SettingsSection.Reminders, Ui.Text("Lịch nhắc"),
             $"{s.Reminders.SendTime}   •   {Ui.Text("Chỉ lưu lịch, chưa gửi email hoặc SMS")}");
+        if (SqlMode) yield return new(SettingsSection.Backup, Ui.Text("Sao lưu dữ liệu"), s.Backup.LastBackupAt is { } last
+            ? $"{Ui.Text("Lần gần nhất")} {last:HH:mm dd/MM/yyyy}" : Ui.Text("Chưa sao lưu lần nào"));
+    }
+
+    private EntryDialog AddressEditor(SettingsRow row)
+    {
+        var dialog = new EntryDialog(row.Title, "Cập nhật ngay");
+        dialog.Note(row.Summary);
+        dialog.Note("Danh mục hai cấp áp dụng từ 01/07/2025, tự tải lại mỗi 7 ngày khi mở chương trình. Chỉ tải danh mục về, không gửi địa chỉ nào đi.");
+        dialog.SaveAsync = () => Get<AddressDirectory>().RefreshAsync();
+        return dialog;
     }
 
     private Form SettingsEditor(SettingsRow row)
     {
+        if (row.Addresses) return AddressEditor(row);
+        if (row.Section == null) return PasswordEditor(row.Title);
         var service = Get<ISettingsService>();
         if (row.Section != SettingsSection.Appearance && !Can(Permission.ManageSettings))
             throw new InvalidOperationException("Không có quyền quản lý cài đặt.");
-        if (row.Section == SettingsSection.General) return new FrmCaiDat(service);
+        if (row.Section == SettingsSection.General) return new FrmCaiDat(service, !SqlMode);
         var s = service.GetCopy();
+        if (row.Section == SettingsSection.Smtp) return MailEditor(row.Title, s.Smtp);
+        if (row.Section == SettingsSection.Backup) return BackupEditor(row.Title, s.Backup);
         var form = new EntryDialog(row.Title);
         Action apply;
         switch (row.Section)
@@ -68,9 +100,15 @@ public partial class FrmChinh
                 break;
             case SettingsSection.Organization:
                 var o = s.Organization;
+                form.Note("Thông tin này được in lên hợp đồng, hóa đơn và phiếu thu.");
+                var owner = form.Input("Họ tên chủ trọ", o.OwnerName);
+                var born = form.OptionalDate("Ngày sinh", o.OwnerBirthDate, new DateTime(1980, 1, 1));
+                var number = form.Input("Số CCCD", o.OwnerIdNumber ?? "");
+                var issued = form.OptionalDate("Ngày cấp", o.OwnerIdIssuedOn, DateTime.Today);
+                var place = form.Input("Nơi cấp", o.OwnerIdIssuedPlace ?? "");
+                born.MaxDate = issued.MaxDate = DateTime.Today;
+                var address = form.Address(Get<AddressDirectory>(), "Số nhà, tên đường", o.Address);
                 var name = form.Input("Tên đơn vị", o.LegalName);
-                var owner = form.Input("Chủ cơ sở", o.OwnerName);
-                var address = form.Input("Địa chỉ", o.Address);
                 var phone = form.Input("Điện thoại", o.Phone);
                 var email = form.Input("Email", o.Email);
                 var tax = form.Input("Mã số thuế", o.TaxCode);
@@ -81,7 +119,11 @@ public partial class FrmChinh
                 {
                     o.LegalName = name.Text.Trim();
                     o.OwnerName = owner.Text.Trim();
-                    o.Address = address.Text.Trim();
+                    o.Address = address.Checked().ToString();
+                    o.OwnerBirthDate = born.Optional is { } birth ? DateOnly.FromDateTime(birth) : null;
+                    o.OwnerIdNumber = number.Text.Trim();
+                    o.OwnerIdIssuedOn = issued.Optional is { } day ? DateOnly.FromDateTime(day) : null;
+                    o.OwnerIdIssuedPlace = place.Text.Trim();
                     o.Phone = phone.Text.Trim();
                     o.Email = email.Text.Trim();
                     o.TaxCode = tax.Text.Trim();
@@ -98,6 +140,11 @@ public partial class FrmChinh
                 var water = form.Number("Nước cơ sở mới (₫/m³)", b.DefaultWaterPrice, 1);
                 var warning = form.Number("Báo hết hạn HĐ (ngày)", b.ContractExpiringWarningDays, 7, 120);
                 var prorate = form.Flag("Tính theo ngày ở thực tế", b.ProrateFirstAndLastMonth);
+                var factor = form.Number("Báo dùng nhiều khi gấp (lần)", b.AnomalyFactor, 1.1m, 5, 1);
+                factor.Increment = 0.1m;
+                var minPower = form.Number("Bỏ qua điện dưới (kWh)", b.AnomalyMinElectricity, 0, 1000);
+                var minWater = form.Number("Bỏ qua nước dưới (m³)", b.AnomalyMinWater, 0, 1000);
+                form.Note("Chỉ số điện nước bị đánh dấu bất thường khi tăng quá số lần này so với trung bình 3 kỳ trước.");
                 apply = () =>
                 {
                     b.DefaultInvoiceDay = (int)day.Value;
@@ -106,6 +153,9 @@ public partial class FrmChinh
                     b.DefaultWaterPrice = water.Value;
                     b.ContractExpiringWarningDays = (int)warning.Value;
                     b.ProrateFirstAndLastMonth = prorate.Checked;
+                    b.AnomalyFactor = factor.Value;
+                    b.AnomalyMinElectricity = minPower.Value;
+                    b.AnomalyMinWater = minWater.Value;
                 };
                 break;
             case SettingsSection.Notifications:
@@ -116,6 +166,7 @@ public partial class FrmChinh
                 var missing = form.Flag("Thiếu chỉ số", n.MeterReadingMissing);
                 var ticket = form.Flag("Yêu cầu bảo trì mới", n.NewTicket);
                 var maintenance = form.Flag("Đến hạn bảo trì", n.MaintenanceDue);
+                var toast = form.Flag("Hiện khung báo ở góc màn hình", n.ShowToastForNew);
                 apply = () =>
                 {
                     n.InvoiceOverdue = overdue.Checked;
@@ -124,6 +175,7 @@ public partial class FrmChinh
                     n.MeterReadingMissing = missing.Checked;
                     n.NewTicket = ticket.Checked;
                     n.MaintenanceDue = maintenance.Checked;
+                    n.ShowToastForNew = toast.Checked;
                 };
                 break;
             case SettingsSection.Reminders:
@@ -150,7 +202,7 @@ public partial class FrmChinh
         form.SaveAsync = () =>
         {
             apply();
-            return service.SaveSectionAsync(row.Section, s);
+            return service.SaveSectionAsync(row.Section.Value, s);
         };
         return form;
     }

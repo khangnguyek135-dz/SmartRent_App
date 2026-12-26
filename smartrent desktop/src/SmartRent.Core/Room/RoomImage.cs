@@ -2,6 +2,7 @@ using SmartRent.Core.Enums;
 
 namespace SmartRent.Core.Models;
 
+/// <summary>Ảnh minh họa của bản demo. Ảnh thật nằm ở <see cref="RoomPhoto"/>.</summary>
 public sealed class RoomImage
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];

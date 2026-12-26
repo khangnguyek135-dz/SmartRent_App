@@ -15,21 +15,20 @@ public partial class FrmChuyenPhong : Form
         service = stays;
         id = context.Occupancy.OccupancyId;
         Text = $"Chuyển phòng • {context.Occupancy.RoomCode} • {context.Occupancy.TenantName}";
-        numDienCu.DecimalPlaces = numDienMoi.DecimalPlaces = numNuocCu.DecimalPlaces = numNuocMoi.DecimalPlaces = 2;
-        numDienCu.Value = context.Handover.LastElectricity;
-        numNuocCu.Value = context.Handover.LastWater;
+        numDienCu.Value = Math.Ceiling(context.Handover.LastElectricity);
+        numNuocCu.Value = Math.Ceiling(context.Handover.LastWater);
         numThang.Value = 12;
         cboPhong.AccessibleName = "phòng mới";
         void RefreshTerms()
         {
             if (cboPhong.SelectedIndex < 0) return;
-            var h = stays.GetRoomHandover(cboPhong.Key(), DateOnly.FromDateTime(dtpNgay.Value));
+            var h = stays.GetRoomHandover(cboPhong.Key(), DateOnly.FromDateTime(dtpNgay.Selected));
             numGia.Value = h.Defaults.MonthlyRent;
             numCoc.Value = h.Defaults.Deposit;
             numPhi.Value = h.Defaults.ServiceFee;
             numNgayThu.Value = h.Defaults.PaymentDay;
-            numDienMoi.Value = h.LastElectricity;
-            numNuocMoi.Value = h.LastWater;
+            numDienMoi.Value = Math.Ceiling(h.LastElectricity);
+            numNuocMoi.Value = Math.Ceiling(h.LastWater);
         }
         cboPhong.SelectedIndexChanged += (_, _) => RefreshTerms();
         dtpNgay.ValueChanged += (_, _) => RefreshTerms();

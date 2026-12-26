@@ -33,7 +33,8 @@ public sealed class RoomService(IDataContext data, IUserContext user, IClock clo
                 .Where(r => q.Type is null || r.Type == q.Type)
                 .Where(r => q.Status is null || r.Status == q.Status)
                 .Where(r => !q.ReservedOnly || r.HasReservation)
-                .Where(r => TextSearch.Matches(q.Search, r.Code, r.Name, r.PropertyName, r.TenantName, r.TypeLabel));
+                .Where(r => !q.ExcludeReserved || !r.HasReservation)
+                .Where(r => TextSearch.Matches(q.Search, r.Code, r.Name, r.PropertyName, r.TenantName, r.TenantPhone, r.TypeLabel));
             items = (q.SortBy, q.Descending) switch
             {
                 ("Rent", false) => items.OrderBy(r => r.MonthlyRent),
@@ -78,7 +79,8 @@ public sealed class RoomService(IDataContext data, IUserContext user, IClock clo
 
     private static RoomStatusCounts Counts(IReadOnlyCollection<RoomListItem> items) =>
         new(items.Count, items.Count(r => r.Status == RoomStatus.Available), items.Count(r => r.Status == RoomStatus.Occupied),
-            items.Count(r => r.Status == RoomStatus.Maintenance), items.Count(r => r.Status == RoomStatus.Hidden), items.Count(r => r.HasReservation));
+            items.Count(r => r.Status == RoomStatus.Maintenance), items.Count(r => r.Status == RoomStatus.Hidden), items.Count(r => r.HasReservation))
+        { Free = items.Count(r => r.Status == RoomStatus.Available && !r.HasReservation) };
 
     private IEnumerable<RoomListItem> BuildItems(DtoMapper rm, int? propertyId, int[]? ids = null)
     {
@@ -94,16 +96,17 @@ public sealed class RoomService(IDataContext data, IUserContext user, IClock clo
             var contractStatus = contract is null ? (ContractDisplayStatus?)null : rm.DisplayStatusOf(contract);
             reservations.TryGetValue(room.Id, out var reservation);
             var balance = rm.BalanceOf(roomId: room.Id);
+            var tenant = occ is null ? null : rm.Tenants[occ.TenantId];
             yield return new RoomListItem(
                 room.Id, room.Code, room.DisplayName, property.Id, property.Name, floor?.Id, floor?.Name, floor?.Level ?? 0,
                 room.Area, room.Type, room.MonthlyRent, room.Deposit, room.Capacity,
-                occ?.TenantId, occ is null ? null : rm.TenantName(occ.TenantId), occ?.OccupantCountOn(Today) ?? 0,
+                occ?.TenantId, tenant?.FullName, occ?.OccupantCountOn(Today) ?? 0,
                 room.Status, room.StatusNote, balance.Outstanding,
                 reservation is not null, reservation is null ? null : $"Giữ chỗ: {reservation.ContactName} đến {DateFormats.Date(reservation.HoldUntil)}",
                 room.Images.FirstOrDefault(i => i.IsCover)?.Source ?? room.Images.FirstOrDefault()?.Source,
                 occ is not null && contract is null,
                 contractStatus is ContractDisplayStatus.ExpiringSoon or ContractDisplayStatus.Expired,
-                balance.Overdue > 0, room.InheritTariff);
+                balance.Overdue > 0, room.InheritTariff, occ?.Id, tenant?.Phone, reservation?.Id);
         }
     }
 
@@ -283,6 +286,7 @@ public sealed class RoomService(IDataContext data, IUserContext user, IClock clo
         {
             foreach (var m in Data.Meters.Find(m => m.RoomId == id)) Data.Meters.Remove(m.Id);
             foreach (var r in Data.Reservations.Find(r => r.RoomId == id)) Data.Reservations.Remove(r.Id);
+            foreach (var p in Data.RoomPhotos.Find(p => p.RoomId == id)) Data.RoomPhotos.Remove(p.Id);
             Data.Rooms.Remove(id);
             Audit("Xóa phòng", EntityKind.Room, id, $"Phòng {room.Code}", "Xóa phòng chưa phát sinh dữ liệu", room.PropertyId);
         }, EntityKind.Room, EntityKind.Meter, EntityKind.Property);
@@ -402,6 +406,7 @@ public sealed class RoomService(IDataContext data, IUserContext user, IClock clo
         if (input.Images.Count > 12) errors.Add("Images", "Tối đa 12 ảnh mỗi phòng.");
         if (input.InfoNotes.Any(n => n.Length > 100)) errors.Add("InfoNotes", "Mỗi dòng thông tin bổ sung tối đa 100 ký tự.");
         if (input.CustomAmenities.Any(a => string.IsNullOrWhiteSpace(a.Name))) errors.Add("CustomAmenities", "Tiện ích tự thêm: có dòng chưa nhập tên.");
+        if (!Validators.IsWhole(input.InitialElectricity) || !Validators.IsWhole(input.InitialWater)) errors.Add("InitialElectricity", "Chỉ số ban đầu phải là số nguyên.");
         if (input.InitialElectricity < 0 || input.InitialWater < 0) errors.Add("InitialElectricity", "Chỉ số ban đầu không được âm.");
         return errors;
     }

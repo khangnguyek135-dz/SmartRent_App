@@ -45,18 +45,16 @@ public partial class FrmChinh
             picker.MaxDate = new DateTime(2099, 12, 31);
         }
         SetRange(12);
-        dtpTuKy.ValueChanged += async (_, _) => await RunAsync(async () =>
+        dtpTuKy.ValueChanged += async (_, _) =>
         {
-            if (BillingMonth.FromDate(dtpTuKy.Value) > BillingMonth.FromDate(dtpDenKy.Value))
-                dtpDenKy.Value = dtpTuKy.Value;
-            await ReloadAsync();
-        });
-        dtpDenKy.ValueChanged += async (_, _) => await RunAsync(async () =>
+            if (dtpTuKy.Value > dtpDenKy.Value) SetPeriod(() => dtpDenKy.Value = dtpTuKy.Value);
+            await ReloadPeriodAsync();
+        };
+        dtpDenKy.ValueChanged += async (_, _) =>
         {
-            if (BillingMonth.FromDate(dtpDenKy.Value) < BillingMonth.FromDate(dtpTuKy.Value))
-                dtpTuKy.Value = dtpDenKy.Value;
-            await ReloadAsync();
-        });
+            if (dtpDenKy.Value < dtpTuKy.Value) SetPeriod(() => dtpTuKy.Value = dtpDenKy.Value);
+            await ReloadPeriodAsync();
+        };
         btnKy3.Click += async (_, _) => await QuickRangeAsync(3);
         btnKy6.Click += async (_, _) => await QuickRangeAsync(6);
         btnKy12.Click += async (_, _) => await QuickRangeAsync(12);
@@ -65,7 +63,7 @@ public partial class FrmChinh
 
     private Task QuickRangeAsync(int months) => RunAsync(() =>
     {
-        SetRange(months);
+        SetPeriod(() => SetRange(months));
         return ReloadAsync();
     });
 
@@ -79,7 +77,7 @@ public partial class FrmChinh
 
     private async void btnChiTiet_Click(object? sender, EventArgs e)
     {
-        if (grid == dgvHopDong || grid == dgvThongBao)
+        if (OpensDetail || grid == dgvNhanVien)
         {
             await RunAsync(OpenSelectedAsync);
             return;

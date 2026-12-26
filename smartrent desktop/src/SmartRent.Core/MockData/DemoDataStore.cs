@@ -27,6 +27,7 @@ public sealed class DemoDataStore
     public List<Floor> Floors { get; } = [];
     public List<PropertyTariff> Tariffs { get; } = [];
     public List<Room> Rooms { get; } = [];
+    public List<RoomPhoto> RoomPhotos { get; } = [];
     public List<Reservation> Reservations { get; } = [];
     public List<Tenant> Tenants { get; } = [];
     public List<Occupancy> Occupancies { get; } = [];

@@ -60,6 +60,16 @@ public sealed class InvoiceItem
     /// <summary>Khóa phí gốc — dùng chống thu lặp phí một lần.</summary>
     public string? SourceFeeKey { get; set; }
 
+    /// <summary>Chỉ số cũ, chỉ số mới và phần cộng từ công tơ cũ của dòng điện nước, đọc lại từ diễn giải.</summary>
+    public (decimal Previous, decimal Current, decimal Carried)? MeterReadings()
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(Detail ?? "", @"Chỉ số ([\d.,]+) → ([\d.,]+)(?: \(\+([\d.,]+))?");
+        if (!match.Success) return null;
+        decimal Read(int group) => match.Groups[group].Success
+            ? decimal.Parse(match.Groups[group].Value, System.Globalization.NumberStyles.Number, Money.Vietnamese) : 0;
+        return (Read(1), Read(2), Read(3));
+    }
+
     public InvoiceItem Clone() => (InvoiceItem)MemberwiseClone();
 }
 

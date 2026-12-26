@@ -54,6 +54,8 @@ public sealed class ContractDetail
     public string? RenewBlockReason { get; init; }
     public bool CanAmend { get; init; }
     public bool CanTerminate { get; init; }
+    public string? ReopenBlockReason { get; init; }
+    public string? RevertBlockReason { get; init; }
 }
 
 public sealed record ContractTermsInput(
@@ -88,8 +90,16 @@ public interface IContractService
     Task<OperationResult> AmendAsync(int id, AmendmentInput input, CancellationToken ct = default);
     /// <summary>Điều chỉnh giá thuê từ một ngày ≥ hôm nay; hóa đơn đã phát hành giữ nguyên.</summary>
     Task<OperationResult> AdjustPriceAsync(int id, DateOnly effectiveFrom, decimal newRent, string reason, CancellationToken ct = default);
-    /// <summary>Thanh lý hợp đồng — KHÔNG phải trả phòng (khách vẫn ở cho tới khi làm thủ tục trả phòng).</summary>
+    /// <summary>Kết thúc hợp đồng — KHÔNG phải trả phòng (khách vẫn ở cho tới khi làm thủ tục trả phòng).</summary>
     Task<OperationResult> TerminateAsync(int id, DateOnly date, string reason, CancellationToken ct = default);
+    /// <summary>Mở lại hợp đồng kết thúc nhầm. Không mở được khi khách đã trả phòng hoặc phòng đã có hợp đồng khác.</summary>
+    Task<OperationResult> ReopenAsync(int id, string reason, CancellationToken ct = default);
+    /// <summary>Đưa hợp đồng vừa ký về nháp để sửa. Chỉ khi chưa có hóa đơn, chưa gia hạn hay lập phụ lục.</summary>
+    Task<OperationResult> RevertToDraftAsync(int id, string reason, CancellationToken ct = default);
+    /// <summary>Nội dung đầy đủ của hợp đồng để xem và in. Giấy tờ của khách chỉ hiện với người có quyền.</summary>
+    Task<ContractDocument?> GetDocumentAsync(int id, CancellationToken ct = default);
+    /// <summary>Nội dung hợp đồng theo dữ liệu đang nhập, chưa lưu gì.</summary>
+    Task<ContractDocument?> PreviewDocumentAsync(ContractDraftInput input, int? contractId, CancellationToken ct = default);
     /// <summary>Hủy hợp đồng nháp lập nhầm (xóa nháp, ghi nhật ký).</summary>
     Task<OperationResult> CancelDraftAsync(int id, string reason, CancellationToken ct = default);
     Task<OperationResult> SetFilesAsync(int id, IReadOnlyList<ContractFile> files, CancellationToken ct = default);

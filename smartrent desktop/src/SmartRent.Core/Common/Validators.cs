@@ -43,6 +43,9 @@ public static partial class Validators
     public static string? Range(int value, int min, int max, string label) =>
         value < min || value > max ? $"{Capitalize(label)} phải từ {min} đến {max}." : null;
 
+    /// <summary>Công tơ điện nước chỉ ghi số nguyên, ví dụ 428.</summary>
+    public static bool IsWhole(decimal value) => value == decimal.Truncate(value);
+
     public static string NormalizePhone(string value) => new(value.Where(char.IsDigit).ToArray());
 
     public static string Capitalize(string text) => string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text[1..];

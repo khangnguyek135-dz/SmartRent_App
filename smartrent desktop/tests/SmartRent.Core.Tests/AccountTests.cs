@@ -120,4 +120,51 @@ public class AccountTests
         user.PasswordResetExpiresAt = Now.AddMinutes(-1);
         Assert.False((await auth.ResetPasswordAsync(user.Email, code, Password, Password)).Success);
     }
+
+    [Fact]
+    public async Task Signed_in_user_changes_own_password()
+    {
+        using var sp = DemoDataConsistencyTests.Build(Now);
+        var auth = sp.GetRequiredService<IAuthService>();
+        Assert.False((await auth.ChangePasswordAsync(DemoSeeder.DemoPassword, Password, Password)).Success);
+        await SignInAsync(sp, UserRole.Admin);
+        var email = sp.GetRequiredService<IUserContext>().CurrentUser!.Email;
+        Assert.True(auth.GetDemoAccounts().First(a => a.Email == email).UsesDefaultPassword);
+
+        Assert.False((await auth.ChangePasswordAsync("sai", Password, Password)).Success);
+        Assert.False((await auth.ChangePasswordAsync(DemoSeeder.DemoPassword, "yeu", "yeu")).Success);
+        Assert.False((await auth.ChangePasswordAsync(DemoSeeder.DemoPassword, Password, Password + "1")).Success);
+        Assert.True((await auth.ChangePasswordAsync(DemoSeeder.DemoPassword, Password, Password)).Success);
+        Assert.False((await auth.ChangePasswordAsync(Password, Password, Password)).Success);
+
+        Assert.False(auth.GetDemoAccounts().First(a => a.Email == email).UsesDefaultPassword);
+        Assert.Contains(sp.GetRequiredService<IDataContext>().Audit.GetAll(), a => a.Action == "Đổi mật khẩu" && a.EntityLabel == email);
+        await auth.LogoutAsync();
+        Assert.False((await auth.LoginAsync(email, DemoSeeder.DemoPassword)).Success);
+        Assert.True((await auth.LoginAsync(email, Password)).Success);
+    }
+
+    [Fact]
+    public async Task Administrator_resets_staff_but_only_the_owner_resets_an_administrator()
+    {
+        using var sp = DemoDataConsistencyTests.Build(Now);
+        var auth = sp.GetRequiredService<IAuthService>();
+        var users = sp.GetRequiredService<IUserAdminService>();
+        AppUser Account(UserRole role) => sp.GetRequiredService<IDataContext>().Users.GetAll().First(u => u.Role == role);
+        var other = (await RegisterAsync(sp, UserRole.Admin)).Value!.Id;
+        var staff = Account(UserRole.Staff);
+        for (int i = 0; i < 5; i++) await auth.LoginAsync(staff.Email, "sai");
+
+        await SignInAsync(sp, UserRole.Manager);
+        Assert.False((await users.ResetPasswordAsync(staff.Id, Password, Password)).Success);
+        await SignInAsync(sp, UserRole.Admin);
+        Assert.False((await users.ResetPasswordAsync(Account(UserRole.Owner).Id, Password, Password)).Success);
+        Assert.False((await users.ResetPasswordAsync(other, Password, Password)).Success);
+        Assert.False((await users.ResetPasswordAsync(Account(UserRole.Admin).Id, Password, Password)).Success);
+        Assert.False((await users.ResetPasswordAsync(staff.Id, "yeu", "yeu")).Success);
+        Assert.True((await users.ResetPasswordAsync(staff.Id, Password, Password)).Success);
+        await SignInAsync(sp, UserRole.Owner);
+        Assert.True((await users.ResetPasswordAsync(other, "MatKhauKhac1", "MatKhauKhac1")).Success);
+        Assert.True((await auth.LoginAsync(staff.Email, Password)).Success); // Đặt lại cũng mở khóa do nhập sai.
+    }
 }

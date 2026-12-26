@@ -9,24 +9,24 @@ public partial class FrmNhanPhong : Form
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmNhanPhong(IOccupancyService stays, int? propertyId) : this()
+    /// <param name="roomId">Mở từ một phòng cụ thể thì phòng đó được chọn sẵn và không đổi được.</param>
+    internal FrmNhanPhong(IOccupancyService stays, int? propertyId, int? roomId = null) : this()
     {
         service = stays;
         Text = "Nhận phòng và ký hợp đồng";
         cboKhach.AccessibleName = "khách thuê";
         cboPhong.AccessibleName = "phòng trống";
         numThang.Value = 12;
-        numDien.DecimalPlaces = numNuoc.DecimalPlaces = 2;
         void RefreshTerms()
         {
             if (cboPhong.SelectedIndex < 0 || cboKhach.SelectedIndex < 0) return;
-            var h = stays.GetRoomHandover(cboPhong.Key(), DateOnly.FromDateTime(dtpNgay.Value));
+            var h = stays.GetRoomHandover(cboPhong.Key(), DateOnly.FromDateTime(dtpNgay.Selected));
             numGia.Value = h.Defaults.MonthlyRent;
             numCoc.Value = h.Defaults.Deposit;
             numPhi.Value = h.Defaults.ServiceFee;
             numNgay.Value = h.Defaults.PaymentDay;
-            numDien.Value = h.LastElectricity;
-            numNuoc.Value = h.LastWater;
+            numDien.Value = Math.Ceiling(h.LastElectricity);
+            numNuoc.Value = Math.Ceiling(h.LastWater);
             cboHopDong.Choices([new(0, "Lập hợp đồng mới"), .. stays.GetDraftContracts(cboKhach.Key(), cboPhong.Key())
                 .Select(c => new LookupItem(c.Id, c.Display))]);
         }
@@ -36,7 +36,11 @@ public partial class FrmNhanPhong : Form
         cboPhong.SelectedIndexChanged += (_, _) => RefreshTerms();
         dtpNgay.ValueChanged += (_, _) => RefreshTerms();
         cboKhach.Choices(stays.GetTenantOptions().Where(t => t.Selectable).Select(t => new LookupItem(t.Id, t.Display)));
-        cboPhong.Choices(stays.GetRoomOptions(propertyId).Where(r => r.Selectable).Select(r => new LookupItem(r.Id, r.Display)));
+        var rooms = stays.GetRoomOptions(propertyId);
+        if (roomId is { } id && rooms.FirstOrDefault(r => r.Id == id) is not { Selectable: true })
+            throw new InvalidOperationException(rooms.FirstOrDefault(r => r.Id == id)?.BlockReason ?? Ui.Text("Phòng này chưa nhận khách được."));
+        cboPhong.Choices(rooms.Where(r => r.Selectable).Select(r => new LookupItem(r.Id, r.Display)), roomId);
+        cboPhong.Enabled = roomId == null;
     }
 
     private async void btnLuu_Click(object? sender, EventArgs e)

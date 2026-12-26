@@ -2,16 +2,18 @@ namespace SmartRent.WinForms;
 
 public partial class FrmChinh
 {
-    private static string Translate(string code) => Ui.Text(code switch
+    private static string UtilityLabel(string code) => Ui.Text(code switch
     {
-        "missing" or "missing-readings" => "Thiếu chỉ số",
-        "entered" => "Bản nháp",
-        "confirmed" => "Đã xác nhận",
-        "ready" => "Sẵn sàng",
-        "issued" or "invoiced" => "Đã lập hóa đơn",
-        "paid" => "Đã thanh toán",
-        _ => code
+        "missing" => "Thiếu chỉ số", "entered" => "Chờ xác nhận", "confirmed" => "Đã xác nhận", "invoiced" => "Đã lập hóa đơn", _ => code
     });
+
+    // Trang theo tháng tải đủ mọi phòng rồi lọc tại chỗ, nhờ vậy số trên từng nút lọc luôn khớp với bảng.
+    private IEnumerable<T> CountAndFilter<T>(IReadOnlyList<T> rows, Func<T, string> state)
+    {
+        var bar = filters[grid];
+        bar.SetCounts([rows.Count, .. bar.Items.Skip(1).Select(i => rows.Count(r => state(r) == i.Key))]);
+        return FilterKey == "all" ? rows : rows.Where(r => state(r) == FilterKey);
+    }
 
     private async Task ReloadAsync()
     {
@@ -27,10 +29,7 @@ public partial class FrmChinh
                 ["Code", "Name", "Status", "Rooms", "Occupied", "Available", "Outstanding", "Address"],
                 x => [x.Code, x.Name, x.Status, x.Rooms, x.Occupied, x.Available, x.Outstanding, x.Address]);
         else if (grid == dgvPhong)
-            Bind(grid, await PageAsync(i => Get<IRoomService>().GetListAsync(
-                new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
-                ["Code", "Status", "TenantName", "MonthlyRent", "PropertyName", "FloorName", "Type", "Outstanding"],
-                x => [x.Code, x.Status, x.TenantName, x.MonthlyRent, x.PropertyName, x.FloorName, Labels.Of(x.Type), x.Outstanding]);
+            await LoadRoomsAsync(id);
         else if (grid == dgvKhachThue)
             Bind(grid, await PageAsync(i => Get<ITenantService>().GetListAsync(
                 new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
@@ -44,18 +43,18 @@ public partial class FrmChinh
                 ["RoomCode", "TenantName", "TenantPhone", "Status", "CheckInDate", "CheckOutDate", "ContractCode", "PropertyName"],
                 x => [x.RoomCode, x.TenantName, x.TenantPhone, x.Status, x.CheckInDate, x.CheckOutDate, x.ContractCode, x.PropertyName]);
         else if (grid == dgvDienNuoc)
-            Bind(grid, await Get<IUtilityService>().GetPeriodAsync(Period, null, txtTimKiem.Text),
+        {
+            await ShowLocksAsync();
+            Bind(grid, CountAndFilter(await Get<IUtilityService>().GetPeriodAsync(Period, id, txtTimKiem.Text), x => x.Status),
                 ["RoomCode", "PropertyName", "TenantName", "Electricity", "Water", "Status", "PeriodLocked"],
-                x => [x.RoomCode, x.PropertyName, x.TenantName, x.Electricity?.Current, x.Water?.Current, Translate(x.Status), x.PeriodLocked]);
+                x => [x.RoomCode, x.PropertyName, x.TenantName, x.Electricity?.Current, x.Water?.Current, UtilityLabel(x.Status), x.PeriodLocked]);
+        }
         else if (grid == dgvTinhTien)
-            Bind(grid, await Get<IBillingService>().GetPeriodAsync(Period, null, txtTimKiem.Text),
+            Bind(grid, CountAndFilter(await Get<IBillingService>().GetPeriodAsync(Period, id, txtTimKiem.Text), x => x.State),
                 ["RoomCode", "PropertyName", "TenantName", "EstimatedTotal", "State", "InvoiceCode", "InvoiceOutstanding"],
-                x => [x.RoomCode, x.PropertyName, x.TenantName, x.EstimatedTotal, Translate(x.State), x.InvoiceCode, x.InvoiceOutstanding]);
+                x => [x.RoomCode, x.PropertyName, x.TenantName, x.EstimatedTotal, BillingLabel(x.State), x.InvoiceCode, x.InvoiceOutstanding]);
         else if (grid == dgvHoaDon)
-            Bind(grid, await PageAsync(i => Get<IInvoiceService>().GetListAsync(
-                new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
-                ["Code", "Period", "RoomCode", "TenantName", "Status", "Total", "Paid", "Outstanding", "DueDate", "PropertyName"],
-                x => [x.Code, Ui.Month(x.Period), x.RoomCode, x.TenantName, x.Status, x.Total, x.Paid, x.Outstanding, x.DueDate, x.PropertyName]);
+            await LoadInvoicesAsync(id);
         else if (grid == dgvThanhToan)
             Bind(grid, await PageAsync(i => Get<IPaymentService>().GetListAsync(
                 new(PropertyId: id, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
@@ -72,15 +71,15 @@ public partial class FrmChinh
                     IncludeVoided: chkDaHuy.Checked, Search: txtTimKiem.Text, PageIndex: i, PageSize: 50, SortBy: orderBy, Descending: descending))),
                 ["Code", "Date", "Direction", "CategoryName", "Amount", "Description", "PropertyName", "RecordedBy"],
                 x => [x.Code, x.Date, x.Direction, x.CategoryName, x.Amount, x.Description, x.PropertyName, x.RecordedBy]);
-            foreach (DataGridViewRow row in grid.Rows)
+            foreach (DataGridViewRow line in grid.Rows)
             {
-                if (row.Tag is CashEntryRow { IsVoided: true })
+                if (line.Tag is CashEntryRow { IsVoided: true })
                 {
-                    row.DefaultCellStyle.ForeColor = Color.Gray;
-                    row.Cells["colThuChiDirection"].Value += " (hủy)";
-                    row.Cells[colSuaPhieu.Index] = new DataGridViewTextBoxCell();
+                    line.DefaultCellStyle.ForeColor = Color.Gray;
+                    line.Cells["colThuChiDirection"].Value += " (hủy)";
+                    line.Cells[colSuaPhieu.Index] = new DataGridViewTextBoxCell();
                 }
-                else row.Cells[colSuaPhieu.Index].Value = "Sửa";
+                else line.Cells[colSuaPhieu.Index].Value = "Sửa";
             }
         }
         else if (grid == dgvBaoCao)
@@ -118,14 +117,11 @@ public partial class FrmChinh
                 x => [x.At, x.Actor, x.Action, x.EntityLabel, x.Description]);
         else if (grid == dgvCaiDat)
             Bind(grid, SettingsRows(), ["Section", "Summary"], x => [x.Title, x.Summary]);
-        else if (grid == dgvWebsite)
-            Bind(grid, (await Get<IWebsiteIntegrationService>().GetStatusAsync()).Endpoints,
-                ["Name", "Method", "Path", "Status", "Description"],
-                x => [x.Name, x.Method, x.Path, x.Status, x.Description]);
         else if (grid == dgvTroLy)
             Bind(grid, await Get<IAiAssistantService>().GetConversationsAsync(),
                 ["Title", "UpdatedAt", "MessageCount", "LastPreview"],
                 x => [x.Title, x.UpdatedAt, x.MessageCount, x.LastPreview]);
         Filter();
+        if (tools.TryGetValue(grid, out var row)) { row.Fit(); row.Prune(); }
     }
 }

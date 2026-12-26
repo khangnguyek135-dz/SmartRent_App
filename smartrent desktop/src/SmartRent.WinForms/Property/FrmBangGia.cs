@@ -38,6 +38,7 @@ public partial class FrmBangGia : Form
         AllowEditing(canEdit);
         btnLuu.Visible = dtpHieuLuc.Visible = lblHieuLuc.Visible = canEdit;
         btnXoa.Visible = canEdit;
+        chkKeThua.Visible = false; // Chỉ dùng khi đặt đơn giá riêng cho phòng.
         numNgayLap.Enabled = canEdit;
     }
 
@@ -58,8 +59,9 @@ public partial class FrmBangGia : Form
         cboBangGia.Visible = lblHieuLuc.Visible = dtpHieuLuc.Visible = lblNgayLap.Visible = numNgayLap.Visible = false;
         chkKeThua.Visible = true;
         btnLuu.Text = "Áp dụng cho phòng";
-        btnDong.Top = btnLuu.Top = LogicalToDeviceUnits(353);
-        ClientSize = LogicalToDeviceUnits(new Size(664, 414));
+        // Đơn giá riêng của phòng không cần phần ngày hiệu lực, nên thu gọn form.
+        btnDong.Top = btnLuu.Top = LogicalToDeviceUnits(395);
+        ClientSize = LogicalToDeviceUnits(new Size(712, 460));
         var inherited = current?.Prices ?? new();
         var draft = custom ?? inherited;
         chkKeThua.Checked = custom == null;
@@ -88,6 +90,7 @@ public partial class FrmBangGia : Form
         numInternet.Value = prices.InternetFee;
         numRac.Value = prices.GarbageFee;
         numQuanLy.Value = prices.ManagementFee;
+        txtPhiKhac.ScrollBars = prices.ExtraFees.Count > 3 ? ScrollBars.Vertical : ScrollBars.None;
         txtPhiKhac.Text = prices.ExtraFees.Count == 0 ? "Không có phụ phí" :
             string.Join(Environment.NewLine, prices.ExtraFees.Select(f =>
                 $"{f.Name}   {f.Amount:N0} ₫   •   {(f.Cycle == FeeCycle.Monthly ? "Hàng tháng" : "Một lần")}"));

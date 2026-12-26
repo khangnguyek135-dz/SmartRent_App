@@ -67,7 +67,7 @@ internal sealed class DtoMapper(IDataContext data, DateOnly today, DateTime now)
 
     public ContractDisplayStatus DisplayStatusOf(Contract c) => ContractRules.DisplayStatus(c, Today, WarningDays);
 
-    /// <summary>Hợp đồng đang áp dụng cho đợt lưu trú (không tính nháp/đã thanh lý).</summary>
+    /// <summary>Hợp đồng đang áp dụng cho đợt lưu trú (không tính nháp/đã kết thúc).</summary>
     public Contract? ContractOf(Occupancy occupancy) =>
         occupancy.ContractId is { } id && Contracts.TryGetValue(id, out var c) && c.Status is ContractStatus.Active or ContractStatus.Expired ? c : null;
 

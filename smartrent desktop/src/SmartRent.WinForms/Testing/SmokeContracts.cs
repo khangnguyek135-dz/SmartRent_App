@@ -20,12 +20,12 @@ public partial class FrmChinh
     private async Task CheckContractsAsync(Action<Form, string> capture, Func<Form, Task> save, TextWriter log)
     {
         var service = Get<IContractService>();
-        foreach (var (filter, label, count) in ContractFilters)
+        foreach (var (filter, label, count, _) in ContractFilters)
         {
             ContractFilter = filter;
             await ReloadAsync();
             var counts = await service.GetCountsAsync(null);
-            Check(totalRows == count(counts), $"Contract count {label}: {totalRows} / {count(counts)}");
+            Check(totalRows == count(counts) && filters[dgvHopDong].Count(filter) == totalRows, $"Contract count {label}: {totalRows} / {count(counts)}");
             Check(dgvHopDong.Rows.Cast<DataGridViewRow>().All(r => r.Tag is ContractListItem c &&
                 (filter == "all" ? !c.IsMissing : filter == "missing" ? c.IsMissing : c.Status.ToString() == filter)), "Contract filter " + label);
         }
@@ -52,7 +52,7 @@ public partial class FrmChinh
         async Task ActAsync(int id, ContractAction action, Action<FrmThaoTacHopDong>? fill = null)
         {
             using var form = Prepare(new FrmThaoTacHopDong(service, await Detail(id), action));
-            form.Input<TextBox>("txtLyDo").Text = "Kiểm tra thao tác";
+            form.Input<MemoBox>("txtLyDo").Text = "Kiểm tra thao tác";
             fill?.Invoke(form);
             capture(form, "HopDong" + action);
             await save(form);
@@ -79,7 +79,7 @@ public partial class FrmChinh
             signed.Contract.EndDate == ContractRules.EndDate(edited.Contract.EndDate.AddDays(1), 6), "Contract versions");
         using (var form = Prepare(await ContractFormAsync(draft)))
         {
-            Check(form.Shows("btnGiaHan", "btnDoiGia", "btnPhuLuc", "btnThanhLy") && !form.Shows("btnKy") && !form.Shows("btnSuaNhap"), "Signed contract buttons");
+            Check(form.Shows("btnGiaHan", "btnDoiGia", "btnPhuLuc", "btnKetThuc", "btnXemPdf") && !form.Shows("btnVeNhap") && !form.Shows("btnKy") && !form.Shows("btnSuaNhap"), "Signed contract buttons");
             var tabs = form.Input<TabControl>("tabNoiDung");
             foreach (TabPage page in tabs.TabPages)
             {
@@ -93,7 +93,7 @@ public partial class FrmChinh
         await ActAsync(draft, ContractAction.Terminate);
         using (var form = Prepare(await ContractFormAsync(draft)))
         {
-            Check(!form.Shows("btnGiaHan") && !form.Shows("btnThanhLy"), "Terminated contract buttons");
+            Check(!form.Shows("btnGiaHan") && !form.Shows("btnKetThuc") && form.Shows("btnMoLai", "btnXemPdf"), "Terminated contract buttons");
             form.Close();
         }
         int mistake = await DraftAsync();
@@ -101,7 +101,7 @@ public partial class FrmChinh
         Check(await service.GetDetailAsync(mistake) == null, "Cancel draft");
         log.WriteLine("Contract draft, sign, price, amend, renew, terminate, cancel OK");
 
-        // Thanh lý khi khách còn ở: khách vào mục "chưa có hợp đồng", rồi lập và ký hợp đồng mới từ đó.
+        // Kết thúc hợp đồng khi khách còn ở: khách vào mục "chưa có hợp đồng", rồi lập và ký hợp đồng mới từ đó.
         var stay = (await service.GetListAsync(new(Filter: "Active", PageSize: 200))).Items.First(c => c.TenantStaying);
         int missing = (await service.GetCountsAsync(null)).Missing;
         await ActAsync(stay.ContractId!.Value, ContractAction.Terminate);

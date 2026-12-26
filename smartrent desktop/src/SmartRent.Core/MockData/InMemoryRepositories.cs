@@ -69,6 +69,7 @@ public sealed class InMemoryPropertyRepository(DemoDataStore s) : InMemoryReposi
 public sealed class InMemoryFloorRepository(DemoDataStore s) : InMemoryRepository<Floor>(s, s.Floors), IFloorRepository;
 public sealed class InMemoryPropertyTariffRepository(DemoDataStore s) : InMemoryRepository<PropertyTariff>(s, s.Tariffs), IPropertyTariffRepository;
 public sealed class InMemoryRoomRepository(DemoDataStore s) : InMemoryRepository<Room>(s, s.Rooms), IRoomRepository;
+public sealed class InMemoryRoomPhotoRepository(DemoDataStore s) : InMemoryRepository<RoomPhoto>(s, s.RoomPhotos), IRoomPhotoRepository;
 public sealed class InMemoryReservationRepository(DemoDataStore s) : InMemoryRepository<Reservation>(s, s.Reservations), IReservationRepository;
 public sealed class InMemoryTenantRepository(DemoDataStore s) : InMemoryRepository<Tenant>(s, s.Tenants), ITenantRepository;
 public sealed class InMemoryOccupancyRepository(DemoDataStore s) : InMemoryRepository<Occupancy>(s, s.Occupancies), IOccupancyRepository;
@@ -99,6 +100,7 @@ public sealed class InMemoryDataContext : IDataContext
         Floors = new InMemoryFloorRepository(store);
         Tariffs = new InMemoryPropertyTariffRepository(store);
         Rooms = new InMemoryRoomRepository(store);
+        RoomPhotos = new InMemoryRoomPhotoRepository(store);
         Reservations = new InMemoryReservationRepository(store);
         Tenants = new InMemoryTenantRepository(store);
         Occupancies = new InMemoryOccupancyRepository(store);
@@ -123,6 +125,7 @@ public sealed class InMemoryDataContext : IDataContext
     public IFloorRepository Floors { get; }
     public IPropertyTariffRepository Tariffs { get; }
     public IRoomRepository Rooms { get; }
+    public IRoomPhotoRepository RoomPhotos { get; }
     public IReservationRepository Reservations { get; }
     public ITenantRepository Tenants { get; }
     public IOccupancyRepository Occupancies { get; }

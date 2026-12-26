@@ -195,6 +195,16 @@ public sealed class PaymentService(IDataContext data, IUserContext user, IClock 
         return OperationResult<int>.Ok(id, $"Đã ghi nhận {Money.Format(input.Amount)}.");
     }
 
+    /// <summary>Hủy phiếu thu; phiếu cấn trừ cọc thì số dư cọc được khôi phục.</summary>
+    internal static void Void(IDataContext data, Payment payment, string reason, DateTime now, string actor)
+    {
+        payment.Status = PaymentStatus.Voided;
+        payment.VoidedAt = now;
+        payment.VoidedBy = actor;
+        payment.VoidReason = reason.Trim();
+        foreach (var txn in data.Deposits.Find(d => d.RelatedPaymentId == payment.Id && !d.IsVoided)) txn.IsVoided = true;
+    }
+
     public async Task<OperationResult> VoidAsync(int id, string reason, CancellationToken ct = default)
     {
         if (Require(Permission.VoidPayments) is { } denied) return denied;
@@ -205,12 +215,7 @@ public sealed class PaymentService(IDataContext data, IUserContext user, IClock 
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do hủy (ít nhất 5 ký tự).");
         Data.Write(() =>
         {
-            payment.Status = PaymentStatus.Voided;
-            payment.VoidedAt = Now;
-            payment.VoidedBy = User.ActorName;
-            payment.VoidReason = reason.Trim();
-            // Hủy cấn trừ cọc thì số dư cọc được khôi phục.
-            foreach (var txn in Data.Deposits.Find(d => d.RelatedPaymentId == id && !d.IsVoided)) txn.IsVoided = true;
+            Void(Data, payment, reason, Now, User.ActorName);
             Audit("Hủy giao dịch", EntityKind.Payment, id, payment.Code, $"Hủy {Money.Format(payment.Amount)} — công nợ các hóa đơn được khôi phục", payment.PropertyId, reason);
         }, EntityKind.Payment, EntityKind.Invoice, EntityKind.Deposit);
         return OperationResult.Ok($"Đã hủy giao dịch {payment.Code}. Công nợ các hóa đơn liên quan được khôi phục.");

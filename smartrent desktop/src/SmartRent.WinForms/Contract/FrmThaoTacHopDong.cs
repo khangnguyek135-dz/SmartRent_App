@@ -57,8 +57,8 @@ public partial class FrmThaoTacHopDong : Form
                 dtpNgay.MinDate = latest > today ? latest : today;
                 break;
             case ContractAction.Terminate:
-                Use("Thanh lý hợp đồng", "Thanh lý", dtpNgay, txtLyDo);
-                lblNgay.Text = "Ngày thanh lý";
+                Use("Kết thúc hợp đồng", "Kết thúc hợp đồng", dtpNgay, txtLyDo);
+                lblNgay.Text = "Ngày kết thúc";
                 dtpNgay.MaxDate = today.AddDays(90);
                 break;
             default:
@@ -90,6 +90,10 @@ public partial class FrmThaoTacHopDong : Form
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        int right = btnLuu.Right;
+        btnLuu.Width = Math.Max(btnLuu.Width, TextRenderer.MeasureText(btnLuu.Text, Font).Width + LogicalToDeviceUnits(36));
+        btnLuu.Left = right - btnLuu.Width;
+        btnHuy.Left = btnLuu.Left - btnHuy.Width - LogicalToDeviceUnits(3);
         btnHuy.Top = btnLuu.Top = tlpTruong.Top + tlpTruong.PreferredSize.Height + LogicalToDeviceUnits(14);
         ClientSize = new Size(ClientSize.Width, btnLuu.Bottom + LogicalToDeviceUnits(16));
     }
@@ -106,7 +110,7 @@ public partial class FrmThaoTacHopDong : Form
                 $"Sau gia hạn: {ContractRules.EndDate(c.EndDate.AddDays(1), (int)numThang.Value):dd/MM/yyyy}.\nGiá mới tính từ {c.EndDate.AddDays(1):dd/MM/yyyy}.",
             ContractAction.Amend => $"{who}\nHóa đơn đã phát hành giữ nguyên.",
             ContractAction.AdjustPrice => $"{who}\nGiá mới nhất đang ghi: {c.Current.MonthlyRent:N0} ₫/tháng.\nHóa đơn đã phát hành giữ nguyên.",
-            ContractAction.Terminate => $"{who}\nHợp đồng hết hiệu lực ngay khi lưu và không khôi phục được.\nKhách vẫn ở cho tới khi làm thủ tục Trả phòng.",
+            ContractAction.Terminate => $"{who}\nHợp đồng hết hiệu lực ngay khi lưu.\nKhách vẫn ở cho tới khi làm thủ tục Trả phòng.",
             _ => $"{who}\nBản nháp sẽ bị xóa. Lý do được lưu vào nhật ký."
         };
     }

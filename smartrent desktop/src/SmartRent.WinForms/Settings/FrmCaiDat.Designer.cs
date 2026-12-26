@@ -5,7 +5,7 @@ partial class FrmCaiDat
     private Label lblTen;
     private AntdUI.Input txtTen;
     private Label lblTre;
-    private NumericUpDown numTre;
+    private NumberBox numTre;
     private AntdUI.Button btnHuy;
     private AntdUI.Button btnLuu;
 
@@ -14,7 +14,7 @@ partial class FrmCaiDat
         lblTen = new Label();
         txtTen = new AntdUI.Input();
         lblTre = new Label();
-        numTre = new NumericUpDown();
+        numTre = new NumberBox();
         btnHuy = new AntdUI.Button();
         btnLuu = new AntdUI.Button();
         SuspendLayout();
@@ -25,7 +25,7 @@ partial class FrmCaiDat
         Font = new Font("Segoe UI", 10F);
         ClientSize = new Size(466, 244);
         lblTen.Name = "lblTen";
-        lblTen.Location = new Point(24, 12);
+        lblTen.Location = new Point(21, 12);
         lblTen.Size = new Size(421, 23);
         lblTen.Text = "Tên không gian làm việc";
         lblTen.TextAlign = ContentAlignment.MiddleLeft;
@@ -36,14 +36,14 @@ partial class FrmCaiDat
         txtTen.Radius = 5;
         Controls.Add(txtTen);
         lblTre.Name = "lblTre";
-        lblTre.Location = new Point(24, 84);
+        lblTre.Location = new Point(21, 84);
         lblTre.Size = new Size(421, 23);
         lblTre.Text = "Độ trễ mô phỏng (ms)";
         lblTre.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(lblTre);
         numTre.Name = "numTre";
-        numTre.Location = new Point(25, 114);
-        numTre.Size = new Size(416, 29);
+        numTre.Location = new Point(24, 110);
+        numTre.Size = new Size(418, 36);
         numTre.Maximum = 1000000000000M;
         numTre.ThousandsSeparator = true;
         Controls.Add(numTre);
@@ -68,6 +68,7 @@ partial class FrmCaiDat
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
+        MinimizeBox = false;
         ResumeLayout(false);
     }
 }

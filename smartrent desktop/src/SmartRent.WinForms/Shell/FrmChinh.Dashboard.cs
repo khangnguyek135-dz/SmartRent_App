@@ -72,7 +72,7 @@ public partial class FrmChinh
             MessageBox.Show(this, "Tài khoản này không có quyền mở màn hình tương ứng.", Text);
             return;
         }
-        if (target == dgvDienNuoc) dtpKy.Value = DateTime.Today;
+        if (target == dgvDienNuoc) SetPeriod(() => dtpKy.Value = DateTime.Today);
         await OpenAsync(target);
         if (target != dgvHopDong) return;
         ContractFilter = alert.Target.Filter switch { "expired" => "Expired", "expiring" => "ExpiringSoon", var other => other ?? "all" };

@@ -7,9 +7,20 @@ public partial class FrmQuenMatKhau : Form
     public FrmQuenMatKhau(IAuthService auth) : this() => this.auth = auth;
     private async void btnLayMa_Click(object? sender, EventArgs e)
     {
-        if (auth is null) return; btnLayMa.Enabled = false;
-        try { var r = await auth.RequestPasswordResetAsync(txtEmail.Text); if (r.Success) MessageBox.Show(this, $"Mã xác nhận của bạn là: {r.Value}"); else lblLoi.Text = r.ErrorSummary; }
-        catch (Exception ex) { lblLoi.Text = ex.Message; } finally { btnLayMa.Enabled = true; }
+        if (auth is null) return;
+        btnLayMa.Enabled = false;
+        lblLoi.Text = "";
+        UseWaitCursor = true;
+        try
+        {
+            var r = await auth.RequestPasswordResetAsync(txtEmail.Text);
+            if (IsDisposed) return;
+            if (!r.Success) lblLoi.Text = r.ErrorSummary;
+            // Có mã trả về nghĩa là chưa bật gửi email, nên hiện mã ngay trên màn hình.
+            else MessageBox.Show(this, string.IsNullOrEmpty(r.Value) ? r.Message : $"Mã xác nhận của bạn là: {r.Value}", Text);
+        }
+        catch (Exception ex) { lblLoi.Text = ex.Message; }
+        finally { UseWaitCursor = false; btnLayMa.Enabled = true; }
     }
     private async void btnDatLai_Click(object? sender, EventArgs e)
     {

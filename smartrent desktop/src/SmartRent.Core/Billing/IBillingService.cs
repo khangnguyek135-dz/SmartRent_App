@@ -21,6 +21,11 @@ public sealed class BillingPreview
     public required BillingMonth Period { get; init; }
     public required string RoomCode { get; init; }
     public required string TenantName { get; init; }
+    public string TenantPhone { get; init; } = "";
+    public string RoomName { get; init; } = "";
+    public string PropertyName { get; init; } = "";
+    public string PropertyAddress { get; init; } = "";
+    public string? ContractCode { get; init; }
     public required IReadOnlyList<InvoiceItem> Items { get; init; }
     public required IReadOnlyList<string> Notes { get; init; }
     public decimal Total { get; init; }

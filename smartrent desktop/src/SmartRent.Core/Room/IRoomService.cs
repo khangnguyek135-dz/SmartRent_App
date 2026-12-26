@@ -9,19 +9,24 @@ namespace SmartRent.Core.Interfaces;
 
 public sealed record RoomQuery(
     string? Search = null, int? PropertyId = null, int? FloorId = null, RoomType? Type = null, RoomStatus? Status = null,
-    bool ReservedOnly = false, int PageIndex = 0, int PageSize = 20, string? SortBy = null, bool Descending = false)
+    bool ReservedOnly = false, int PageIndex = 0, int PageSize = 20, string? SortBy = null, bool Descending = false, bool ExcludeReserved = false)
     : ListQuery(Search, PageIndex, PageSize, SortBy, Descending);
 
 public sealed record RoomListItem(
     int Id, string Code, string Name, int PropertyId, string PropertyName, int? FloorId, string? FloorName, int FloorLevel,
     decimal Area, RoomType Type, decimal MonthlyRent, decimal Deposit, int Capacity,
     int? TenantId, string? TenantName, int Occupants, RoomStatus Status, string? StatusNote, decimal Outstanding,
-    bool HasReservation, string? ReservationText, string? CoverImage, bool ContractMissing, bool ContractExpiring, bool HasOverdue, bool InheritTariff)
+    bool HasReservation, string? ReservationText, string? CoverImage, bool ContractMissing, bool ContractExpiring, bool HasOverdue, bool InheritTariff,
+    int? OccupancyId = null, string? TenantPhone = null, int? ReservationId = null)
 {
     public string TypeLabel => Labels.Of(Type);
 }
 
-public sealed record RoomStatusCounts(int All, int Available, int Occupied, int Maintenance, int Hidden, int Reserved);
+public sealed record RoomStatusCounts(int All, int Available, int Occupied, int Maintenance, int Hidden, int Reserved)
+{
+    /// <summary>Phòng trống thật sự: chưa có ai đặt cọc giữ chỗ.</summary>
+    public int Free { get; init; }
+}
 
 public sealed record RoomMapFloor(int? FloorId, string FloorName, int Level, IReadOnlyList<RoomListItem> Rooms)
 {

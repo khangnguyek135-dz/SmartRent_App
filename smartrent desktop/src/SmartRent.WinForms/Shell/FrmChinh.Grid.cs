@@ -21,7 +21,7 @@ public partial class FrmChinh
         table.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
         {
             BackColor = Color.FromArgb(232, 239, 248), ForeColor = Color.FromArgb(46, 67, 98),
-            Font = new Font("Segoe UI", 9, FontStyle.Bold), Padding = new Padding(6, 0, 0, 0),
+            Font = new Font("Segoe UI", 9, FontStyle.Bold), Padding = new Padding(6, 0, 6, 0),
             SelectionBackColor = Color.FromArgb(232, 239, 248), WrapMode = DataGridViewTriState.False
         };
         table.RowTemplate.Height = table.LogicalToDeviceUnits(34);
@@ -30,6 +30,38 @@ public partial class FrmChinh
         table.DefaultCellStyle.SelectionForeColor = Color.FromArgb(13, 72, 157);
         table.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 253);
         table.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        table.CellPainting -= PaintNumberHeader;
+        table.CellPainting += PaintNumberHeader;
+    }
+
+    // Lưới của Windows chừa chỗ mũi tên sắp xếp bên phải nên tiêu đề cột số bị lệch. Vẽ lại để tiêu đề thẳng với số.
+    private static void PaintNumberHeader(object? sender, DataGridViewCellPaintingEventArgs e)
+    {
+        if (e.RowIndex >= 0 || e.ColumnIndex < 0 || sender is not DataGridView table) return;
+        var column = table.Columns[e.ColumnIndex];
+        if (column.DefaultCellStyle.Alignment != DataGridViewContentAlignment.MiddleRight) return;
+        var style = e.CellStyle!;
+        e.Paint(e.CellBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+        var arrow = column.HeaderCell.SortGlyphDirection switch { SortOrder.Ascending => "▲ ", SortOrder.Descending => "▼ ", _ => "" };
+        var area = Rectangle.FromLTRB(e.CellBounds.Left + style.Padding.Left, e.CellBounds.Top, e.CellBounds.Right - style.Padding.Right, e.CellBounds.Bottom);
+        TextRenderer.DrawText(e.Graphics!, arrow + column.HeaderText, style.Font, area, style.ForeColor,
+            TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+        e.Handled = true;
+    }
+
+    // Chia bề ngang theo nội dung thật: mã, ngày, số tiền không bị cắt; cột chữ dài nhận phần còn lại.
+    internal static void FitColumns(DataGridView table)
+    {
+        if (table.Rows.Count == 0) return;
+        foreach (DataGridViewColumn column in table.Columns)
+        {
+            if (!column.Visible || column is DataGridViewButtonColumn) continue;
+            int wanted = column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCells, true);
+            // Cửa sổ nhỏ thì tên người, tên cơ sở co lại trước; mã và ngày luôn hiện đủ.
+            bool name = column.DataPropertyName.EndsWith("Name", StringComparison.Ordinal) || column.DataPropertyName == "RecordedBy";
+            column.MinimumWidth = Math.Min(wanted, table.LogicalToDeviceUnits(name ? 95 : column.DataPropertyName == "Code" ? 170 : 135));
+            column.FillWeight = Math.Min(wanted, table.LogicalToDeviceUnits(340));
+        }
     }
 
     private static readonly string[] BadLabels = ["Quá hạn", "Bảo trì", "Khẩn cấp"], GoodLabels = ["Đang thuê", "Đã thanh toán", "Hoạt động"];
@@ -49,11 +81,15 @@ public partial class FrmChinh
             {
                 if (data[i] is DateTime) column.DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
                 if (data[i] is DateOnly) column.DefaultCellStyle.Format = "dd/MM/yyyy";
-                if (data[i] is decimal)
+                if (data[i] is decimal or int)
                 {
-                    var style = column.DefaultCellStyle;
-                    style.Format = column.DataPropertyName switch { "OccupancyRate" => "P1", "Electricity" or "Water" => "N2", _ => "N0" };
-                    style.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    column.DefaultCellStyle.Format = column.DataPropertyName == "OccupancyRate" ? "P1" : "N0";
+                    // Số và tiêu đề cột cùng thẳng mép phải, chừa khoảng cách với cột kế bên.
+                    foreach (var style in new[] { column.DefaultCellStyle, column.HeaderCell.Style })
+                    {
+                        style.Alignment = DataGridViewContentAlignment.MiddleRight;
+                        style.Padding = new Padding(6, 0, table.LogicalToDeviceUnits(16), 0);
+                    }
                 }
                 line.Cells[column.Index].Value = data[i] switch
                 {
@@ -72,6 +108,7 @@ public partial class FrmChinh
                 if (cell.Value is string good && GoodLabels.Any(s => good == Ui.Text(s))) cell.Style.ForeColor = Ui.Dark ? Color.Turquoise : Color.Teal;
             }
         }
+        if (!table.Columns.OfType<ActionColumn>().Any()) FitColumns(table); // Bảng có nút thao tác tự chỉnh sau khi biết bề ngang của nút.
     }
 
     private IEnumerable<DataGridViewColumn> DataColumns =>
@@ -108,8 +145,7 @@ public partial class FrmChinh
         if (grid.CurrentRow is not { Visible: true } row) return;
         var values = Fields(row).Select((value, index) =>
             (Label: DataColumns.ElementAt(index).HeaderText, Value: value)).ToList();
-        using var detail = new FrmChiTiet(lblTieuDe.Text, values);
-        Ui.Apply(detail);
+        using var detail = new FrmChiTiet(lblTieuDe.Text, values) { Icon = Icon };
         detail.ShowDialog(this);
     }
 

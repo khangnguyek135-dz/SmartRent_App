@@ -229,7 +229,7 @@ public sealed partial class MockAiAssistantService(
         d.Cards.Add(Card("Công nợ quá hạn", Money.Format(data.OverdueAmount), $"{data.OverdueCount} hóa đơn", StatusTone.Danger, EntityKind.Invoice, filter: "Overdue"));
         d.Cards.Add(Card("Phòng trống", data.AvailableRooms.ToString(), "Sẵn sàng cho thuê", StatusTone.Success, EntityKind.Room, filter: "available"));
         d.Cards.Add(Card("Ticket đang mở", data.OpenTickets.ToString(), $"{data.UrgentTickets} khẩn cấp/quá SLA", StatusTone.Warning, EntityKind.Ticket, filter: "open"));
-        d.Cards.Add(Card("Hợp đồng sắp hết hạn", data.ExpiringContracts.ToString(), "Cần gia hạn hoặc thanh lý", StatusTone.Purple, EntityKind.Contract, filter: "ExpiringSoon"));
+        d.Cards.Add(Card("Hợp đồng sắp hết hạn", data.ExpiringContracts.ToString(), "Cần gia hạn hoặc kết thúc", StatusTone.Purple, EntityKind.Contract, filter: "ExpiringSoon"));
         d.Sources.Add("Bảng điều khiển");
         d.FollowUps.AddRange(["Hóa đơn chưa thanh toán", "Ticket mới", "Hợp đồng sắp hết hạn", "Doanh thu tháng này"]);
         return d;

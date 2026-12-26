@@ -7,8 +7,8 @@ using SmartRent.Core.Models;
 namespace SmartRent.Core.Services;
 
 /// <summary>
-/// Hóa đơn &amp; công nợ. Trạng thái thanh toán SUY RA từ giao dịch hợp lệ (không có nút “đánh dấu đã thu”);
-/// khoản đã phát hành bất biến — chỉ điều chỉnh có lý do; hủy có lý do khi chưa có giao dịch; không tự hủy hóa đơn quá hạn.
+/// Hóa đơn &amp; công nợ. Trạng thái thanh toán SUY RA từ giao dịch hợp lệ: chuyển sang đã thanh toán là ghi một phiếu thu,
+/// chuyển ngược lại là hủy phiếu thu. Khoản đã phát hành bất biến — chỉ điều chỉnh có lý do; không tự hủy hóa đơn quá hạn.
 /// Công nợ = Σ tổng hợp lệ − Σ phân bổ hợp lệ.
 /// </summary>
 public sealed class InvoiceService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IInvoiceService
@@ -143,7 +143,80 @@ public sealed class InvoiceService(IDataContext data, IUserContext user, IClock 
         return OperationResult.Ok($"Đã điều chỉnh {invoice.Code}: {Money.Format(before)} → {Money.Format(invoice.Total)}.");
     }
 
-    public async Task<OperationResult> CancelAsync(int id, string reason, CancellationToken ct = default)
+    private static bool HasReason(string? reason) => reason?.Trim().Length >= 5;
+
+    private List<Payment> ValidPayments(int invoiceId) =>
+        (Data is IPageRepository sql ? sql.PaymentsFor(invoiceId) : Data.Payments.GetAll().Where(p => p.Allocations.Any(a => a.InvoiceId == invoiceId)))
+            .Select(p => Data.Payments.GetById(p.Id)!).Where(p => p.IsValid).ToList();
+
+    private OperationResult? PaymentBlock(List<Payment> payments) =>
+        Require(Permission.VoidPayments) ?? (payments.Any(p => p.PropertyId is { } id && !InScope(id))
+            ? OperationResult.Fail("Có phiếu thu thuộc cơ sở ngoài phạm vi được phân quyền.") : null);
+
+    public async Task<OperationResult> MarkUnpaidAsync(int id, string reason, CancellationToken ct = default)
+    {
+        await SimulateLatencyAsync(ct);
+        var invoice = Data.Invoices.GetById(id);
+        if (invoice is null || !InScope(invoice.PropertyId)) return OperationResult.Fail("Không tìm thấy hóa đơn.");
+        if (!invoice.IsReceivable) return OperationResult.Fail("Hóa đơn đã hủy — dùng khôi phục hóa đơn.");
+        var payments = ValidPayments(id);
+        if (payments.Count == 0) return OperationResult.Fail("Hóa đơn chưa có phiếu thu nào.");
+        if (PaymentBlock(payments) is { } block) return block;
+        if (!HasReason(reason)) return OperationResult.Fail("Reason", "Vui lòng ghi lý do (ít nhất 5 ký tự).");
+        Data.Write(() =>
+        {
+            foreach (var payment in payments) VoidPayment(payment, reason);
+            Audit("Chuyển về chưa thanh toán", EntityKind.Invoice, id, invoice.Code,
+                $"Hủy phiếu thu {string.Join(", ", payments.Select(p => p.Code))}", invoice.PropertyId, reason);
+        }, EntityKind.Invoice, EntityKind.Payment, EntityKind.Deposit);
+        return OperationResult.Ok($"{invoice.Code} đã về chưa thanh toán, hủy {payments.Count} phiếu thu.");
+    }
+
+    private void VoidPayment(Payment payment, string reason)
+    {
+        PaymentService.Void(Data, payment, reason, Now, User.ActorName);
+        Audit("Hủy giao dịch", EntityKind.Payment, payment.Id, payment.Code, $"Hủy {Money.Format(payment.Amount)} — công nợ các hóa đơn được khôi phục", payment.PropertyId, reason);
+    }
+
+    public async Task<OperationResult> RestoreAsync(int id, string reason, CancellationToken ct = default)
+    {
+        if (Require(Permission.CancelInvoices) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        var invoice = Data.Invoices.GetById(id);
+        if (invoice is null || !InScope(invoice.PropertyId)) return OperationResult.Fail("Không tìm thấy hóa đơn.");
+        if (invoice.Status != InvoiceStatus.Cancelled) return OperationResult.Fail("Chỉ khôi phục được hóa đơn đã hủy.");
+        if (!HasReason(reason)) return OperationResult.Fail("Reason", "Vui lòng ghi lý do khôi phục (ít nhất 5 ký tự).");
+        if (RestoreBlock(invoice) is { } block) return OperationResult.Fail(block);
+        Data.Write(() =>
+        {
+            invoice.Status = InvoiceStatus.Issued;
+            invoice.CancelledAt = null;
+            invoice.CancelledBy = null;
+            invoice.CancelReason = null;
+            Audit("Khôi phục hóa đơn", EntityKind.Invoice, id, invoice.Code, $"Tính lại {Money.Format(invoice.Total)} vào công nợ", invoice.PropertyId, reason);
+        }, EntityKind.Invoice);
+        return OperationResult.Ok($"Đã khôi phục {invoice.Code}, trạng thái chưa thanh toán.");
+    }
+
+    /// <summary>Sau khi hủy, kỳ đó có thể đã được lập hóa đơn khác hoặc sửa chỉ số; khi ấy bản cũ không còn đúng để dùng lại.</summary>
+    private string? RestoreBlock(Invoice invoice)
+    {
+        var others = Data.Invoices.Find(i => i.OccupancyId == invoice.OccupancyId && i.Id != invoice.Id && i.Status == InvoiceStatus.Issued);
+        if (others.FirstOrDefault(i => i.IsSettlement == invoice.IsSettlement && (i.IsSettlement || i.Period == invoice.Period)) is { } other)
+            return invoice.IsSettlement ? $"Đợt thuê đã có hóa đơn quyết toán {other.Code}." : $"Kỳ {invoice.Period} đã có hóa đơn {other.Code} — không khôi phục để tránh thu trùng.";
+        var charged = others.SelectMany(i => i.Items).Where(i => i.Kind == InvoiceItemKind.OneTimeFee).Select(i => i.SourceFeeKey).OfType<string>().ToHashSet();
+        if (invoice.Items.FirstOrDefault(i => i.Kind == InvoiceItemKind.OneTimeFee && i.SourceFeeKey != null && charged.Contains(i.SourceFeeKey)) is { } fee)
+            return $"“{fee.Description}” đã thu ở hóa đơn khác — lập hóa đơn mới ở Tính tiền phòng.";
+        if (invoice.IsSettlement) return null;
+        if (UtilityRules.IsLocked(Data, invoice.PropertyId, invoice.Period)) return $"Kỳ {invoice.Period} đã chốt.";
+        foreach (var (kind, meter) in new[] { (InvoiceItemKind.Electricity, MeterKind.Electricity), (InvoiceItemKind.Water, MeterKind.Water) })
+            if (invoice.Items.FirstOrDefault(i => i.Kind == kind)?.MeterReadings() is { } old
+                && !Data.Readings.Exists(r => r.RoomId == invoice.RoomId && r.Kind == meter && r.Period == invoice.Period && r.CurrentValue == old.Current))
+                return "Chỉ số điện nước đã sửa sau khi hủy — lập hóa đơn mới ở Tính tiền phòng.";
+        return null;
+    }
+
+    public async Task<OperationResult> CancelAsync(int id, string reason, bool voidPayments = false, CancellationToken ct = default)
     {
         if (Require(Permission.CancelInvoices) is { } denied) return denied;
         await SimulateLatencyAsync(ct);
@@ -152,16 +225,19 @@ public sealed class InvoiceService(IDataContext data, IUserContext user, IClock 
         if (invoice.Status == InvoiceStatus.Cancelled) return OperationResult.Fail("Hóa đơn đã hủy trước đó.");
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do hủy (ít nhất 5 ký tự).");
         var paid = Mapper().Ledger.PaidFor(id);
-        if (paid > 0) return OperationResult.Fail($"Hóa đơn đã có giao dịch {Money.Format(paid)} — hủy giao dịch trước.");
+        if (paid > 0 && !voidPayments) return OperationResult.Fail($"Hóa đơn đã có giao dịch {Money.Format(paid)} — hủy giao dịch trước.");
+        var payments = paid > 0 ? ValidPayments(id) : [];
+        if (payments.Count > 0 && PaymentBlock(payments) is { } block) return block;
         Data.Write(() =>
         {
+            foreach (var payment in payments) VoidPayment(payment, reason);
             invoice.Status = InvoiceStatus.Cancelled;
             invoice.CancelledAt = Now;
             invoice.CancelledBy = User.ActorName;
             invoice.CancelReason = reason.Trim();
             Audit("Hủy hóa đơn", EntityKind.Invoice, id, invoice.Code, $"Hủy hóa đơn {Money.Format(invoice.Total)} — không còn tính vào công nợ", invoice.PropertyId, reason);
-        }, EntityKind.Invoice);
-        return OperationResult.Ok($"Đã hủy {invoice.Code}. Có thể lập lại hóa đơn đúng cho kỳ này ở Tính tiền phòng.");
+        }, EntityKind.Invoice, EntityKind.Payment, EntityKind.Deposit);
+        return OperationResult.Ok($"Đã hủy {invoice.Code}{(payments.Count > 0 ? $" và {payments.Count} phiếu thu" : "")}. Có thể lập lại hóa đơn đúng cho kỳ này ở Tính tiền phòng.");
     }
 
     public async Task<OperationResult> RemindAsync(int id, CancellationToken ct = default)

@@ -5,4 +5,5 @@ global using SmartRent.Core.Domain;
 global using SmartRent.Core.Enums;
 global using SmartRent.Core.Interfaces;
 global using SmartRent.Core.Models;
+global using SmartRent.Core.Services;
 global using SmartRent.Core.MockData;

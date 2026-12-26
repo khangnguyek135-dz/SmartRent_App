@@ -453,7 +453,7 @@ public sealed class OccupancyService(IDataContext data, IUserContext user, ICloc
             {
                 contract.Status = ContractStatus.Terminated;
                 contract.TerminatedOn = input.CheckOutDate;
-                contract.TerminationReason = "Thanh lý khi khách trả phòng";
+                contract.TerminationReason = "Kết thúc khi khách trả phòng";
             }
 
             room.Status = input.RoomStatusAfter;
@@ -463,7 +463,7 @@ public sealed class OccupancyService(IDataContext data, IUserContext user, ICloc
             Audit("Trả phòng", EntityKind.Occupancy, occ.Id, $"{tenant.FullName} · phòng {room.Code}",
                 $"Trả phòng {DateFormats.Date(input.CheckOutDate)}; quyết toán {Money.Format(plan.Total)}; cấn trừ cọc {Money.Format(preview.Offset)}; " +
                 $"{(input.RefundNow ? "hoàn cọc " + Money.Format(preview.Refund) : "cọc còn giữ " + Money.Format(preview.Refund))}; " +
-                $"{(input.TerminateContract && contract is not null ? "đã thanh lý " + contract.Code : "chưa thanh lý hợp đồng")}",
+                $"{(input.TerminateContract && contract is not null ? "đã kết thúc " + contract.Code : "chưa kết thúc hợp đồng")}",
                 room.PropertyId, input.Note);
         }, EntityKind.Occupancy, EntityKind.Room, EntityKind.Contract, EntityKind.Deposit, EntityKind.Invoice, EntityKind.Payment, EntityKind.Tenant, EntityKind.Asset);
 
@@ -476,6 +476,8 @@ public sealed class OccupancyService(IDataContext data, IUserContext user, ICloc
     {
         var lastE = rm.LastMeterValue(roomId, MeterKind.Electricity);
         var lastW = rm.LastMeterValue(roomId, MeterKind.Water);
+        if (!Validators.IsWhole(elec)) errors.Add(elecField, "Chỉ số điện phải là số nguyên, ví dụ 428.");
+        if (!Validators.IsWhole(water)) errors.Add(waterField, "Chỉ số nước phải là số nguyên, ví dụ 28.");
         if (elec < lastE) errors.Add(elecField, $"Chỉ số điện không được nhỏ hơn chỉ số gần nhất ({Money.FormatNumber(lastE)}).");
         if (water < lastW) errors.Add(waterField, $"Chỉ số nước không được nhỏ hơn chỉ số gần nhất ({Money.FormatNumber(lastW)}).");
     }

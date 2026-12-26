@@ -109,6 +109,7 @@ public sealed class UtilityService(IDataContext data, IUserContext user, IClock 
             if (meter is null) { problems.Add($"{label}: phòng chưa có công tơ đang dùng."); continue; }
             var existing = Data.Readings.Find(r => r.MeterId == meter.Id && r.Period == period).FirstOrDefault();
             var previous = existing?.PreviousValue ?? UtilityRules.PreviousValue(Data, rm, meter, period);
+            if (!Validators.IsWhole(e.Current) && existing?.CurrentValue != e.Current) { problems.Add($"{label}: chỉ số phải là số nguyên, ví dụ 428."); continue; }
             if (e.Current < previous) { problems.Add($"{label}: chỉ số mới {Money.FormatNumber(e.Current)} nhỏ hơn chỉ số cũ {Money.FormatNumber(previous)}."); continue; }
             if (existing is not null && existing.CurrentValue == e.Current && existing.Note == e.Note) { plan.Add((e, meter, existing, previous, 0)); continue; }
             if (existing is { Status: ReadingStatus.Confirmed } && string.IsNullOrWhiteSpace(e.Reason))
@@ -202,6 +203,8 @@ public sealed class UtilityService(IDataContext data, IUserContext user, IClock 
         if (Validators.Text(input.NewSerialNumber, "số công tơ mới", 40) is { } serialError) errors.Add(nameof(input.NewSerialNumber), serialError);
         else if (Data.Meters.Exists(m => m.SerialNumber.ToUpper() == input.NewSerialNumber.Trim().ToUpper()))
             errors.Add(nameof(input.NewSerialNumber), "Số công tơ đã tồn tại.");
+        if (!Validators.IsWhole(input.OldFinalReading)) errors.Add(nameof(input.OldFinalReading), "Chỉ số phải là số nguyên.");
+        if (!Validators.IsWhole(input.NewInitialReading)) errors.Add(nameof(input.NewInitialReading), "Chỉ số phải là số nguyên.");
         if (input.NewInitialReading < 0) errors.Add(nameof(input.NewInitialReading), "Chỉ số đầu không được âm.");
         if (input.Date > Today || input.Date < old.InstalledOn) errors.Add(nameof(input.Date), "Ngày thay không hợp lệ.");
         if (Validators.Text(input.Reason, "lý do thay công tơ", 300) is { } reasonError) errors.Add(nameof(input.Reason), reasonError);

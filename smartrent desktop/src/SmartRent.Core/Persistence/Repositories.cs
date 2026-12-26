@@ -27,6 +27,7 @@ public interface IPropertyRepository : IRepository<Property>;
 public interface IFloorRepository : IRepository<Floor>;
 public interface IPropertyTariffRepository : IRepository<PropertyTariff>;
 public interface IRoomRepository : IRepository<Room>;
+public interface IRoomPhotoRepository : IRepository<RoomPhoto>;
 public interface IReservationRepository : IRepository<Reservation>;
 public interface ITenantRepository : IRepository<Tenant>;
 public interface IOccupancyRepository : IRepository<Occupancy>;
@@ -56,6 +57,7 @@ public interface IDataContext
     IFloorRepository Floors { get; }
     IPropertyTariffRepository Tariffs { get; }
     IRoomRepository Rooms { get; }
+    IRoomPhotoRepository RoomPhotos { get; }
     IReservationRepository Reservations { get; }
     ITenantRepository Tenants { get; }
     IOccupancyRepository Occupancies { get; }

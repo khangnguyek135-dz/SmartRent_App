@@ -4,13 +4,14 @@ public partial class FrmCoSo : Form
 {
     private readonly IPropertyService service = null!;
     private readonly Property? original;
+    private readonly AddressPicker address = null!;
     public FrmCoSo()
     {
         InitializeComponent();
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmCoSo(IPropertyService properties, PropertyDetail? detail, BillingDefaults? defaults = null) : this()
+    internal FrmCoSo(IPropertyService properties, AddressDirectory directory, PropertyDetail? detail, BillingDefaults? defaults = null) : this()
     {
         service = properties;
         original = detail?.Property;
@@ -19,9 +20,8 @@ public partial class FrmCoSo : Form
             numNuoc.Enabled = numDichVu.Enabled = numInternet.Enabled = original == null;
         txtMaCoSo.Text = original?.Code ?? "";
         txtTenCoSo.Text = original?.Name ?? "";
-        txtDiaChi.Text = original?.AddressLine ?? "";
-        txtPhuong.Text = original?.Ward ?? "";
-        txtTinh.Text = original?.Province ?? "";
+        address = new AddressPicker(directory, txtDiaChi, txtPhuong, txtTinh);
+        address.Set(original?.AddressLine, original?.Ward, original?.Province);
         txtDienThoai.Text = original?.HotlinePhone ?? "";
         numTang.Value = detail?.Floors.Count ?? 1;
         var tariff = detail?.CurrentTariff;
@@ -40,8 +40,9 @@ public partial class FrmCoSo : Form
         {
             var p = original;
             var today = DateOnly.FromDateTime(DateTime.Today);
-            var input = new PropertyInput(txtMaCoSo.Text, txtTenCoSo.Text, txtDiaChi.Text, txtPhuong.Text,
-                txtTinh.Text, p?.Description, txtDienThoai.Text, p?.ManagerUserId, p == null ? today : p.OpenedOn, p?.AccentHex ?? "#2563EB");
+            var place = address.Checked();
+            var input = new PropertyInput(txtMaCoSo.Text, txtTenCoSo.Text, place.Street, place.Ward,
+                place.Province, p?.Description, txtDienThoai.Text, p?.ManagerUserId, p == null ? today : p.OpenedOn, p?.AccentHex ?? "#2563EB");
             OperationResult result = p == null ? await service.CreateAsync(input,
                 new(today, numDien.Value, numNuoc.Value, numDichVu.Value, numInternet.Value, 0, 0, (int)numNgay.Value, [], null),
                 (int)numTang.Value) : await service.UpdateAsync(p.Id, input);

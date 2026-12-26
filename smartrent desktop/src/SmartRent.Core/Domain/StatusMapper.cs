@@ -34,7 +34,7 @@ public static class StatusMapper
         ContractDisplayStatus.Active => new("Đang hiệu lực", StatusTone.Success),
         ContractDisplayStatus.ExpiringSoon => new("Sắp hết hạn", StatusTone.Warning),
         ContractDisplayStatus.Expired => new("Đã hết hạn", StatusTone.Danger),
-        ContractDisplayStatus.Terminated => new("Đã thanh lý", StatusTone.Neutral),
+        ContractDisplayStatus.Terminated => new("Đã kết thúc", StatusTone.Neutral),
         _ => new(s.ToString(), StatusTone.Neutral)
     };
 

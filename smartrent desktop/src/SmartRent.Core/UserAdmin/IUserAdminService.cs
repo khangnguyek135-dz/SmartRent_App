@@ -23,9 +23,15 @@ public interface IUserAdminService
     Task<UserCounts> GetCountsAsync(CancellationToken ct = default);
     /// <summary>Mời nhân viên (mô phỏng — không gửi email thật; tài khoản ở trạng thái “Đã mời”).</summary>
     Task<OperationResult<int>> InviteAsync(UserInput input, CancellationToken ct = default);
+    /// <summary>Tạo tài khoản dùng được ngay: có mật khẩu và chức vụ.</summary>
+    Task<OperationResult<int>> CreateAsync(UserInput input, string password, string confirmPassword, CancellationToken ct = default);
+    /// <summary>Đổi chức vụ và cơ sở phụ trách của một tài khoản có sẵn. Tài khoản chờ duyệt được kích hoạt luôn.</summary>
+    Task<OperationResult> AssignRoleAsync(int id, UserRole role, IReadOnlyList<int> propertyIds, CancellationToken ct = default);
     Task<OperationResult> UpdateAsync(int id, UserInput input, CancellationToken ct = default);
     /// <summary>Khóa/mở khóa. Không khóa chính mình; luôn còn ít nhất một Chủ sở hữu hoạt động.</summary>
     Task<OperationResult> SetStatusAsync(int id, UserStatus status, string? reason, CancellationToken ct = default);
+    /// <summary>Đặt mật khẩu mới cho nhân viên quên mật khẩu. Chỉ Chủ sở hữu đặt lại được cho Quản trị viên.</summary>
+    Task<OperationResult> ResetPasswordAsync(int id, string password, string confirmPassword, CancellationToken ct = default);
     IReadOnlyList<PermissionRow> GetPermissionMatrix();
     /// <summary>Bật/tắt quyền của vai trò. Quyền của Chủ sở hữu khóa cố định.</summary>
     Task<OperationResult> SetPermissionAsync(UserRole role, Permission permission, bool granted, CancellationToken ct = default);

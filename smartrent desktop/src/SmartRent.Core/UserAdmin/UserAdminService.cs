@@ -36,6 +36,8 @@ public sealed class UserAdminService(IDataContext data, UserSession userContext,
     /// <summary>Quyền không cho tự gỡ khỏi vai trò đang đăng nhập (tránh tự khóa mình khỏi màn hình quản trị).</summary>
     private static readonly Permission[] SelfLockout = [Permission.ManageUsers, Permission.ManageSettings];
 
+    private static readonly string[] Palette = ["#2563EB", "#7C3AED", "#0891B2", "#16A34A", "#F59E0B", "#DB2777"];
+
     private string ScopeText(AppUser u)
     {
         if (u.HasFullScope) return "Toàn bộ cơ sở";
@@ -99,18 +101,78 @@ public sealed class UserAdminService(IDataContext data, UserSession userContext,
         if (input.Role == UserRole.Admin && User.Role != UserRole.Owner) return OperationResult<int>.Fail("Role", "Chỉ Chủ sở hữu mời được Quản trị viên.");
         var errors = Validate(input, null);
         if (errors.HasErrors) return OperationResult<int>.Fail(errors.Errors);
-        string[] palette = ["#2563EB", "#7C3AED", "#0891B2", "#16A34A", "#F59E0B", "#DB2777"];
         var id = Data.Write(() =>
         {
             var user = Data.Users.Add(new AppUser
             {
                 FullName = input.FullName.Trim(), Email = input.Email.Trim().ToLowerInvariant(), Phone = input.Phone.Trim(), Title = input.Title.Trim(), Role = input.Role,
-                Status = UserStatus.Invited, AllowedPropertyIds = ScopeFor(input), CreatedAt = Now, AvatarHex = palette[Data.Users.Count % palette.Length]
+                Status = UserStatus.Invited, AllowedPropertyIds = ScopeFor(input), CreatedAt = Now, AvatarHex = Palette[Data.Users.Count % Palette.Length]
             });
             Audit("Mời nhân viên", EntityKind.User, user.Id, user.FullName, $"{StatusMapper.Map(user.Role).Label} · {ScopeText(user)}");
             return user.Id;
         }, EntityKind.User);
         return OperationResult<int>.Ok(id, "Đã tạo lời mời (mô phỏng — chưa gửi email thật). Kích hoạt tài khoản thủ công khi nhân viên sẵn sàng.");
+    }
+
+    public async Task<OperationResult<int>> CreateAsync(UserInput input, string password, string confirmPassword, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUsers) is { } denied) return OperationResult<int>.Fail(denied.ErrorSummary);
+        await SimulateLatencyAsync(ct);
+        if (GrantBlock(input.Role) is { } block) return OperationResult<int>.Fail("Role", block);
+        var errors = Validate(input, null);
+        foreach (var error in new ValidationBag().NewPassword(password, confirmPassword).Errors) errors.Add(error.Field, error.Message);
+        if (errors.HasErrors) return OperationResult<int>.Fail(errors.Errors);
+        var id = Data.Write(() =>
+        {
+            var user = new AppUser
+            {
+                FullName = input.FullName.Trim(), Email = input.Email.Trim().ToLowerInvariant(), Phone = input.Phone.Trim(), Title = input.Title.Trim(), Role = input.Role,
+                Status = UserStatus.Active, AllowedPropertyIds = ScopeFor(input), CreatedAt = Now, AvatarHex = Palette[Data.Users.Count % Palette.Length]
+            };
+            Passwords.Set(user, password, Now);
+            Data.Users.Add(user);
+            Audit("Tạo tài khoản", EntityKind.User, user.Id, user.FullName, $"{StatusMapper.Map(user.Role).Label} · {ScopeText(user)}");
+            return user.Id;
+        }, EntityKind.User);
+        return OperationResult<int>.Ok(id, $"Đã tạo tài khoản {input.Email.Trim().ToLowerInvariant()}, đăng nhập được ngay.");
+    }
+
+    /// <summary>Lý do người đang đăng nhập không cấp được một vai trò (null = được).</summary>
+    private string? GrantBlock(UserRole role) => role switch
+    {
+        UserRole.Owner => "Chỉ có một Chủ sở hữu, không gán thêm.",
+        UserRole.Admin when User.Role != UserRole.Owner => "Chỉ Chủ sở hữu gán được chức vụ Quản trị viên.",
+        _ when User.Role is not (UserRole.Owner or UserRole.Admin) => "Chỉ Chủ sở hữu hoặc Quản trị viên gán được chức vụ.",
+        _ => null
+    };
+
+    public async Task<OperationResult> AssignRoleAsync(int id, UserRole role, IReadOnlyList<int> propertyIds, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUsers) is { } denied) return denied;
+        await SimulateLatencyAsync(ct);
+        var user = Data.Users.GetById(id);
+        if (user is null) return OperationResult.Fail("Không tìm thấy nhân viên.");
+        if (user.Role == UserRole.Owner) return OperationResult.Fail("Role", "Không đổi chức vụ của Chủ sở hữu.");
+        if (User.CurrentUser?.Id == id) return OperationResult.Fail("Role", "Không tự đổi chức vụ của chính mình.");
+        if (user.Role == UserRole.Admin && User.Role != UserRole.Owner) return OperationResult.Fail("Role", "Chỉ Chủ sở hữu đổi được chức vụ của Quản trị viên.");
+        if (GrantBlock(role) is { } block) return OperationResult.Fail("Role", block);
+        var scope = role == UserRole.Admin ? [] : propertyIds.Distinct().ToList();
+        if (role is UserRole.Manager or UserRole.Staff && scope.Count == 0) return OperationResult.Fail("AllowedPropertyIds", "Chọn ít nhất một cơ sở phụ trách.");
+        if (scope.Any(p => Data.Properties.GetById(p) is null)) return OperationResult.Fail("AllowedPropertyIds", "Có cơ sở không tồn tại.");
+        var label = StatusMapper.Map(role).Label;
+        var before = $"{StatusMapper.Map(user.Role).Label} · {ScopeText(user)}";
+        var approved = user.Status == UserStatus.Invited && !string.IsNullOrEmpty(user.PasswordHash);
+        Data.Write(() =>
+        {
+            // Chức danh đang trùng tên chức vụ cũ thì đổi theo, chức danh tự đặt thì giữ.
+            if (string.IsNullOrWhiteSpace(user.Title) || user.Title == StatusMapper.Map(user.Role).Label) user.Title = label;
+            user.Role = role;
+            user.AllowedPropertyIds = scope;
+            if (approved) user.Status = UserStatus.Active;
+            var after = $"{label} · {ScopeText(user)}";
+            Audit("Gán chức vụ", EntityKind.User, id, user.FullName, $"{before} → {after}", null, null, before, after);
+        }, EntityKind.User);
+        return OperationResult.Ok($"{user.FullName}: {label}." + (approved ? " Tài khoản đã được kích hoạt." : ""));
     }
 
     public async Task<OperationResult> UpdateAsync(int id, UserInput input, CancellationToken ct = default)
@@ -172,6 +234,25 @@ public sealed class UserAdminService(IDataContext data, UserSession userContext,
                 EntityKind.User, id, user.FullName, $"{before} → {StatusMapper.Map(status).Label}", null, reason, before, StatusMapper.Map(status).Label);
         }, EntityKind.User);
         return OperationResult.Ok(status == UserStatus.Locked ? "Đã khóa tài khoản — nhân viên không đăng nhập được." : "Tài khoản đã hoạt động.");
+    }
+
+    public async Task<OperationResult> ResetPasswordAsync(int id, string password, string confirmPassword, CancellationToken ct = default)
+    {
+        if (Require(Permission.ManageUsers) is { } denied) return denied;
+        await SimulateLatencyAsync(ct, 0.5);
+        var user = Data.Users.GetById(id);
+        if (user is null) return OperationResult.Fail("Không tìm thấy nhân viên.");
+        if (User.CurrentUser?.Id == id) return OperationResult.Fail("Vào Cài đặt, mục Đổi mật khẩu để đổi mật khẩu của chính mình.");
+        if (user.Role is UserRole.Owner or UserRole.Admin && User.Role != UserRole.Owner)
+            return OperationResult.Fail("Chỉ Chủ sở hữu đặt lại được mật khẩu của Quản trị viên.");
+        var errors = new ValidationBag().NewPassword(password, confirmPassword);
+        if (errors.HasErrors) return OperationResult.Fail(errors.Errors);
+        Data.Write(() =>
+        {
+            Passwords.Set(user, password, Now);
+            Audit("Đặt lại mật khẩu", EntityKind.User, id, user.FullName, "Đặt mật khẩu mới cho nhân viên");
+        }, EntityKind.User);
+        return OperationResult.Ok($"Đã đặt mật khẩu mới cho {user.FullName}. Hãy báo mật khẩu này cho nhân viên.");
     }
 
     public IReadOnlyList<PermissionRow> GetPermissionMatrix() => Data.Read(() =>

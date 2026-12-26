@@ -11,7 +11,7 @@ partial class FrmNhanVien
     private Label lblChucVu;
     private AntdUI.Input txtChucVu;
     private Label lblVaiTro;
-    private ComboBox cboVaiTro;
+    private SelectBox cboVaiTro;
     private Label lblCoSo;
     private CheckedListBox clbCoSo;
     private AntdUI.Button btnHuy;
@@ -29,7 +29,7 @@ partial class FrmNhanVien
         lblChucVu = new Label();
         txtChucVu = new AntdUI.Input();
         lblVaiTro = new Label();
-        cboVaiTro = new ComboBox();
+        cboVaiTro = new SelectBox();
         lblCoSo = new Label();
         clbCoSo = new CheckedListBox();
         btnHuy = new AntdUI.Button();
@@ -43,7 +43,7 @@ partial class FrmNhanVien
         Font = new Font("Segoe UI", 10F);
         ClientSize = new Size(466, 602);
         lblHoTen.Name = "lblHoTen";
-        lblHoTen.Location = new Point(24, 12);
+        lblHoTen.Location = new Point(21, 12);
         lblHoTen.Size = new Size(421, 23);
         lblHoTen.Text = "Họ tên";
         lblHoTen.TextAlign = ContentAlignment.MiddleLeft;
@@ -54,7 +54,7 @@ partial class FrmNhanVien
         txtHoTen.Radius = 5;
         Controls.Add(txtHoTen);
         lblEmail.Name = "lblEmail";
-        lblEmail.Location = new Point(24, 84);
+        lblEmail.Location = new Point(21, 84);
         lblEmail.Size = new Size(421, 23);
         lblEmail.Text = "Email";
         lblEmail.TextAlign = ContentAlignment.MiddleLeft;
@@ -65,7 +65,7 @@ partial class FrmNhanVien
         txtEmail.Radius = 5;
         Controls.Add(txtEmail);
         lblDienThoai.Name = "lblDienThoai";
-        lblDienThoai.Location = new Point(24, 156);
+        lblDienThoai.Location = new Point(21, 156);
         lblDienThoai.Size = new Size(421, 23);
         lblDienThoai.Text = "Điện thoại";
         lblDienThoai.TextAlign = ContentAlignment.MiddleLeft;
@@ -76,7 +76,7 @@ partial class FrmNhanVien
         txtDienThoai.Radius = 5;
         Controls.Add(txtDienThoai);
         lblChucVu.Name = "lblChucVu";
-        lblChucVu.Location = new Point(24, 228);
+        lblChucVu.Location = new Point(21, 228);
         lblChucVu.Size = new Size(421, 23);
         lblChucVu.Text = "Chức vụ";
         lblChucVu.TextAlign = ContentAlignment.MiddleLeft;
@@ -87,25 +87,24 @@ partial class FrmNhanVien
         txtChucVu.Radius = 5;
         Controls.Add(txtChucVu);
         lblVaiTro.Name = "lblVaiTro";
-        lblVaiTro.Location = new Point(24, 300);
+        lblVaiTro.Location = new Point(21, 300);
         lblVaiTro.Size = new Size(421, 23);
         lblVaiTro.Text = "Vai trò";
         lblVaiTro.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(lblVaiTro);
         cboVaiTro.Name = "cboVaiTro";
-        cboVaiTro.Location = new Point(25, 330);
-        cboVaiTro.Size = new Size(416, 29);
-        cboVaiTro.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboVaiTro.Location = new Point(24, 326);
+        cboVaiTro.Size = new Size(418, 36);
         Controls.Add(cboVaiTro);
         lblCoSo.Name = "lblCoSo";
-        lblCoSo.Location = new Point(24, 372);
+        lblCoSo.Location = new Point(21, 372);
         lblCoSo.Size = new Size(421, 23);
         lblCoSo.Text = "Phạm vi cơ sở";
         lblCoSo.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(lblCoSo);
         clbCoSo.Name = "clbCoSo";
-        clbCoSo.Location = new Point(25, 402);
-        clbCoSo.Size = new Size(416, 100);
+        clbCoSo.Location = new Point(24, 398);
+        clbCoSo.Size = new Size(418, 104);
         clbCoSo.CheckOnClick = true;
         Controls.Add(clbCoSo);
         btnHuy.Name = "btnHuy";
@@ -138,6 +137,7 @@ partial class FrmNhanVien
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
+        MinimizeBox = false;
         ResumeLayout(false);
     }
 }

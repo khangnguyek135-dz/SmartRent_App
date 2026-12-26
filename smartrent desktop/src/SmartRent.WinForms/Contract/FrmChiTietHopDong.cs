@@ -10,6 +10,7 @@ public partial class FrmChiTietHopDong : Form
     private readonly IOccupancyService stays = null!;
     private readonly bool canEdit;
     private readonly int id;
+    private readonly ContractPreview? preview;
     private ContractDetail? detail;
     internal bool Changed { get; private set; }
 
@@ -18,8 +19,9 @@ public partial class FrmChiTietHopDong : Form
         InitializeComponent();
     }
 
-    internal FrmChiTietHopDong(IContractService contracts, IOccupancyService occupancies, ContractDetail contract, bool canEdit) : this()
+    internal FrmChiTietHopDong(IContractService contracts, IOccupancyService occupancies, ContractDetail contract, bool canEdit, ContractPreview? preview = null) : this()
     {
+        this.preview = preview;
         service = contracts;
         stays = occupancies;
         id = contract.Contract.Id;
@@ -41,7 +43,7 @@ public partial class FrmChiTietHopDong : Form
             {
                 ContractDisplayStatus.Active or ContractDisplayStatus.ExpiringSoon => $" (còn {d.Summary.DaysRemaining} ngày)",
                 ContractDisplayStatus.Expired => $" (quá hạn {-d.Summary.DaysRemaining} ngày)",
-                ContractDisplayStatus.Terminated => $", thanh lý {c.TerminatedOn:dd/MM/yyyy}: {c.TerminationReason}",
+                ContractDisplayStatus.Terminated => $", đã kết thúc {c.TerminatedOn:dd/MM/yyyy}: {c.TerminationReason}",
                 _ => ""
             };
 
@@ -58,6 +60,7 @@ public partial class FrmChiTietHopDong : Form
         if (d.Next is { } next) lines.Add($"Được thay bằng hợp đồng {next.Code}");
         if (d.ActivateBlockReason is { } block) lines.Add($"Chưa ký được: {block}");
         if (d.RenewBlockReason is { } renew) lines.Add($"Không gia hạn được: {renew}");
+        if (d.ReopenBlockReason is { } reopen) lines.Add($"Không mở lại được: {reopen}");
         memDieuKhoan.Text = string.Join(Environment.NewLine, lines) + Environment.NewLine + Environment.NewLine + c.Terms.ReplaceLineEndings();
 
         FrmChinh.Bind(dgvPhienBan, c.Versions.OrderByDescending(x => x.VersionNo),
@@ -73,7 +76,10 @@ public partial class FrmChiTietHopDong : Form
         btnKy.Visible = d.CanActivate;
         btnGiaHan.Visible = d.CanRenew;
         btnDoiGia.Visible = btnPhuLuc.Visible = d.CanAmend;
-        btnThanhLy.Visible = d.CanTerminate;
+        btnXemPdf.Visible = preview != null;
+        btnKetThuc.Visible = d.CanTerminate;
+        btnVeNhap.Visible = d.CanTerminate && d.RevertBlockReason == null;
+        btnMoLai.Visible = canEdit && c.Status == ContractStatus.Terminated && d.ReopenBlockReason == null;
         btnThemTep.Visible = btnXoaTep.Visible = canEdit;
     }
 
@@ -103,12 +109,29 @@ public partial class FrmChiTietHopDong : Form
     private async void btnGiaHan_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.Renew);
     private async void btnPhuLuc_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.Amend);
     private async void btnDoiGia_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.AdjustPrice);
-    private async void btnThanhLy_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.Terminate);
+    private async void btnKetThuc_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.Terminate);
     private async void btnHuyNhap_Click(object? sender, EventArgs e) => await ActAsync(ContractAction.CancelDraft);
+
+    private async void btnXemPdf_Click(object? sender, EventArgs e) => await DoAsync(() => preview!(() => service.GetDocumentAsync(id), detail!.Contract.TenantId));
+
+    private async void btnVeNhap_Click(object? sender, EventArgs e) => await ReasonAsync("Đưa về bản nháp",
+        "Dùng khi vừa ký nhầm. Sửa lại điều khoản rồi ký lại.", reason => service.RevertToDraftAsync(id, reason));
+
+    private async void btnMoLai_Click(object? sender, EventArgs e) => await ReasonAsync("Mở lại hợp đồng",
+        "Hợp đồng có hiệu lực trở lại với thời hạn cũ.", reason => service.ReopenAsync(id, reason));
+
+    private Task ReasonAsync(string action, string note, Func<string, Task<OperationResult>> run) => DoAsync(async () =>
+    {
+        using var form = new EntryDialog($"{Ui.Text(action)} · {detail!.Contract.Code}", action) { Icon = Icon };
+        form.Note(note);
+        var reason = form.Input("Lý do (ít nhất 5 ký tự)");
+        form.SaveAsync = async () => await run(reason.Text.Trim()) is { Success: false } failed ? failed : OperationResult.Ok();
+        if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
+    });
 
     private async void btnSuaNhap_Click(object? sender, EventArgs e) => await DoAsync(async () =>
     {
-        using var form = new FrmHopDong(service, stays, null, detail) { Icon = Icon };
+        using var form = new FrmHopDong(service, stays, null, detail, preview: preview) { Icon = Icon };
         Ui.Apply(form);
         if (form.ShowDialog(this) == DialogResult.OK) await ReloadAsync();
     });

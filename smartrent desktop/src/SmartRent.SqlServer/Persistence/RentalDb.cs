@@ -52,7 +52,7 @@ internal sealed class RentalDb(string connection) : DbContext
             foreach (var field in type.GetProperties().Where(p => p.CanWrite))
             {
                 var t = Nullable.GetUnderlyingType(field.PropertyType) ?? field.PropertyType;
-                var document = t.IsClass && t != typeof(string);
+                var document = t.IsClass && t != typeof(string) && t != typeof(byte[]);
                 if (document) entity.Ignore(field.Name);
                 var prop = entity.Property(field.PropertyType, field.Name).HasColumnName(Snake(field.Name));
                 if (document)

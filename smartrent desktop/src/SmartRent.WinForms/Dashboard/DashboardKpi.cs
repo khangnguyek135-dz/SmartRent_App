@@ -39,6 +39,7 @@ public sealed class DashboardKpi : Control
     internal static string Change(decimal current, decimal previous, string label)
     {
         if (previous == 0) return Ui.Text("Kỳ trước không có số liệu");
+        if (Ui.English) label = label.Replace("so với", "vs");
         var rate = (current - previous) / previous;
         return rate == 0 ? $"{Ui.Text("Không đổi")} {label}" : $"{(rate > 0 ? "▲" : "▼")} {Math.Abs(rate):P1} {label}";
     }

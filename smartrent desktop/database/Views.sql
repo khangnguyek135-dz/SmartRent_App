@@ -40,3 +40,21 @@ GO
 CREATE OR ALTER VIEW dbo.v_latest_changes AS
 SELECT id, actor, action, entity_kind, entity_id, entity_label, description, [before], [after], reason, created_at, updated_at
 FROM dbo.audit_entries;
+GO
+CREATE OR ALTER VIEW dbo.v_website_rooms AS
+SELECT r.id AS room_id, r.code, r.name, p.id AS property_id, p.name AS property_name,
+       CONCAT_WS(', ', NULLIF(p.address_line,''), NULLIF(p.ward,''), NULLIF(p.province,'')) AS address, p.hotline_phone,
+       f.name AS floor_name, r.type, r.area, r.capacity, r.monthly_rent, r.deposit, r.status,
+       CAST(CASE WHEN r.status = 'Available' AND h.held = 0 THEN 1 ELSE 0 END AS bit) AS is_available,
+       r.description, r.amenities, r.custom_amenities, c.id AS cover_photo_id, n.photo_count, r.updated_at
+FROM dbo.rooms r JOIN dbo.properties p ON p.id = r.property_id
+LEFT JOIN dbo.floors f ON f.id = r.floor_id
+LEFT JOIN dbo.room_photos c ON c.room_id = r.id AND c.is_cover = 1
+CROSS APPLY (SELECT COUNT(*) AS photo_count FROM dbo.room_photos WHERE room_id = r.id) n
+CROSS APPLY (SELECT COUNT(*) AS held FROM dbo.reservations WHERE room_id = r.id AND status = 'Active') h
+WHERE r.status <> 'Hidden' AND p.status = 'Active';
+GO
+CREATE OR ALTER VIEW dbo.v_website_room_photos AS
+SELECT i.id AS photo_id, i.room_id, i.sort_order, i.is_cover, i.content_type, i.width, i.height,
+       i.thumbnail, i.content, i.updated_at
+FROM dbo.room_photos i JOIN dbo.v_website_rooms r ON r.room_id = i.room_id;

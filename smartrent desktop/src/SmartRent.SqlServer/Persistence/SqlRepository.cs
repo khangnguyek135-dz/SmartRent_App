@@ -37,6 +37,7 @@ internal sealed class SqlPropertyRepository(SqlUnit unit) : SqlRepository<Proper
 internal sealed class SqlFloorRepository(SqlUnit unit) : SqlRepository<Floor>(unit), IFloorRepository;
 internal sealed class SqlPropertyTariffRepository(SqlUnit unit) : SqlRepository<PropertyTariff>(unit), IPropertyTariffRepository;
 internal sealed class SqlRoomRepository(SqlUnit unit) : SqlRepository<Room>(unit), IRoomRepository;
+internal sealed class SqlRoomPhotoRepository(SqlUnit unit) : SqlRepository<RoomPhoto>(unit), IRoomPhotoRepository;
 internal sealed class SqlReservationRepository(SqlUnit unit) : SqlRepository<Reservation>(unit), IReservationRepository;
 internal sealed class SqlTenantRepository(SqlUnit unit) : SqlRepository<Tenant>(unit), ITenantRepository;
 internal sealed class SqlOccupancyRepository(SqlUnit unit) : SqlRepository<Occupancy>(unit), IOccupancyRepository;

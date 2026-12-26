@@ -15,9 +15,8 @@ public partial class FrmTraPhong : Form
         service = stays;
         current = context;
         Text = $"Trả phòng {context.Occupancy.RoomCode} • {context.Occupancy.TenantName}";
-        numDien.DecimalPlaces = numNuoc.DecimalPlaces = 2;
-        numDien.Value = context.Handover.LastElectricity;
-        numNuoc.Value = context.Handover.LastWater;
+        numDien.Value = Math.Ceiling(context.Handover.LastElectricity);
+        numNuoc.Value = Math.Ceiling(context.Handover.LastWater);
         cboTruCoc.Choices([new(0, "Không"), new(1, "Có")]);
         cboHoanCoc.Choices([new(0, "Chưa hoàn"), new(1, "Hoàn ngay")]);
     }
@@ -33,7 +32,7 @@ public partial class FrmTraPhong : Form
                 PaymentMethod.Cash, true, RoomStatus.Available, null, txtGhiChu.Text);
             var s = service.PreviewCheckOut(input);
             if (MessageBox.Show(this, $"Quyết toán: {s.FinalInvoiceTotal:N0} ₫\nCấn trừ: {s.Offset:N0} ₫\nHoàn cọc: {s.Refund:N0} ₫\nCòn nợ: {s.RemainingDebt:N0} ₫\n" +
-                string.Join("\n", s.Notes) + "\nThanh lý hợp đồng và trả phòng về trạng thái trống?", Text,
+                string.Join("\n", s.Notes) + "\nKết thúc hợp đồng và chuyển phòng về trạng thái trống?", Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             var result = await service.CheckOutAsync(input);
             if (result.Success) DialogResult = DialogResult.OK;

@@ -2,11 +2,13 @@ namespace SmartRent.WinForms;
 
 internal static class Smoke
 {
-    internal static void Run(IServiceProvider services, SqlSmoke? test)
+    internal static void Run(IServiceProvider services, SqlSmoke? test, bool formsOnly = false)
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "smoke");
         Directory.CreateDirectory(folder);
-        using var log = new StreamWriter(Path.Combine(folder, "result.txt")) { AutoFlush = true };
+        using var file = new StreamWriter(Path.Combine(folder, "result.txt")) { AutoFlush = true };
+        using var log = TextWriter.Synchronized(file);
+        using var watch = new DialogWatch(log.WriteLine);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         try
         {
@@ -20,7 +22,7 @@ internal static class Smoke
             main.ShowInTaskbar = false;
             main.Shown += async (_, _) =>
             {
-                try { await main.CheckAsync(folder, log, test); }
+                try { await main.CheckAsync(folder, log, test, formsOnly); }
                 catch (Exception ex) { log.WriteLine(ex); Environment.ExitCode = 1; }
                 finally { main.Close(); }
             };
@@ -32,7 +34,7 @@ internal static class Smoke
 
 public partial class FrmChinh
 {
-    internal async Task CheckAsync(string folder, TextWriter log, SqlSmoke? test)
+    internal async Task CheckAsync(string folder, TextWriter log, SqlSmoke? test, bool formsOnly)
     {
         while (busy) await Task.Delay(20);
         void Capture(Form form, string name)
@@ -40,6 +42,20 @@ public partial class FrmChinh
             using var image = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
             image.Save(Path.Combine(folder, name + ".png"));
+        }
+        if (formsOnly)
+        {
+            await CheckFormsAsync(Capture, log);
+            await CheckDateBoxAsync(log);
+            return;
+        }
+        // --pages chỉ chạy phần thao tác trên trang, --skip-pages chạy mọi phần còn lại; nhờ vậy hai phần chạy song song được.
+        var args = Environment.GetCommandLineArgs();
+        if (args.Contains("--pages"))
+        {
+            await CheckPagesAsync(Capture, log);
+            log.WriteLine("OK");
+            return;
         }
         static async Task SaveAsync(Form form)
         {
@@ -86,11 +102,9 @@ public partial class FrmChinh
                 }
             }
             if (!table.Visible || table.Columns.Count == 0) throw new Exception("Grid not visible");
-            if (table == dgvHoaDon || table == dgvThanhToan || table == dgvTienCoc ||
-                table == dgvDienNuoc || table == dgvTinhTien)
+            if (tools.ContainsKey(table) || table == dgvThanhToan || table == dgvTienCoc)
             {
-                if (!btnChiTiet.Visible) throw new Exception("Missing financial actions: " + table.Name);
-                using var actions = FinanceMenu();
+                CheckRowActions(table, log);
                 if (table == dgvTinhTien)
                 {
                     txtTimKiem.Text = "no-batch-matches-57321";
@@ -99,19 +113,19 @@ public partial class FrmChinh
                     txtTimKiem.Text = "";
                     await ReloadAsync();
                 }
-                log.WriteLine($"{actions.Items.Count} finance options");
             }
             if (table == dgvCaiDat)
             {
                 var sections = SettingsRows().ToArray();
-                if (sections.Length != 6) throw new Exception("Missing settings");
+                if (sections.Length != (test != null ? 10 : 9)) throw new Exception("Missing settings");
                 foreach (var row in sections)
                 {
                     using var editor = SettingsEditor(row);
                     editor.ShowInTaskbar = false;
                     editor.Shown += (_, _) => editor.Location = Location;
                     editor.Show(this);
-                    Capture(editor, "Settings-" + row.Section);
+                    Capture(editor, "Settings-" + (row.Addresses ? "Addresses" : row.Section?.ToString() ?? "Password"));
+                    if (LayoutCheck.Problems(editor).FirstOrDefault() is { } problem) throw new Exception($"{row.Title}: {problem}");
                     editor.Close();
                 }
                 var service = Get<ISettingsService>();
@@ -126,11 +140,12 @@ public partial class FrmChinh
                     throw new Exception("Dark or English settings");
                 Capture(this, "Settings-Dark");
                 await OpenAsync(dgvHoaDon);
-                if (btnChiTiet.Text != "Actions ▾") throw new Exception("English toolbar");
+                if (btnChiTiet.Text != "Details" || filters[dgvHoaDon].Items.Any(i => Ui.Text(i.Text) == i.Text)) throw new Exception("English toolbar");
                 Capture(this, "Invoices-Dark");
-                foreach (var page in new[] { dgvTongQuan, dgvHopDong, dgvThongBao })
+                foreach (var page in new[] { dgvTongQuan, dgvPhong, dgvDienNuoc, dgvTinhTien, dgvNhanVien, dgvKhachThue, dgvHopDong, dgvThongBao })
                 {
                     await OpenAsync(page);
+                    if (tools.ContainsKey(page)) CheckRowActions(page, log);
                     Capture(this, page.Name + "-Dark");
                     if (page != dgvHopDong || Selected is not ContractListItem { ContractId: { } id }) continue;
                     using var contract = Prepare(await ContractFormAsync(id));
@@ -202,7 +217,7 @@ public partial class FrmChinh
                 Capture(prices, prices.Name);
                 if (test != null)
                 {
-                    var effective = DateOnly.FromDateTime(((DateTimePicker)prices.Controls["dtpHieuLuc"]!).Value);
+                    var effective = DateOnly.FromDateTime(((DateBox)prices.Controls["dtpHieuLuc"]!).Value);
                     ((NumericUpDown)prices.Controls["numDien"]!).Value = 4321;
                     await SaveAsync(prices);
                     var current = service.GetEffectiveTariff(item.Id, effective);
@@ -380,6 +395,11 @@ public partial class FrmChinh
             log.WriteLine("SQL payment and allocation OK");
         }
         await CheckAccountsAsync(Capture, log);
+        await CheckDateBoxAsync(log);
+        await CheckSettingsAsync(test, log);
+        if (!args.Contains("--skip-pages")) await CheckPagesAsync(Capture, log);
+        test?.CheckPhotoUpgrade();
+        await CheckPhotosAsync(Capture, test, log);
         if (test != null)
         {
             test.CheckAuthUpgrade();
@@ -397,12 +417,13 @@ public partial class FrmChinh
             if (!other.menu.ContainsKey(other.dgvTongQuan)) throw new Exception("Dashboard");
             if (other.menu.ContainsKey(other.dgvNhanVien) != Can(Permission.ManageUsers)) throw new Exception("Menu permissions");
             await other.OpenAsync(other.dgvCaiDat);
-            if (other.dgvCaiDat.Rows.Count != (Can(Permission.ManageSettings) ? 6 : 1))
+            if (other.dgvCaiDat.Rows.Count != (!Can(Permission.ManageSettings) ? 2 : test != null ? 10 : 9))
                 throw new Exception($"Settings permissions: {account.Role}");
             await other.OpenAsync(other.dgvPhong);
             if (other.btnThem.Visible != Can(Permission.ManageRooms)) throw new Exception($"Room permissions {account.Role} {other.grid.Name} {other.btnThem.Visible} {Can(Permission.ManageRooms)}");
             if (other.dgvPhong.Rows.Cast<DataGridViewRow>().Any(r => !Get<IUserContext>().CanAccessProperty(((RoomListItem)r.Tag!).PropertyId)))
                 throw new Exception("Room scope");
+            foreach (var page in other.tools.Keys) { await other.OpenAsync(page); other.CheckRowActions(page, log); }
             log.WriteLine($"{account.Role} - {other.dgvPhong.Rows.Count} rooms OK");
             other.Close();
         }

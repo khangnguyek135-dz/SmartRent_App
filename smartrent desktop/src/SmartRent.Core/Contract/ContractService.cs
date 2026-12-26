@@ -7,16 +7,16 @@ using SmartRent.Core.Models;
 namespace SmartRent.Core.Services;
 
 /// <summary>
-/// Hợp đồng có phiên bản: nháp → kích hoạt → gia hạn/phụ lục/điều chỉnh giá (phiên bản mới, không ghi đè) → thanh lý.
-/// Tách bạch với lưu trú: ký hợp đồng không gán phòng; thanh lý không phải trả phòng; xóa chỉ áp dụng cho nháp lập nhầm.
+/// Hợp đồng có phiên bản: nháp → kích hoạt → gia hạn/phụ lục/điều chỉnh giá (phiên bản mới, không ghi đè) → kết thúc.
+/// Tách bạch với lưu trú: ký hợp đồng không gán phòng; kết thúc hợp đồng không phải trả phòng; xóa chỉ áp dụng cho nháp lập nhầm.
 /// </summary>
-public sealed class ContractService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IContractService
+public sealed partial class ContractService(IDataContext data, IUserContext user, IClock clock) : RentalServiceBase(data, user, clock), IContractService
 {
     public string DefaultTerms =>
-        "1. Bên thuê thanh toán tiền phòng và các khoản phí theo hóa đơn hằng tháng, đúng hạn ghi trên hóa đơn.\n" +
-        "2. Tiền cọc được hoàn khi trả phòng sau khi trừ các khoản còn nợ và chi phí hư hỏng (nếu có), có biên bản bàn giao.\n" +
-        "3. Bên thuê giữ gìn tài sản trong phòng; báo hư hỏng qua ticket để được xử lý.\n" +
-        "4. Mọi thay đổi giá/thời hạn được lập thành phụ lục (phiên bản hợp đồng mới), không áp dụng hồi tố.";
+        "1. Bên B giữ vệ sinh chung, để xe đúng chỗ và không gây ồn từ 22 giờ đến 6 giờ sáng hôm sau.\n" +
+        "2. Bên B báo trước cho Bên A khi có khách ở lại qua đêm.\n" +
+        "3. Bên B báo ngay cho Bên A khi thiết bị trong phòng hư hỏng để được sửa chữa.\n" +
+        "4. Bên B không tự ý khoan tường, thay ổ khóa hoặc lắp thêm thiết bị điện công suất lớn khi chưa được Bên A đồng ý.";
 
     // ───────────── Danh sách ─────────────
 
@@ -52,7 +52,7 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         });
     }
 
-    /// <summary>Thứ tự mặc định: cần xử lý trước (thiếu hợp đồng, sắp hết, đã hết khi khách còn ở), rồi đang hiệu lực, nháp, đã thanh lý.</summary>
+    /// <summary>Thứ tự mặc định: cần xử lý trước (thiếu hợp đồng, sắp hết, đã hết khi khách còn ở), rồi đang hiệu lực, nháp, đã kết thúc.</summary>
     private static int Priority(ContractListItem i) => i.Status switch
     {
         null => 0,
@@ -152,7 +152,9 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
                 CanRenew = canManage && signed && renewBlock is null,
                 RenewBlockReason = renewBlock,
                 CanAmend = canManage && c.Status == ContractStatus.Active && display != ContractDisplayStatus.Expired,
-                CanTerminate = canManage && signed
+                CanTerminate = canManage && signed,
+                ReopenBlockReason = c.Status == ContractStatus.Terminated ? ReopenBlock(rm, c) : null,
+                RevertBlockReason = signed ? RevertBlock(rm, c) : null
             };
         });
     }
@@ -330,7 +332,7 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         var contract = Data.Contracts.GetById(id);
         if (contract is null || !InScope(contract.PropertyId)) return (null, OperationResult.Fail("Không tìm thấy hợp đồng."));
         if (contract.Status is ContractStatus.Draft) return (null, OperationResult.Fail("Hợp đồng nháp — sửa trực tiếp thay vì tạo phụ lục."));
-        if (contract.Status is ContractStatus.Terminated) return (null, OperationResult.Fail("Hợp đồng đã thanh lý — không thể thay đổi."));
+        if (contract.Status is ContractStatus.Terminated) return (null, OperationResult.Fail("Hợp đồng đã kết thúc — không thể thay đổi."));
         return (contract, null);
     }
 
@@ -440,7 +442,7 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         return OperationResult.Ok($"Đã điều chỉnh giá từ {DateFormats.Date(effectiveFrom)} (phiên bản v{version.VersionNo}).");
     }
 
-    // ───────────── Thanh lý / hủy nháp / tệp ─────────────
+    // ───────────── Kết thúc / hủy nháp / tệp ─────────────
 
     public async Task<OperationResult> TerminateAsync(int id, DateOnly date, string reason, CancellationToken ct = default)
     {
@@ -448,21 +450,21 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         await SimulateLatencyAsync(ct);
         var (contract, error) = LoadSigned(id);
         if (error is not null) return error;
-        if (date < contract!.StartDate) return OperationResult.Fail("Date", "Ngày thanh lý không được trước ngày bắt đầu hợp đồng.");
-        if (date > Today.AddDays(90)) return OperationResult.Fail("Date", "Ngày thanh lý quá xa (tối đa 90 ngày tới).");
-        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do thanh lý (ít nhất 5 ký tự).");
+        if (date < contract!.StartDate) return OperationResult.Fail("Date", "Ngày kết thúc không được trước ngày bắt đầu hợp đồng.");
+        if (date > Today.AddDays(90)) return OperationResult.Fail("Date", "Ngày kết thúc quá xa (tối đa 90 ngày tới).");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do kết thúc (ít nhất 5 ký tự).");
         var staying = Data.Occupancies.Exists(o => o.Status == OccupancyStatus.Active && o.ContractId == id);
         Data.Write(() =>
         {
             contract.Status = ContractStatus.Terminated;
             contract.TerminatedOn = date;
             contract.TerminationReason = reason.Trim();
-            Audit("Thanh lý hợp đồng", EntityKind.Contract, id, contract.Code,
-                staying ? "Khách vẫn đang ở — cần làm thủ tục Trả phòng riêng" : $"Thanh lý ngày {DateFormats.Date(date)}", contract.PropertyId, reason);
+            Audit("Kết thúc hợp đồng", EntityKind.Contract, id, contract.Code,
+                staying ? "Khách vẫn đang ở — cần làm thủ tục Trả phòng riêng" : $"Kết thúc ngày {DateFormats.Date(date)}", contract.PropertyId, reason);
         }, EntityKind.Contract);
         return OperationResult.Ok(staying
-            ? $"Đã thanh lý {contract.Code}. Khách vẫn đang ở — thanh lý không phải trả phòng."
-            : $"Đã thanh lý {contract.Code}.");
+            ? $"Đã kết thúc {contract.Code}. Khách vẫn đang ở, làm thủ tục trả phòng khi khách rời đi."
+            : $"Đã kết thúc {contract.Code}.");
     }
 
     public async Task<OperationResult> CancelDraftAsync(int id, string reason, CancellationToken ct = default)
@@ -471,7 +473,7 @@ public sealed class ContractService(IDataContext data, IUserContext user, IClock
         await SimulateLatencyAsync(ct);
         var contract = Data.Contracts.GetById(id);
         if (contract is null || !InScope(contract.PropertyId)) return OperationResult.Fail("Không tìm thấy hợp đồng.");
-        if (contract.Status != ContractStatus.Draft) return OperationResult.Fail("Chỉ hủy được hợp đồng nháp. Hợp đồng đã ký phải thanh lý để giữ lịch sử.");
+        if (contract.Status != ContractStatus.Draft) return OperationResult.Fail("Chỉ hủy được hợp đồng nháp. Hợp đồng đã ký thì kết thúc để giữ lịch sử.");
         if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) return OperationResult.Fail("Reason", "Vui lòng ghi lý do hủy (ít nhất 5 ký tự).");
         Data.Write(() =>
         {

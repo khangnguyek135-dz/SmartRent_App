@@ -32,6 +32,11 @@ public sealed class OrganizationSettings
 {
     public string LegalName { get; set; } = string.Empty;
     public string OwnerName { get; set; } = string.Empty;
+    /// <summary>Giấy tờ của chủ trọ, in trên hợp đồng thuê.</summary>
+    public DateOnly? OwnerBirthDate { get; set; }
+    public string OwnerIdNumber { get; set; } = string.Empty;
+    public DateOnly? OwnerIdIssuedOn { get; set; }
+    public string OwnerIdIssuedPlace { get; set; } = string.Empty;
     public string TaxCode { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
@@ -66,7 +71,7 @@ public sealed class SmtpSettings
     public string Encryption { get; set; } = "STARTTLS";
     public bool UseAuthentication { get; set; } = true;
     public string Username { get; set; } = string.Empty;
-    /// <summary>Không lưu mật khẩu thật trong bản demo — chỉ cờ đã nhập placeholder.</summary>
+    /// <summary>Cờ của bản WPF cũ. Mật khẩu thật nằm trong IMailSecrets, không ghi vào database.</summary>
     public bool HasPasswordPlaceholder { get; set; }
     public string FromEmail { get; set; } = string.Empty;
     public string FromName { get; set; } = "SmartRent";

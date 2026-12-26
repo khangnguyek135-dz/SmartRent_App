@@ -3,48 +3,52 @@ namespace SmartRent.WinForms;
 /// <summary>Cửa sổ xem chi tiết dùng chung cho các bảng không có màn hình chỉnh sửa riêng.</summary>
 public sealed class FrmChiTiet : Form
 {
-    private readonly DataGridView grid = new();
+    private readonly DataGridView grid = new() { Dock = DockStyle.Fill };
 
     public FrmChiTiet(string title, IReadOnlyList<(string Label, string Value)> values)
     {
+        int Px(int v) => LogicalToDeviceUnits(v);
         Text = $"{Ui.Text("Chi tiết")} • {title}";
-        StartPosition = FormStartPosition.CenterParent;
-        MinimumSize = new Size(560, 360);
-        ClientSize = new Size(680, Math.Min(620, Math.Max(360, 170 + values.Count * 34)));
-        BackColor = Color.White;
         Font = new Font("Segoe UI", 10F);
+        StartPosition = FormStartPosition.CenterParent;
+        MaximizeBox = MinimizeBox = ShowInTaskbar = false;
+        KeyPreview = true;
+        KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) Close(); };
 
-        var header = new Label { Text = title, Dock = DockStyle.Top, Height = 54, Padding = new Padding(20, 12, 10, 0), Font = new Font("Segoe UI", 16F, FontStyle.Bold), ForeColor = Color.FromArgb(30, 50, 78) };
-        var close = new AntdUI.Button { Text = "Đóng", Dock = DockStyle.Bottom, Height = 42, Radius = 5, Type = AntdUI.TTypeMini.Primary };
-        close.Click += (_, _) => Close();
-
-        grid.Dock = DockStyle.Fill;
-        grid.ReadOnly = true;
-        grid.AllowUserToAddRows = false;
-        grid.AllowUserToDeleteRows = false;
-        grid.AllowUserToResizeRows = false;
-        grid.RowHeadersVisible = false;
-        grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        grid.MultiSelect = false;
-        grid.BorderStyle = BorderStyle.None;
-        grid.BackgroundColor = Color.White;
-        grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        grid.GridColor = Color.FromArgb(226, 232, 241);
+        FrmChinh.StyleGrid(grid);
+        grid.ColumnHeadersVisible = false;
         grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        grid.ColumnHeadersHeight = 36;
-        grid.EnableHeadersVisualStyles = false;
-        grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle { BackColor = Color.FromArgb(232, 239, 248), ForeColor = Color.FromArgb(46, 67, 98), Font = new Font("Segoe UI", 9F, FontStyle.Bold), Padding = new Padding(10, 0, 10, 0) };
-        grid.DefaultCellStyle = new DataGridViewCellStyle { Padding = new Padding(10, 7, 10, 7), SelectionBackColor = Color.FromArgb(214, 233, 255), SelectionForeColor = Color.FromArgb(13, 72, 157), WrapMode = DataGridViewTriState.True };
-        grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colLabel", HeaderText = "Thông tin", Width = 210, AutoSizeMode = DataGridViewAutoSizeColumnMode.None, ReadOnly = true });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colValue", HeaderText = "Giá trị", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, ReadOnly = true });
-        foreach (var value in values)
-        {
-            var row = grid.Rows[grid.Rows.Add(value.Label, value.Value)];
-            row.Cells[0].Style.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            row.Cells[0].Style.ForeColor = Ui.Ink;
-        }
-        Controls.Add(grid);
-        Controls.Add(close);
-        Controls.Add(header);
+        grid.DefaultCellStyle.Padding = new Padding(Px(8), Px(7), Px(8), Px(7));
+        grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colLabel", Width = Px(190), AutoSizeMode = DataGridViewAutoSizeColumnMode.None });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "colValue", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+        foreach (var (label, value) in values)
+            grid.Rows[grid.Rows.Add(label, value.Length == 0 ? "—" : value)].Cells[0].Style = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), ForeColor = Ui.Muted
+            };
+
+        var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(Px(20), Px(16), Px(20), 0) };
+        body.Controls.Add(grid);
+        var footer = new Panel { Dock = DockStyle.Bottom, Height = Px(68) };
+        var close = new AntdUI.Button { Name = "btnDong", Text = Ui.Text("Đóng"), Radius = 5, Size = new Size(Px(110), Px(44)), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        close.Click += (_, _) => Close();
+        footer.Controls.Add(close);
+        Controls.Add(body);
+        Controls.Add(footer);
+        MinimumSize = new Size(Px(460), Px(280));
+        ClientSize = new Size(Px(620), Px(560));
+        close.Location = new Point(footer.Width - close.Width - Px(16), Px(12));
+        Ui.Apply(this);
+    }
+
+    // Cao vừa đủ số dòng, tối đa theo màn hình.
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        int rows = grid.Rows.GetRowsHeight(DataGridViewElementStates.Visible) + LogicalToDeviceUnits(16 + 68) + 4;
+        ClientSize = new Size(ClientSize.Width, Math.Min(rows, Screen.FromControl(Owner ?? this).WorkingArea.Height - LogicalToDeviceUnits(80)));
+        if (Owner != null) CenterToParent();
+        grid.ClearSelection();
     }
 }

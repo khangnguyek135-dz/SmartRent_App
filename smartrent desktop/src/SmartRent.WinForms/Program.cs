@@ -14,9 +14,17 @@ internal static class Program
         var testMode = args.Contains("--sql-smoke");
         using var test = testMode ? new SqlSmoke() : null;
         var connection = test?.Connection ?? Environment.GetEnvironmentVariable("SMARTRENT_SQLSERVER") ?? SqlStore.DefaultConnection;
-        var memoryTest = args.Contains("--smoke") && !testMode;
+        var formsOnly = args.Contains("--smoke-forms");
+        var memoryTest = (args.Contains("--smoke") || formsOnly) && !testMode;
         var registry = new ServiceCollection();
-        using var services = (memoryTest ? registry.AddSmartRentDemo() : registry.AddSmartRentSql(connection)).BuildServiceProvider();
+        if (memoryTest) registry.AddSmartRentDemo();
+        else registry.AddSmartRentSql(connection);
+        // Khi chạy kiểm tra chỉ dùng danh mục địa chỉ đi kèm, không gọi mạng và không ghi tệp nào.
+        var addresses = memoryTest || testMode ? new AddressDirectory() : new AddressDirectory(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartRent", "dia-chi.json"));
+        registry.AddSingleton(addresses);
+        if (!memoryTest && !testMode) registry.AddSingleton<IMailSecrets>(new MailSecrets(connection));
+        using var services = registry.BuildServiceProvider();
         var sql = new SqlStore(connection);
         var setup = args.Contains("--init-db");
         try
@@ -38,11 +46,12 @@ internal static class Program
                 "SmartRent", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        if (args.Contains("--smoke") || args.Contains("--sql-smoke"))
+        if (memoryTest || testMode)
         {
-            Smoke.Run(services, test);
+            Smoke.Run(services, test, formsOnly);
             return;
         }
+        _ = Task.Run(() => addresses.RefreshIfOldAsync());
         while (true)
         {
             Ui.Set(new AppearanceSettings());

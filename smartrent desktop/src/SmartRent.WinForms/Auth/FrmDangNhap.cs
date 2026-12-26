@@ -15,8 +15,10 @@ public partial class FrmDangNhap : Form
         cboTaiKhoan.SelectedIndexChanged += (_, _) =>
         {
             if (cboTaiKhoan.SelectedIndex < 0) return;
-            txtEmail.Text = accounts[cboTaiKhoan.SelectedIndex].Email;
-            txtMatKhau.Text = DemoSeeder.DemoPassword;
+            var account = accounts[cboTaiKhoan.SelectedIndex];
+            txtEmail.Text = account.Email;
+            // Tài khoản đã đổi mật khẩu thì phải tự nhập.
+            txtMatKhau.Text = account.UsesDefaultPassword ? DemoSeeder.DemoPassword : "";
         };
         foreach (var a in accounts) cboTaiKhoan.Items.Add($"{a.FullName}  ·  {a.Title}");
         if (accounts.Count > 0) cboTaiKhoan.SelectedIndex = 0;

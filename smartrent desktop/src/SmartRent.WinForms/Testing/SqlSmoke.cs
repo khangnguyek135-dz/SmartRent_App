@@ -133,6 +133,74 @@ internal sealed class SqlSmoke : IDisposable
         if (query.ExecuteScalar() is not decimal balance || balance != 0) throw new Exception("Payment balance not saved");
     }
 
+    private object? Master(string sql, string path = "")
+    {
+        using var command = new SqlCommand(sql, master) { CommandTimeout = 120 };
+        command.Parameters.AddWithValue("@path", path);
+        return command.ExecuteScalar();
+    }
+
+    // Khôi phục tệp sao lưu thành một database tạm rồi so số dòng với database gốc.
+    internal void CheckBackup(string path)
+    {
+        var moves = new List<string>();
+        using (var files = new SqlCommand("RESTORE FILELISTONLY FROM DISK=@path", master))
+        {
+            files.Parameters.AddWithValue("@path", path);
+            using var reader = files.ExecuteReader();
+            while (reader.Read())
+                moves.Add($"MOVE N'{reader["LogicalName"]}' TO N'{reader["PhysicalName"].ToString()!.Replace(name, name + "_R")}'");
+        }
+        try
+        {
+            Master($"RESTORE DATABASE [{name}_R] FROM DISK=@path WITH CHECKSUM, {string.Join(", ", moves)}", path);
+            if (Master($"SELECT COUNT(*) - (SELECT COUNT(*) FROM [{name}].dbo.rooms) FROM [{name}_R].dbo.rooms") is not 0) throw new Exception("Restored rows");
+        }
+        finally { Master($"DROP DATABASE IF EXISTS [{name}_R]"); }
+    }
+
+    // Tệp nằm trong thư mục của SQL Server nên nhờ chính SQL Server xóa.
+    internal void DeleteBackup(string path)
+    {
+        Master($"EXEC master.dbo.xp_delete_file 0, @path; EXEC msdb.dbo.sp_delete_database_backuphistory N'{name}';", path);
+        if (Master("DECLARE @found int; EXEC master.dbo.xp_fileexist @path, @found OUTPUT; SELECT @found;", path) is not 0)
+            throw new Exception("Test backup not removed: " + path);
+    }
+
+    private object? Scalar(string sql)
+    {
+        using var connection = new SqlConnection(Connection);
+        connection.Open();
+        using var command = new SqlCommand(sql, connection);
+        return command.ExecuteScalar();
+    }
+
+    // Bỏ bảng ảnh để giống database của bản cũ. Bảng tạo lại phải giống bảng của database mới.
+    internal void CheckPhotoUpgrade()
+    {
+        const string shape = """
+            SELECT (SELECT c.name, TYPE_NAME(c.user_type_id) AS type, c.max_length, c.is_nullable FROM sys.columns c WHERE c.object_id=OBJECT_ID('dbo.room_photos') ORDER BY c.column_id FOR JSON PATH) +
+                (SELECT name FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.room_photos') ORDER BY name FOR JSON PATH) +
+                (SELECT name FROM sys.triggers WHERE parent_id=OBJECT_ID('dbo.room_photos') FOR JSON PATH) +
+                (SELECT name FROM sys.foreign_keys WHERE parent_object_id=OBJECT_ID('dbo.room_photos') FOR JSON PATH)
+            """;
+        var before = Scalar(shape) as string ?? throw new Exception("Photo table missing");
+        Scalar("DROP VIEW dbo.v_website_room_photos; DROP VIEW dbo.v_website_rooms; DROP TABLE dbo.room_photos;");
+        new SqlStore(Connection).Initialize();
+        new SqlStore(Connection).Initialize();
+        if (Scalar(shape) as string != before) throw new Exception("Photo table upgrade");
+    }
+
+    internal void CheckWebsiteViews(int roomId, int coverId)
+    {
+        if (Scalar($"SELECT cover_photo_id FROM dbo.v_website_rooms WHERE room_id={roomId} AND photo_count=3") is not int cover || cover != coverId)
+            throw new Exception("Website room view");
+        if (Scalar($"SELECT COUNT(*) FROM dbo.v_website_room_photos WHERE room_id={roomId} AND content_type='image/jpeg' AND SUBSTRING(content,1,3)=0xFFD8FF AND SUBSTRING(thumbnail,1,3)=0xFFD8FF") is not 3)
+            throw new Exception("Website photo view");
+        if (Scalar("SELECT COUNT(*) - (SELECT COUNT(*) FROM dbo.rooms r JOIN dbo.properties p ON p.id=r.property_id WHERE r.status<>'Hidden' AND p.status='Active') FROM dbo.v_website_rooms") is not 0)
+            throw new Exception("Website room rows");
+    }
+
     // Bỏ các cột tài khoản để giống database của bản cũ, rồi mở lại.
     internal void CheckAuthUpgrade()
     {

@@ -5,9 +5,9 @@ partial class FrmThanhToan
     private Label lblHoaDon;
     private AntdUI.Input txtHoaDon;
     private Label lblSoTien;
-    private NumericUpDown numSoTien;
+    private NumberBox numSoTien;
     private Label lblHinhThuc;
-    private ComboBox cboHinhThuc;
+    private SelectBox cboHinhThuc;
     private Label lblThamChieu;
     private AntdUI.Input txtThamChieu;
     private Label lblGhiChu;
@@ -20,9 +20,9 @@ partial class FrmThanhToan
         lblHoaDon = new Label();
         txtHoaDon = new AntdUI.Input();
         lblSoTien = new Label();
-        numSoTien = new NumericUpDown();
+        numSoTien = new NumberBox();
         lblHinhThuc = new Label();
-        cboHinhThuc = new ComboBox();
+        cboHinhThuc = new SelectBox();
         lblThamChieu = new Label();
         txtThamChieu = new AntdUI.Input();
         lblGhiChu = new Label();
@@ -37,7 +37,7 @@ partial class FrmThanhToan
         Font = new Font("Segoe UI", 10F);
         ClientSize = new Size(466, 460);
         lblHoaDon.Name = "lblHoaDon";
-        lblHoaDon.Location = new Point(24, 12);
+        lblHoaDon.Location = new Point(21, 12);
         lblHoaDon.Size = new Size(421, 23);
         lblHoaDon.Text = "Hóa đơn và khách thuê";
         lblHoaDon.TextAlign = ContentAlignment.MiddleLeft;
@@ -48,30 +48,29 @@ partial class FrmThanhToan
         txtHoaDon.Radius = 5;
         Controls.Add(txtHoaDon);
         lblSoTien.Name = "lblSoTien";
-        lblSoTien.Location = new Point(24, 84);
+        lblSoTien.Location = new Point(21, 84);
         lblSoTien.Size = new Size(421, 23);
         lblSoTien.Text = "Số tiền (₫)";
         lblSoTien.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(lblSoTien);
         numSoTien.Name = "numSoTien";
-        numSoTien.Location = new Point(25, 114);
-        numSoTien.Size = new Size(416, 29);
+        numSoTien.Location = new Point(24, 110);
+        numSoTien.Size = new Size(418, 36);
         numSoTien.Maximum = 1000000000000M;
         numSoTien.ThousandsSeparator = true;
         Controls.Add(numSoTien);
         lblHinhThuc.Name = "lblHinhThuc";
-        lblHinhThuc.Location = new Point(24, 156);
+        lblHinhThuc.Location = new Point(21, 156);
         lblHinhThuc.Size = new Size(421, 23);
         lblHinhThuc.Text = "Hình thức";
         lblHinhThuc.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(lblHinhThuc);
         cboHinhThuc.Name = "cboHinhThuc";
-        cboHinhThuc.Location = new Point(25, 186);
-        cboHinhThuc.Size = new Size(416, 29);
-        cboHinhThuc.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboHinhThuc.Location = new Point(24, 182);
+        cboHinhThuc.Size = new Size(418, 36);
         Controls.Add(cboHinhThuc);
         lblThamChieu.Name = "lblThamChieu";
-        lblThamChieu.Location = new Point(24, 228);
+        lblThamChieu.Location = new Point(21, 228);
         lblThamChieu.Size = new Size(421, 23);
         lblThamChieu.Text = "Mã tham chiếu";
         lblThamChieu.TextAlign = ContentAlignment.MiddleLeft;
@@ -82,7 +81,7 @@ partial class FrmThanhToan
         txtThamChieu.Radius = 5;
         Controls.Add(txtThamChieu);
         lblGhiChu.Name = "lblGhiChu";
-        lblGhiChu.Location = new Point(24, 300);
+        lblGhiChu.Location = new Point(21, 300);
         lblGhiChu.Size = new Size(421, 23);
         lblGhiChu.Text = "Ghi chú";
         lblGhiChu.TextAlign = ContentAlignment.MiddleLeft;
@@ -113,6 +112,7 @@ partial class FrmThanhToan
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
+        MinimizeBox = false;
         ResumeLayout(false);
     }
 }

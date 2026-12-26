@@ -114,9 +114,9 @@ public sealed class DashboardChart : Control
         g.DrawRectangle(border, .5f, .5f, w - 1, h - 1);
         TextAt(kind switch
         {
-            ChartKind.Revenue => "Doanh thu  ·  12 tháng",
-            ChartKind.CashFlow => "Thu chi  ·  6 tháng",
-            _ => "Tình trạng phòng"
+            ChartKind.Revenue => Ui.Text("Doanh thu  ·  12 tháng"),
+            ChartKind.CashFlow => Ui.Text("Thu chi  ·  6 tháng"),
+            _ => Ui.Text("Tình trạng phòng")
         }, 11, 18, title, Ink);
 
         if (data == null)
@@ -126,8 +126,8 @@ public sealed class DashboardChart : Control
         }
         if (kind == ChartKind.Rooms)
         {
-            var groups = new[] { ("Đang thuê", data.OccupiedRooms, Blue), ("Trống", data.AvailableRooms, Green),
-                ("Bảo trì", data.MaintenanceRooms, Orange), ("Tạm ẩn", data.HiddenRooms, Color.SlateGray) };
+            var groups = new[] { (Ui.Text("Đang thuê"), data.OccupiedRooms, Blue), (Ui.Text("Trống"), data.AvailableRooms, Green),
+                (Ui.Text("Bảo trì"), data.MaintenanceRooms, Orange), (Ui.Text("Tạm ẩn"), data.HiddenRooms, Color.SlateGray) };
             float size = Math.Min(w - 38, h - 109), cx = w / 2, cy = 37 + size / 2;
             var circle = new RectangleF(cx-size/2, cy-size/2, size, size);
             using var ring = new Pen(Grid, 13);
@@ -143,14 +143,14 @@ public sealed class DashboardChart : Control
                 Key(11 + (i % 2) * (w/2 - 1), h - 39 + i/2 * 22, $"{name} {count}", color);
             }
             TextAt(data.RoomCount.ToString(), cx, cy - 8, number, Ink, StringAlignment.Center);
-            TextAt("phòng", cx, cy + 12, small, Muted, StringAlignment.Center);
+            TextAt(Ui.Text("phòng"), cx, cy + 12, small, Muted, StringAlignment.Center);
             return;
         }
 
         bool revenue = kind == ChartKind.Revenue;
-        Key(13, 43, revenue ? "Doanh thu" : "Thu", revenue ? Blue : Green);
-        Key(revenue ? 96 : 62, 43, revenue ? "Đã thu" : "Chi", revenue ? Green : Orange);
-        TextAt("triệu ₫", w - 11, 43, small, Muted, StringAlignment.Far);
+        Key(13, 43, revenue ? Ui.Text("Doanh thu") : Ui.Text("Thu"), revenue ? Blue : Green);
+        Key(revenue ? 96 : 62, 43, revenue ? Ui.Text("Đã thu") : Ui.Text("Chi"), revenue ? Green : Orange);
+        TextAt(Ui.Text("triệu ₫"), w - 11, 43, small, Muted, StringAlignment.Far);
         var points = Points;
         if (points.Count == 0) return;
         plot = new RectangleF(37, 67, w - 48, h - 96);

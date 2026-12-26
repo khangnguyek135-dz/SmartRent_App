@@ -9,12 +9,19 @@ public partial class FrmCaiDat : Form
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmCaiDat(ISettingsService settings) : this()
+    internal FrmCaiDat(ISettingsService settings, bool demo) : this()
     {
         service = settings;
         var general = settings.GetCopy().General;
         txtTen.Text = general.WorkspaceName;
         numTre.Value = general.SimulatedLatencyMs;
+        if (demo) return;
+        // Độ trễ chỉ để minh họa khi chạy không có SQL Server.
+        lblTre.Visible = numTre.Visible = false;
+        int gap = btnLuu.Top - lblTre.Top - btnLuu.Height / 4;
+        btnLuu.Top -= gap;
+        btnHuy.Top -= gap;
+        ClientSize = new Size(ClientSize.Width, ClientSize.Height - gap);
     }
 
     private async void btnLuu_Click(object? sender, EventArgs e)

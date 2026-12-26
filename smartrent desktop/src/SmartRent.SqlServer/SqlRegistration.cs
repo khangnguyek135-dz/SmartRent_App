@@ -19,7 +19,8 @@ public static class SqlRegistration
             return db.Set<Workspace>().AsNoTracking().Select(w => w.Permissions).Single();
         }));
         services.AddSingleton<IUserContext>(sp => sp.GetRequiredService<UserSession>());
-        var business = new ServiceCollection().AddBusinessServices();
+        services.AddSingleton<IMailSecrets, MemoryMailSecrets>();
+        var business = new ServiceCollection().AddBusinessServices().AddSingleton<IBackupService, SqlBackup>();
         foreach (var descriptor in business)
         {
             var implementation = descriptor.ImplementationType!;

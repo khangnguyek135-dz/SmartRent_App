@@ -5,6 +5,10 @@ public partial class FrmHopDong : Form
 {
     private readonly IContractService service = null!;
     private readonly ContractDetail? draft;
+    private readonly ContractPreview? preview;
+    /// <summary>Bản nháp vừa lập, để màn hình gọi mở luôn bản in.</summary>
+    internal int? SavedId { get; private set; }
+    internal int SavedTenant { get; private set; }
     private IReadOnlyList<TenantOption> tenants = [];
     private IReadOnlyList<RoomOption> rooms = [];
     private bool loading;
@@ -17,8 +21,10 @@ public partial class FrmHopDong : Form
 
     // tenantId, roomId: điền sẵn cho khách đang ở nhưng chưa có hợp đồng.
     internal FrmHopDong(IContractService contracts, IOccupancyService stays, int? propertyId,
-        ContractDetail? edit = null, int? tenantId = null, int? roomId = null) : this()
+        ContractDetail? edit = null, int? tenantId = null, int? roomId = null, ContractPreview? preview = null) : this()
     {
+        this.preview = preview;
+        btnXem.Visible = preview != null;
         service = contracts;
         draft = edit;
         Text = edit == null ? "Lập hợp đồng nháp" : $"Sửa hợp đồng nháp {edit.Contract.Code}";
@@ -60,7 +66,7 @@ public partial class FrmHopDong : Form
         };
     }
 
-    private DateOnly Start => DateOnly.FromDateTime(dtpNgay.Value);
+    private DateOnly Start => DateOnly.FromDateTime(dtpNgay.Selected);
 
     // Khách đang ở chỉ lập được hợp đồng cho phòng của mình; khách khác chọn trong các phòng trống.
     private void LoadRooms(int? selected)
@@ -101,16 +107,44 @@ public partial class FrmHopDong : Form
         btnLuu.Enabled = false;
         try
         {
-            int months = (int)numThang.Value;
-            var terms = new ContractTermsInput(Start, months, ContractRules.EndDate(Start, months), numGia.Value, numCoc.Value, numPhi.Value,
-                chkCoDinh.Checked, numDien.Value, numNuoc.Value, (int)numNgayTT.Value, txtGhiChu.Text);
-            var input = new ContractDraftInput(cboKhach.Key(), cboPhong.Key(), terms, memDieuKhoan.Text, draft?.Contract.Files ?? []);
-            OperationResult result = draft == null ? await service.CreateDraftAsync(input) : await service.UpdateDraftAsync(draft.Contract.Id, input);
+            var input = Entered();
+            OperationResult result;
+            if (draft == null)
+            {
+                var created = await service.CreateDraftAsync(input);
+                if (created.Success) SavedId = created.Value;
+                SavedTenant = input.TenantId;
+                result = created;
+            }
+            else result = await service.UpdateDraftAsync(draft.Contract.Id, input);
             if (result.Success) DialogResult = DialogResult.OK;
             else MessageBox.Show(this, result.ErrorSummary, Text);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); }
         finally { btnLuu.Enabled = true; }
+    }
+
+    private ContractDraftInput Entered()
+    {
+        int months = (int)numThang.Value;
+        var start = DateOnly.FromDateTime(dtpNgay.Value);
+        var terms = new ContractTermsInput(start, months, ContractRules.EndDate(start, months), numGia.Value, numCoc.Value, numPhi.Value,
+            chkCoDinh.Checked, numDien.Value, numNuoc.Value, (int)numNgayTT.Value, txtGhiChu.Text);
+        return new(cboKhach.Key(), cboPhong.Key(), terms, memDieuKhoan.Text, draft?.Contract.Files ?? []);
+    }
+
+    // Xem bản in theo đúng những gì đang nhập, chưa lưu gì.
+    private async void btnXem_Click(object? sender, EventArgs e)
+    {
+        if (!btnLuu.Enabled) return;
+        btnLuu.Enabled = btnXem.Enabled = false;
+        try
+        {
+            var input = Entered();
+            await preview!(() => service.PreviewDocumentAsync(input, draft?.Contract.Id), input.TenantId);
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); }
+        finally { btnLuu.Enabled = btnXem.Enabled = true; }
     }
 
     private void btnHuy_Click(object? sender, EventArgs e)

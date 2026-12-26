@@ -14,7 +14,7 @@ public partial class FrmNhanVien : Form
     {
         service = users;
         original = user;
-        Text = user == null ? "Mời nhân viên • Mô phỏng" : "Sửa nhân viên";
+        Text = user == null ? "Thêm nhân viên" : "Sửa nhân viên";
         txtHoTen.Text = user?.FullName ?? "";
         txtEmail.Text = user?.Email ?? "";
         txtDienThoai.Text = user?.Phone ?? "";

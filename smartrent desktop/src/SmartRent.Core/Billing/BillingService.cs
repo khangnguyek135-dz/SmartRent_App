@@ -156,8 +156,12 @@ public sealed class BillingService(IDataContext data, IUserContext user, IClock 
             var tariff = TariffResolver.EffectiveTariff(Data.Tariffs.Find(t => t.PropertyId == rm.Rooms[o.RoomId].PropertyId), period.FirstDay);
             var issue = SuggestedIssueDate(period, tariff);
             var existing = RegularInvoice(rm, o.Id, period);
+            var room = rm.Rooms[o.RoomId];
+            var property = rm.Properties[room.PropertyId];
             return new BillingPreview
             {
+                TenantPhone = rm.Tenants[o.TenantId].Phone, RoomName = room.DisplayName, PropertyName = property.Name,
+                PropertyAddress = property.FullAddress, ContractCode = rm.ContractOf(o)?.Code,
                 OccupancyId = o.Id, Period = period, RoomCode = rm.RoomCode(o.RoomId), TenantName = rm.TenantName(o.TenantId),
                 Items = plan.Result.Items, Notes = plan.Notes, Total = plan.Result.Total, BilledDays = plan.Result.BilledDays, DaysInMonth = plan.Result.DaysInMonth,
                 Prices = plan.Prices, Electricity = plan.Elec, Water = plan.Water, CanIssue = block is null && User.Can(Permission.ManageBilling),

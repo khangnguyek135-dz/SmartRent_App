@@ -5,6 +5,7 @@ public partial class FrmPhong : Form
     private readonly IRoomService service = null!;
     private readonly Room? original;
     private readonly IPropertyService properties = null!;
+    private readonly Func<int, string, Form> photoForm = null!;
     private TariffSet? customPrices;
     public FrmPhong()
     {
@@ -12,8 +13,11 @@ public partial class FrmPhong : Form
         FormClosing += (_, e) => e.Cancel = !btnLuu.Enabled && DialogResult != DialogResult.OK;
     }
 
-    internal FrmPhong(IRoomService rooms, ILookupService lookup, Room? room, int? propertyId, IPropertyService properties) : this()
+    internal FrmPhong(IRoomService rooms, ILookupService lookup, Room? room, int? propertyId, IPropertyService properties, Func<int, string, Form> photoForm) : this()
     {
+        this.photoForm = photoForm;
+        btnAnhPhong.Visible = room != null;
+        if (room == null) btnGiaPhong.Left = btnAnhPhong.Left; // Phòng chưa lưu thì chưa có ảnh.
         this.properties = properties;
         service = rooms;
         original = room;
@@ -75,6 +79,14 @@ public partial class FrmPhong : Form
     private void btnHuy_Click(object? sender, EventArgs e)
     {
         DialogResult = DialogResult.Cancel;
+    }
+
+    // Ảnh được lưu ngay trong cửa sổ ảnh, không phụ thuộc nút Lưu của form này.
+    private void btnAnhPhong_Click(object? sender, EventArgs e)
+    {
+        if (original == null) return;
+        using var form = photoForm(original.Id, $"{original.Code}, {cboCoSo.Text}");
+        form.ShowDialog(this);
     }
 
     private void btnGiaPhong_Click(object? sender, EventArgs e)

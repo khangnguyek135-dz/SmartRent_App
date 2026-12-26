@@ -539,6 +539,25 @@ CREATE TABLE [dbo].[deposits] (
 GO
 
 
+CREATE TABLE [dbo].[room_photos] (
+    [id] int NOT NULL,
+    [room_id] int NOT NULL,
+    [sort_order] int NOT NULL,
+    [is_cover] bit NOT NULL,
+    [file_name] nvarchar(max) NOT NULL,
+    [content_type] nvarchar(max) NOT NULL,
+    [width] int NOT NULL,
+    [height] int NOT NULL,
+    [thumbnail] varbinary(max) NOT NULL,
+    [content] varbinary(max) NOT NULL,
+    [created_at] datetime2 NOT NULL DEFAULT (SYSDATETIME()),
+    [updated_at] datetime2 NOT NULL DEFAULT (SYSDATETIME()),
+    CONSTRAINT [PK_room_photos] PRIMARY KEY ([id]),
+    CONSTRAINT [FK_room_photos_rooms_room_id] FOREIGN KEY ([room_id]) REFERENCES [dbo].[rooms] ([id])
+);
+GO
+
+
 CREATE INDEX [IX_ai_conversations_updated_at] ON [dbo].[ai_conversations] ([updated_at]);
 GO
 
@@ -820,6 +839,18 @@ GO
 
 
 
+CREATE INDEX [IX_room_photos_room_id] ON [dbo].[room_photos] ([room_id]);
+GO
+CREATE INDEX [IX_room_photos_updated_at] ON [dbo].[room_photos] ([updated_at]);
+GO
+CREATE OR ALTER TRIGGER dbo.tr_room_photos_updated ON dbo.[room_photos] AFTER UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF UPDATE(updated_at) OR TRIGGER_NESTLEVEL() > 1 RETURN;
+    UPDATE t SET updated_at = SYSDATETIME()
+    FROM dbo.[room_photos] t JOIN inserted i ON i.id = t.id;
+END
+GO
 CREATE OR ALTER TRIGGER dbo.tr_workspace_updated ON dbo.[workspace] AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
@@ -1058,3 +1089,26 @@ SELECT id, actor, action, entity_kind, entity_id, entity_label, description, [be
 FROM dbo.audit_entries;
 
 GO
+
+CREATE OR ALTER VIEW dbo.v_website_rooms AS
+SELECT r.id AS room_id, r.code, r.name, p.id AS property_id, p.name AS property_name,
+       CONCAT_WS(', ', NULLIF(p.address_line,''), NULLIF(p.ward,''), NULLIF(p.province,'')) AS address, p.hotline_phone,
+       f.name AS floor_name, r.type, r.area, r.capacity, r.monthly_rent, r.deposit, r.status,
+       CAST(CASE WHEN r.status = 'Available' AND h.held = 0 THEN 1 ELSE 0 END AS bit) AS is_available,
+       r.description, r.amenities, r.custom_amenities, c.id AS cover_photo_id, n.photo_count, r.updated_at
+FROM dbo.rooms r JOIN dbo.properties p ON p.id = r.property_id
+LEFT JOIN dbo.floors f ON f.id = r.floor_id
+LEFT JOIN dbo.room_photos c ON c.room_id = r.id AND c.is_cover = 1
+CROSS APPLY (SELECT COUNT(*) AS photo_count FROM dbo.room_photos WHERE room_id = r.id) n
+CROSS APPLY (SELECT COUNT(*) AS held FROM dbo.reservations WHERE room_id = r.id AND status = 'Active') h
+WHERE r.status <> 'Hidden' AND p.status = 'Active';
+
+GO
+
+CREATE OR ALTER VIEW dbo.v_website_room_photos AS
+SELECT i.id AS photo_id, i.room_id, i.sort_order, i.is_cover, i.content_type, i.width, i.height,
+       i.thumbnail, i.content, i.updated_at
+FROM dbo.room_photos i JOIN dbo.v_website_rooms r ON r.room_id = i.room_id;
+
+GO
+

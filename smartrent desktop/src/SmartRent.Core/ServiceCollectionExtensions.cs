@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDataContext, InMemoryDataContext>();
         services.AddSingleton<UserSession>();
         services.AddSingleton<IUserContext>(sp => sp.GetRequiredService<UserSession>());
+        services.AddSingleton<IMailSecrets, MemoryMailSecrets>();
 
         return services.AddBusinessServices();
     }
@@ -37,6 +38,7 @@ public static class ServiceCollectionExtensions
         // Phase 2 — Property Management
         services.AddSingleton<IPropertyService, PropertyService>();
         services.AddSingleton<IRoomService, RoomService>();
+        services.AddSingleton<IRoomPhotoService, RoomPhotoService>();
         services.AddSingleton<ITenantService, TenantService>();
 
         // Phase 3 — Rental Management
@@ -57,6 +59,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAssetService, AssetService>();
         services.AddSingleton<IUserAdminService, UserAdminService>();
         services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IMailService, MailService>();
         services.AddSingleton<IWebsiteIntegrationService, WebsiteIntegrationService>();
 
         // Phase 6 — AI (mô phỏng, không gọi mô hình thật)

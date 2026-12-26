@@ -9,7 +9,7 @@ internal sealed partial class SqlUnit
             From = """
                 dbo.rooms x JOIN dbo.properties p ON x.property_id=p.id
                 LEFT JOIN dbo.floors f ON x.floor_id=f.id
-                OUTER APPLY (SELECT TOP 1 t.full_name FROM dbo.occupancies o JOIN dbo.tenants t ON o.tenant_id=t.id
+                OUTER APPLY (SELECT TOP 1 t.full_name,t.phone FROM dbo.occupancies o JOIN dbo.tenants t ON o.tenant_id=t.id
                              WHERE o.room_id=x.id AND o.status='Active' ORDER BY o.id) a
                 """;
             Scope(q.PropertyId);
@@ -17,9 +17,11 @@ internal sealed partial class SqlUnit
             Eq("x.floor_id", q.FloorId);
             Eq("x.type", q.Type);
             Eq("x.status", q.Status);
-            if (q.ReservedOnly) Add("EXISTS (SELECT 1 FROM dbo.reservations v WHERE v.room_id=x.id AND v.status='Active')");
+            const string reserved = "EXISTS (SELECT 1 FROM dbo.reservations v WHERE v.room_id=x.id AND v.status='Active')";
+            if (q.ReservedOnly) Add(reserved);
+            if (q.ExcludeReserved) Add("NOT " + reserved);
             Fields("""
-                x.code,x.name,p.name,a.full_name,x.type,f.name,x.monthly_rent,x.status,
+                x.code,x.name,p.name,a.full_name,a.phone,x.type,f.name,x.monthly_rent,x.status,
                 CASE x.type WHEN 'Boarding' THEN N'Phòng trọ' WHEN 'Single' THEN N'Phòng đơn' WHEN 'Double' THEN N'Phòng đôi'
                     WHEN 'Apartment' THEN N'Căn hộ' ELSE x.type END,
                 CASE x.status WHEN 'Available' THEN N'Còn trống' WHEN 'Occupied' THEN N'Đang thuê'

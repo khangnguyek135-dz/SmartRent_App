@@ -16,6 +16,7 @@ internal sealed partial class SqlUnit : IDataContext, ISelectionQueries, IDispos
         Floors = new SqlFloorRepository(this);
         Tariffs = new SqlPropertyTariffRepository(this);
         Rooms = new SqlRoomRepository(this);
+        RoomPhotos = new SqlRoomPhotoRepository(this);
         Reservations = new SqlReservationRepository(this);
         Tenants = new SqlTenantRepository(this);
         Occupancies = new SqlOccupancyRepository(this);
@@ -40,6 +41,7 @@ internal sealed partial class SqlUnit : IDataContext, ISelectionQueries, IDispos
     public IFloorRepository Floors { get; }
     public IPropertyTariffRepository Tariffs { get; }
     public IRoomRepository Rooms { get; }
+    public IRoomPhotoRepository RoomPhotos { get; }
     public IReservationRepository Reservations { get; }
     public ITenantRepository Tenants { get; }
     public IOccupancyRepository Occupancies { get; }
